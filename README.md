@@ -12,7 +12,7 @@ Photo journal and build plans for the bijkeuken: an insulated stud wall, then a 
 - `pipes.html`: how the frame clears the water pipe along the floor
 
 **Part 2 · Laundry corner**
-- `cupboard.html`: sketch of the fridge cupboard, worktop and wall strips
+- `cupboard.html`: plan of the fridge cupboard, worktop, hatch and BOAXEL shelving from the measured sizes, with cut list, sheet plan and shopping list
 
 **3D model**
 - `model.js`: the 3D model of the planned bijkeuken on the home page (three.js)

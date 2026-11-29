@@ -1,0 +1,15 @@
+# Bijkeuken build journal
+
+A static site (GitHub Pages, repo `bijkeuken-voorzetwand`) documenting a DIY build in the bijkeuken: Part 1 the insulated stud wall (voorzetwand), Part 2 the laundry corner (fridge cupboard, worktop, wall strips). See README.md for the page list.
+
+## How the site is built
+- Plain HTML, CSS and JavaScript. No build step, no package manager. The only library is three.js in `vendor/` for the 3D model in `model.js`. Don't add dependencies or load scripts from other servers (Google Fonts is the one exception).
+- Each page carries its own styles and the shared menu. Keep the menu the same on every page.
+- Preview locally with the `site` entry in `.claude/launch.json` (serves the folder on port 8000).
+
+## Content conventions
+- Written in plain English, with Dutch product and trade words where that's what's on the shelf (OSB, voorzetwand, spaanplaat, klusjesman).
+- All sizes in millimetres. Materials are bought and cut at Hornbach NL, so cut lists are written as Hornbach cut sheets.
+- Keep the plans lean: only what was actually built or is actually planned. Remove options that weren't chosen.
+- The OSB is painted as the finished wall; there is no gips layer.
+- When a size is a guess, mark it clearly as a guess on the page until it's measured.
