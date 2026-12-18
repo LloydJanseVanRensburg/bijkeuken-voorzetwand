@@ -85,7 +85,7 @@ button, input, select { font: inherit; color: inherit; }
 #w-toast { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); background: var(--ink); color: var(--paper); font: 600 .8rem/1.3 var(--f-mono); padding: 8px 12px; border-radius: 6px; max-width: 90%; }
 
 .w-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0; }
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
 .tabs button { border: 0; background: transparent; padding: 9px 4px; border-radius: 6px; font: 600 .8rem/1 var(--f-mono); color: var(--ink-soft); cursor: pointer; }
 .tabs button[aria-selected="true"] { background: var(--marker); color: var(--sheet); }
 .pane { overflow-y: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 14px; align-content: start; }
@@ -127,6 +127,50 @@ details summary { cursor: pointer; font: 600 .8rem/1.2 var(--f-mono); color: var
 details[open] summary { margin-bottom: 8px; }
 .keys { margin: 0; padding-left: 1.1em; font-size: .8rem; color: var(--ink-soft); display: grid; gap: 2px; }
 kbd { font: 600 .72rem var(--f-mono); padding: 1px 4px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); }
+
+/* cut list */
+.buy, .cl { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.buy th, .cl th { text-align: left; font: 600 .68rem/1.2 var(--f-mono); color: var(--ink-soft); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.buy td, .cl td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.buy td small { display: block; font: 500 .68rem/1.2 var(--f-mono); color: var(--ink-soft); }
+.buy input { width: 70px !important; padding: 4px 6px !important; }
+.buy tfoot td { font-weight: 700; border-bottom: 0; }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cg { display: grid; gap: 6px; }
+.cg h3 { display: flex; align-items: center; gap: 8px; }
+.cg h3 i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); }
+.cg > small { font: 500 .72rem var(--f-mono); color: var(--ink-soft); margin-top: -4px; }
+#w-cuts { display: grid; gap: 18px; }
+.chk { display: flex !important; align-items: center; gap: 6px; font-size: .78rem !important; }
+svg.cs { display: block; width: 100%; height: auto; }
+.cs * { vector-effect: non-scaling-stroke; }
+.cs-sheet { fill: var(--w3); stroke: var(--ink); stroke-width: 1.5; }
+.cs-off { fill: color-mix(in srgb, var(--ink-soft) 14%, transparent); stroke: none; }
+.cs-part rect { fill: var(--n1); stroke: var(--marker); stroke-width: 1.2; cursor: pointer; }
+.cs-part:hover rect { fill: var(--n2); }
+.cs-part.sel rect { fill: var(--marker); }
+.cs-part.sel text { fill: var(--sheet); }
+.cs-part.bad rect { stroke: var(--fix); stroke-width: 2; }
+.cs text { font-family: var(--f-mono); text-anchor: middle; fill: var(--ink); pointer-events: none; }
+.cs .cs-n { font-weight: 700; } .cs .cs-d { fill: var(--ink-soft); }
+.cs .cs-t { text-anchor: start; fill: var(--ink-soft); font-weight: 600; }
+#w-big { position: absolute; inset: 0; z-index: 5; background: var(--paper); display: grid; grid-template-rows: auto 1fr; }
+#w-big .bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--sheet); }
+#w-big .bar span { font: 500 .75rem var(--f-mono); color: var(--ink-soft); margin-right: auto; }
+#w-big .sheets { overflow-y: auto; padding: 16px; display: grid; gap: 24px; align-content: start; }
+#w-big header { display: grid; gap: 4px; } #w-big header p { margin: 0; color: var(--ink-soft); font-size: .88rem; }
+#w-big section { display: grid; gap: 10px; }
+#w-big .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 16px; }
+#w-big .cl { max-width: 720px; }
+@media print {
+  body { background: #fff; padding: 0; }
+  .site-nav, .w-top, .w-panel, .w-tools, .w-stage, .w-labels, .w-read, .w-hint, #w-big .bar { display: none !important; }
+  .w-main { display: block; height: auto; }
+  .w-view { border: 0; overflow: visible; background: none; }
+  #w-big { position: static; }
+  #w-big .sheets { overflow: visible; padding: 0; }
+  #w-big section, svg.cs { break-inside: avoid; }
+}
 
 @media (max-width: 960px) {
   .w-main { grid-template-columns: 1fr; height: auto; min-height: 0; }
@@ -187,12 +231,14 @@ kbd { font: 600 .72rem var(--f-mono); padding: 1px 4px; border: 1px solid var(--
       <div class="w-read" id="w-read" aria-live="polite"></div>
       <div class="w-hint">Drag a piece to slide it · Shift-drag to lift it · arrows nudge 10 (Shift 100, Alt 1) · R T Y turn · D drop · F focus · M measure</div>
       <div id="w-toast" role="status" hidden></div>
+      <div id="w-big" hidden><div class="bar"><b>Cut sheets</b><span>click a piece to find it in the room</span><button type="button" class="pbtn" data-act="print">Print</button><button type="button" class="pbtn" data-act="close-big" aria-label="Close">✕</button></div><div class="sheets"></div></div>
     </div>
     <aside class="w-panel">
       <div class="tabs" role="tablist">
         <button type="button" role="tab" data-tab="room">Room</button>
         <button type="button" role="tab" data-tab="wood">Wood</button>
         <button type="button" role="tab" data-tab="piece">Piece</button>
+        <button type="button" role="tab" data-tab="cuts">Cuts</button>
         <button type="button" role="tab" data-tab="file">File</button>
       </div>
 
@@ -232,6 +278,18 @@ kbd { font: 600 .72rem var(--f-mono); padding: 1px 4px; border: 1px solid var(--
           <li><kbd>R</kbd> turn · <kbd>T</kbd> tip · <kbd>Y</kbd> roll · <kbd>D</kbd> drop · <kbd>F</kbd> focus</li>
           <li><kbd>Ctrl/⌘ D</kbd> copy · <kbd>Del</kbd> delete · <kbd>Ctrl/⌘ Z</kbd> undo · <kbd>Esc</kbd> let go</li>
         </ul></details>
+      </div>
+
+      <div class="pane" data-pane="cuts" hidden>
+        <section><h2>What to buy</h2><div id="w-buy"></div>
+          <div class="btns"><button type="button" class="pbtn go" data-act="big">Show cut sheets big</button><button type="button" class="pbtn" data-act="copy-cuts">Copy cut list</button></div></section>
+        <section><details><summary>Saw settings</summary>
+          <form id="w-cutcfg" autocomplete="off">
+            <div class="row2"><label>Saw cut (kerf)<input name="kerf" inputmode="decimal"></label><label>Trim off each sheet edge<input name="trim" inputmode="decimal"></label></div>
+            <label class="chk"><input type="checkbox" name="rotate"> Pieces may be turned on the sheet (no grain to follow)</label>
+            <p class="hint">4 mm is a common panel-saw blade: ask at the saw what theirs takes. Trim the edges only if the factory edges are damaged.</p>
+          </form></details></section>
+        <div id="w-cuts"></div>
       </div>
 
       <div class="pane" data-pane="file" hidden>

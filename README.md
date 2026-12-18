@@ -20,7 +20,7 @@ Photo journal and build plans for the bijkeuken: an insulated stud wall, then a 
 - `builder/builder.js`: the tool (three.js)
 - `projects/`: one file per project, listed in `projects/index.js`; `projects/README.md` explains the format. `fridge-cupboard.js` is the first.
 
-- `workshop.html` + `workshop/workshop.js`: design freely at real size. Set up a room (sizes, sloped ceiling, walls, blocks and pipes in the way), cut pieces from a wood list (Hornbach sheet and timber sizes), and drag, turn, stack and type exact positions. It flags overlaps, pieces through a wall or the ceiling, and pieces longer than the stock. Designs are kept in the browser and can be exported as `.workshop.json` files.
+- `workshop.html` + `workshop/workshop.js`: design freely at real size. Set up a room (sizes, sloped ceiling, walls, blocks and pipes in the way), cut pieces from a wood list (Hornbach sheet and timber sizes), and drag, turn, stack and type exact positions. It flags overlaps, pieces through a wall or the ceiling, and pieces longer than the stock. The Cuts tab packs the pieces onto sheets (guillotine cuts, with the saw kerf) and planks, draws each sheet like a store cut sheet, and says how many to buy, with prices if you fill them in; the big view prints. Designs are kept in the browser and can be exported as `.workshop.json` files.
 
 **3D model**
 - `model.js`: the 3D model of the planned bijkeuken on the home page (three.js)

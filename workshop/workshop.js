@@ -262,7 +262,7 @@ function select(id, showTab = true) {
   selId = id;
   paintSelection(); buildSelDims(); renderInspector();
   if (showTab && id) setTab("piece");
-  renderLists();
+  renderLists(); renderCuts();
 }
 // size lines on the selected thing
 let selDims = new THREE.Group(); scene.add(selDims);
@@ -283,12 +283,15 @@ function buildSelDims() {
 // ---------------- undo, redo, autosave ----------------
 let hist = [JSON.stringify(D)], hi = 0;
 function commit() {
+  const prev = D.updated;
+  D.updated = hist[hi] ? JSON.parse(hist[hi]).updated : prev;
+  if (JSON.stringify(D) === hist[hi]) { D.updated = prev; return; }
   D.updated = Date.now();
   const s = JSON.stringify(D);
-  if (s === hist[hi]) return;
   hist = hist.slice(0, hi + 1); hist.push(s); if (hist.length > 200) hist.shift(); hi = hist.length - 1;
   LS.put(D);
   $("#w-saved").textContent = "saved in this browser";
+  renderCuts();
 }
 function restore(s) {
   const keep = selId;
@@ -648,6 +651,167 @@ function act(what) {
   } else if (what === "del") { D.items = D.items.filter(i => i.id !== it.id); selId = null; }
 }
 
+// ---------------- cut list: pieces packed onto sheets and planks ----------------
+// Sheets: guillotine cuts (every cut goes right across, like the panel saw at the store), the saw kerf
+// between pieces. Planks: longest first, each into the first plank it fits.
+const cutCfg = () => (D.cut = Object.assign({ kerf: 4, trim: 0, rotate: true }, D.cut || {}));
+function packSheets(s, pcs) {
+  const { kerf, trim, rotate } = cutCfg();
+  const W = s.l - 2 * trim, H = s.w - 2 * trim;
+  const sheets = [], tooBig = [];
+  const order = pcs.slice().sort((a, b) => Math.max(b.dims[0], b.dims[1]) - Math.max(a.dims[0], a.dims[1]) || b.dims[0] * b.dims[1] - a.dims[0] * a.dims[1]);
+  order.forEach(it => {
+    const L = it.dims[0], Wd = it.dims[1];
+    const orients = rotate && L !== Wd ? [[L, Wd, false], [Wd, L, true]] : [[L, Wd, false]];
+    let best = null;
+    sheets.forEach((sh, si) => sh.free.forEach((f, fi) => orients.forEach(([w, h, rot]) => {
+      if (w <= f.w + 0.01 && h <= f.h + 0.01) {
+        const score = Math.min(f.w - w, f.h - h) + si * 1e5;          // fill earlier sheets first
+        if (!best || score < best.score) best = { score, si, fi, w, h, rot };
+      }
+    })));
+    if (!best) {
+      if (!orients.some(([w, h]) => w <= W && h <= H)) { tooBig.push(it); return; }
+      sheets.push({ free: [{ x: trim, y: trim, w: W, h: H }], parts: [] });
+      const f = sheets[sheets.length - 1].free[0];
+      const o = orients.find(([w, h]) => w <= f.w && h <= f.h);
+      best = { si: sheets.length - 1, fi: 0, w: o[0], h: o[1], rot: o[2] };
+    }
+    const sh = sheets[best.si], f = sh.free[best.fi], { w, h } = best;
+    sh.parts.push({ it, x: f.x, y: f.y, w, h, rot: best.rot });
+    sh.free.splice(best.fi, 1);
+    const rw = f.w - w - kerf, rh = f.h - h - kerf;
+    // split along the shorter leftover, so the bigger offcut stays in one piece
+    if (f.w - w < f.h - h) {
+      if (rw > 0) sh.free.push({ x: f.x + w + kerf, y: f.y, w: rw, h });
+      if (rh > 0) sh.free.push({ x: f.x, y: f.y + h + kerf, w: f.w, h: rh });
+    } else {
+      if (rw > 0) sh.free.push({ x: f.x + w + kerf, y: f.y, w: rw, h: f.h });
+      if (rh > 0) sh.free.push({ x: f.x, y: f.y + h + kerf, w, h: rh });
+    }
+  });
+  sheets.forEach(sh => { sh.used = sh.parts.reduce((a, p) => a + p.w * p.h, 0) / (s.l * s.w); });
+  return { sheets, tooBig };
+}
+function packBars(s, pcs) {
+  const { kerf } = cutCfg();
+  const bars = [], tooBig = [];
+  pcs.slice().sort((a, b) => b.dims[0] - a.dims[0]).forEach(it => {
+    const L = it.dims[0];
+    if (L > s.l) { tooBig.push(it); return; }
+    let bar = bars.find(b => b.end + (b.parts.length ? kerf : 0) + L <= s.l + 0.01);
+    if (!bar) { bar = { parts: [], end: 0 }; bars.push(bar); }
+    const x = bar.end + (bar.parts.length ? kerf : 0);
+    bar.parts.push({ it, x, w: L });
+    bar.end = x + L;
+  });
+  bars.forEach(b => { b.used = b.parts.reduce((a, p) => a + p.w, 0) / s.l; });
+  return { bars, tooBig };
+}
+function cutPlan() {
+  return D.stock.map(s => {
+    const pcs = D.items.filter(i => i.kind === "piece" && i.stock === s.id);
+    if (!pcs.length) return null;
+    return Object.assign({ s, pcs }, s.kind === "sheet" ? packSheets(s, pcs) : packBars(s, pcs));
+  }).filter(Boolean);
+}
+// same-size pieces counted together, like on a store cut list
+function groupSizes(pcs) {
+  const m = new Map();
+  pcs.forEach(it => {
+    const k = it.dims.map(r1).join("×");
+    if (!m.has(k)) m.set(k, { dims: it.dims, names: [] });
+    m.get(k).names.push(it.name);
+  });
+  return [...m.values()].sort((a, b) => b.dims[0] - a.dims[0] || b.dims[1] - a.dims[1]);
+}
+
+// one sheet or plank as an SVG drawing; big = labels sized for the full-page view
+function sheetSvg(s, sh, n, big) {
+  const L = s.l, W = s.w, f = big ? 34 : 60, pad = big ? 40 : 30;
+  let b = `<rect x="0" y="0" width="${L}" height="${W}" class="cs-sheet"/>`;
+  sh.free.forEach(fr => { if (fr.w > 1 && fr.h > 1) b += `<rect x="${fr.x}" y="${fr.y}" width="${fr.w}" height="${fr.h}" class="cs-off"/>`; });
+  sh.parts.forEach(p => {
+    const sel = p.it.id === selId ? " sel" : "", bad = issues.has(p.it.id) ? " bad" : "";
+    b += `<g class="cs-part${sel}${bad}" data-sel="${p.it.id}"><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/>`;
+    const fs = Math.min(f * (big ? 2 : 1.6), p.h / 3.2, p.w / Math.max(6, p.it.name.length * 0.62));
+    if (fs >= 18) b += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 - fs * 0.15}" font-size="${fs}" class="cs-n">${esc(p.it.name)}</text>`;
+    const ds = Math.min(fs * 0.85, p.w / 7.5);
+    if (ds >= 16) b += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + fs * 0.95}" font-size="${ds}" class="cs-d">${r1(p.rot ? p.it.dims[1] : p.it.dims[0])} × ${r1(p.rot ? p.it.dims[0] : p.it.dims[1])}</text>`;
+    b += `</g>`;
+  });
+  b += `<text x="0" y="${-pad * 0.45}" font-size="${f * 1.1}" class="cs-t">Sheet ${n} · ${L} × ${W} · ${Math.round(sh.used * 100)}% used</text>`;
+  return `<svg class="cs" viewBox="${-pad} ${-pad * 1.9} ${L + 2 * pad} ${W + pad * 2.6}" role="img" aria-label="Sheet ${n}: ${sh.parts.map(p => esc(p.it.name)).join(", ")}">${b}</svg>`;
+}
+function barSvg(s, bar, n, big) {
+  const L = s.l, H = big ? 150 : 220, f = big ? 46 : 70;
+  let b = `<rect x="0" y="0" width="${L}" height="${H}" class="cs-sheet"/>`;
+  if (bar.end < L) b += `<rect x="${bar.end}" y="0" width="${L - bar.end}" height="${H}" class="cs-off"/>`;
+  bar.parts.forEach(p => {
+    b += `<g class="cs-part${p.it.id === selId ? " sel" : ""}" data-sel="${p.it.id}"><rect x="${p.x}" y="0" width="${p.w}" height="${H}"/>`;
+    const fs = Math.min(f, p.w / Math.max(5, (p.it.name.length + 6) * 0.6));
+    if (fs >= 22) b += `<text x="${p.x + p.w / 2}" y="${H / 2 + fs * 0.35}" font-size="${fs}" class="cs-n">${esc(p.it.name)} · ${r1(p.w)}</text>`;
+    b += `</g>`;
+  });
+  return `<svg class="cs bar" viewBox="-20 ${-f * 1.5} ${L + 40} ${H + f * 1.9}" role="img" aria-label="Length ${n}"><text x="0" y="${-f * 0.4}" font-size="${f}" class="cs-t">Length ${n} · ${L} · ${Math.round(bar.used * 100)}% used</text>${b}</svg>`;
+}
+
+function renderCuts() {
+  const box = $("#w-cuts"); if (!box) return;
+  const plan = cutPlan(), c = cutCfg();
+  $("#w-cutcfg [name=kerf]").value = c.kerf; $("#w-cutcfg [name=trim]").value = c.trim; $("#w-cutcfg [name=rotate]").checked = c.rotate;
+  if (!plan.length) { box.innerHTML = `<p class="hint">No pieces yet. Cut some on the Wood tab and they show up here.</p>`; $("#w-buy").innerHTML = ""; renderBig(plan); return; }
+  let total = 0, priced = true;
+  $("#w-buy").innerHTML = `<table class="buy"><thead><tr><th>Wood</th><th>Buy</th><th>Price each</th><th>Cost</th></tr></thead><tbody>${plan.map(g => {
+    const n = g.sheets ? g.sheets.length : g.bars.length, unit = g.sheets ? (n === 1 ? "sheet" : "sheets") : (n === 1 ? "length" : "lengths");
+    const cost = g.s.price ? g.s.price * n : null;
+    if (cost === null) priced = false; else total += cost;
+    return `<tr><td>${esc(g.s.name)}<small>${g.s.kind === "sheet" ? `${g.s.l} × ${g.s.w}` : `${g.s.l} long`}</small></td><td class="num"><b>${n}</b> ${unit}</td>
+      <td><input data-price="${g.s.id}" inputmode="decimal" placeholder="€" value="${g.s.price ?? ""}" aria-label="Price of one ${esc(g.s.name)}"></td><td class="num">${cost === null ? "–" : "€" + cost.toFixed(2)}</td></tr>`;
+  }).join("")}</tbody><tfoot><tr><td colspan="3">Total${priced ? "" : " (prices you filled in)"}</td><td class="num">€${total.toFixed(2)}</td></tr></tfoot></table>`;
+  box.innerHTML = plan.map(g => {
+    const rows = groupSizes(g.pcs).map(r => `<tr><td class="num">${r.names.length}×</td><td class="num">${g.s.kind === "sheet" ? `${r1(r.dims[0])} × ${r1(r.dims[1])}` : r1(r.dims[0])}</td><td>${esc(r.names.join(", "))}</td></tr>`).join("");
+    const pics = g.sheets ? g.sheets.map((sh, i) => sheetSvg(g.s, sh, i + 1, false)).join("") : g.bars.map((b, i) => barSvg(g.s, b, i + 1, false)).join("");
+    const big = g.tooBig.length ? `<ul class="issues"><li>Doesn't fit on one ${g.s.kind === "sheet" ? "sheet" : "length"}: ${esc(g.tooBig.map(i => `${i.name} (${i.dims.slice(0, g.s.kind === "sheet" ? 2 : 1).map(r1).join(" × ")})`).join(", "))}</li></ul>` : "";
+    return `<section class="cg"><h3><i style="background:${esc(g.s.color)}"></i>${esc(g.s.name)}</h3><small>${g.s.kind === "sheet" ? `${g.s.t} thick` : `${g.s.t} × ${g.s.w}`} · ${g.pcs.length} piece${g.pcs.length === 1 ? "" : "s"}</small>
+      <table class="cl"><thead><tr><th>Qty</th><th>${g.s.kind === "sheet" ? "Length × width" : "Length"}</th><th>Pieces</th></tr></thead><tbody>${rows}</tbody></table>${big}${pics}</section>`;
+  }).join("");
+  renderBig(plan);
+}
+function renderBig(plan = cutPlan()) {
+  const el = $("#w-big .sheets"); if (!el || $("#w-big").hidden) return;
+  const c = cutCfg();
+  el.innerHTML = `<header><h2>${esc(D.name)} · cut list</h2><p>All sizes in mm. Saw cut ${c.kerf} mm${c.trim ? `, ${c.trim} trimmed off each sheet edge` : ""}. ${c.rotate ? "Pieces may be turned on the sheet." : "Pieces keep their direction on the sheet."}</p></header>` +
+    (plan.length ? plan.map(g => `<section><h3>${esc(g.s.name)} · ${g.s.kind === "sheet" ? `${g.s.t} thick` : `${g.s.t} × ${g.s.w}`} · buy ${g.sheets ? g.sheets.length : g.bars.length}</h3>
+      <table class="cl"><thead><tr><th>Qty</th><th>Size</th><th>Pieces</th></tr></thead><tbody>${groupSizes(g.pcs).map(r => `<tr><td class="num">${r.names.length}×</td><td class="num">${g.s.kind === "sheet" ? `${r1(r.dims[0])} × ${r1(r.dims[1])}` : r1(r.dims[0])}</td><td>${esc(r.names.join(", "))}</td></tr>`).join("")}</tbody></table>
+      <div class="pics">${g.sheets ? g.sheets.map((sh, i) => sheetSvg(g.s, sh, i + 1, true)).join("") : g.bars.map((b, i) => barSvg(g.s, b, i + 1, true)).join("")}</div></section>`).join("")
+      : `<p>No pieces yet.</p>`);
+}
+$("#w-cutcfg").addEventListener("change", e => {
+  const c = cutCfg(), n = e.target.name;
+  if (n === "rotate") c.rotate = e.target.checked;
+  else { const v = num(e.target.value, 0); if (v !== null) c[n] = v; }
+  renderCuts(); commit();
+});
+$("#w-buy").addEventListener("change", e => {
+  const id = e.target.dataset.price; if (!id) return;
+  const s = D.stock.find(x => x.id === id), v = num(e.target.value, 0);
+  if (s) { if (e.target.value.trim() === "") delete s.price; else if (v !== null) s.price = v; }
+  renderCuts(); commit();
+});
+$("[data-act=big]").addEventListener("click", () => { $("#w-big").hidden = false; renderBig(); });
+$("[data-act=close-big]").addEventListener("click", () => { $("#w-big").hidden = true; });
+$("[data-act=print]").addEventListener("click", () => print());
+$("[data-act=copy-cuts]").addEventListener("click", async () => {
+  const c = cutCfg();
+  const txt = cutPlan().map(g => `${g.s.name} (${g.s.kind === "sheet" ? `${g.s.l} × ${g.s.w}, ${g.s.t} thick` : `${g.s.t} × ${g.s.w}, ${g.s.l} long`}): buy ${g.sheets ? g.sheets.length : g.bars.length}\n` +
+    groupSizes(g.pcs).map(r => `  ${r.names.length}× ${g.s.kind === "sheet" ? `${r1(r.dims[0])} × ${r1(r.dims[1])}` : r1(r.dims[0])}  (${r.names.join(", ")})`).join("\n")).join("\n\n");
+  try { await navigator.clipboard.writeText(`${D.name}: cut list, sizes in mm, saw cut ${c.kerf}\n\n${txt}\n`); toast("Cut list copied."); }
+  catch (e) { toast("Couldn't copy: " + e.message); }
+});
+// clicking a piece on a sheet selects it in the room
+root.addEventListener("click", e => { if (e.target.closest("#w-big") && e.target.closest("[data-sel]")) $("#w-big").hidden = true; });
+
 // ---------------- panel: file ----------------
 function renderFile() {
   const all = LS.all(); all[D.id] = D;
@@ -658,10 +822,24 @@ function renderFile() {
 }
 $("#w-dname").addEventListener("change", e => { D.name = e.target.value.trim() || D.name; commit(); renderFile(); renderTitle(); });
 $("#w-designs").addEventListener("change", e => { const d = LS.all()[e.target.value]; if (d) loadDesign(d); });
-$("[data-act=new]").addEventListener("click", () => loadDesign(newDesign(prompt("Name for the new design?", "New room") || "New room")));
+$("[data-act=new]").addEventListener("click", () => {
+  const names = new Set(Object.values(LS.all()).map(d => d.name));
+  let n = 1; while (names.has(`New room ${n}`)) n++;
+  loadDesign(newDesign(`New room ${n}`));
+  setTab("file"); const f = $("#w-dname"); f.focus(); f.select();
+  toast("New design: type its name, then set up the room on the Room tab.");
+});
 $("[data-act=copy-design]").addEventListener("click", () => { const c = JSON.parse(JSON.stringify(D)); c.id = uid(); c.name = D.name + " (copy)"; loadDesign(c); });
 $("[data-act=del-design]").addEventListener("click", () => {
-  if (!confirm(`Delete "${D.name}" from this browser? Export it first if you want to keep it.`)) return;
+  // no pop-ups (some browsers block them): the first click arms the button, the second deletes
+  const b = $("[data-act=del-design]");
+  if (!b.dataset.armed) {
+    b.dataset.armed = "1"; b.textContent = "Click again to delete";
+    toast(`This deletes "${D.name}" from this browser. Export it first if you want to keep it.`);
+    setTimeout(() => { delete b.dataset.armed; b.textContent = "Delete"; }, 4000);
+    return;
+  }
+  delete b.dataset.armed; b.textContent = "Delete";
   LS.drop(D.id);
   const rest = Object.values(LS.all()).sort((a, b) => b.updated - a.updated);
   loadDesign(rest[0] || newDesign("My first room"));
@@ -687,7 +865,7 @@ $("#w-file").addEventListener("change", async e => {
   try {
     const d = JSON.parse(await f.text());
     if (d.format !== "workshop/1" || !d.room || !Array.isArray(d.items)) throw new Error("not a workshop design");
-    if (LS.all()[d.id] && !confirm(`"${d.name}" is already in this browser. Replace it with the file?`)) d.id = uid();
+    if (LS.all()[d.id]) { d.id = uid(); d.name += " (from file)"; }      // never overwrite what's in the browser
     loadDesign(d); toast(`Opened ${f.name}`);
   } catch (err) { toast("Couldn't open that file: " + err.message); }
   e.target.value = "";
@@ -752,7 +930,7 @@ new ResizeObserver(resize).observe(stage);
 resize();
 
 function renderTitle() { $("#w-title").textContent = D.name; document.title = `Workshop · ${D.name}`; }
-function renderAll() { renderTitle(); renderRoom(); renderWood(); renderLists(); renderInspector(); renderFile(); }
+function renderAll() { renderTitle(); renderRoom(); renderWood(); renderLists(); renderInspector(); renderFile(); renderCuts(); }
 buildRoom(); syncAll(); renderAll(); setTab("room");
 Object.keys(ui).forEach(k => { if (typeof ui[k] === "boolean") setToggle(k, ui[k]); });
 { // first view, no animation
