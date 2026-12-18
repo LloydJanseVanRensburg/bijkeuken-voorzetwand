@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cut list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap">
+<style>
+/* Cut list for the saw desk: one Workshop design, only what the person at the panel saw needs.
+   Boards, sheet count, the pieces, each sheet's layout and the order to saw it in. Print it or save it as PDF. */
+:root {
+  --paper: #eef1f4; --sheet: #ffffff; --ink: #1b2430; --ink-soft: #566273; --line: #cfd6de; --marker: #1f56c9;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 var(--f-body);
+  padding: 28px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; line-height: 1.1; }
+.doc { max-width: 820px; margin: 0 auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 28px 32px; display: grid; gap: 22px; }
+.tools { max-width: 820px; margin: 0 auto 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tools p { margin: 0 auto 0 0; color: var(--ink-soft); font-size: .9rem; }
+.btn { font: 600 .9rem var(--f-body); padding: 9px 16px; border-radius: 6px; border: 1px solid var(--marker); background: var(--marker); color: #fff; cursor: pointer; text-decoration: none; }
+.btn.ghost { background: none; color: var(--marker); }
+.fail { max-width: 820px; margin: 0 auto; color: #a33; }
+
+header.top { display: grid; gap: 6px; border-bottom: 2px solid var(--ink); padding-bottom: 14px; }
+header.top h1 { font-size: 2rem; }
+header.top .sub { font: 600 .8rem var(--f-mono); color: var(--ink-soft); letter-spacing: .04em; }
+.rules { margin: 4px 0 0; padding-left: 18px; font-size: .95rem; }
+.rules li { margin: 2px 0; }
+.who { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 8px 10px; align-items: end; font-size: .9rem; margin-top: 6px; }
+.who span { border-bottom: 1px solid var(--ink); height: 1.4em; }
+
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 .72rem var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+td.n { font-family: var(--f-mono); white-space: nowrap; }
+tfoot td { font-weight: 600; border-bottom: 0; border-top: 2px solid var(--ink); }
+
+section.board { display: grid; gap: 12px; }
+section.board > h2 { font-size: 1.5rem; border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
+section.board > h2 small { font: 600 .8rem var(--f-mono); color: var(--ink-soft); margin-left: 8px; }
+.sheet { display: grid; gap: 8px; break-inside: avoid; page-break-inside: avoid; padding-top: 6px; }
+.sheet h3 { font-size: 1.2rem; display: flex; gap: 12px; align-items: baseline; }
+.sheet h3 small { font: 600 .75rem var(--f-mono); color: var(--ink-soft); }
+svg.lay { width: 100%; height: auto; display: block; }
+.lay .bd { fill: #fff; stroke: #000; stroke-width: 6; }
+.lay .off { fill: url(#hatch); stroke: none; }
+.lay .pc { fill: #fff; stroke: #000; stroke-width: 4; }
+.lay .sz { font-family: var(--f-mono); font-weight: 700; text-anchor: middle; fill: #000; }
+.lay .nm { font-family: var(--f-body); text-anchor: middle; fill: #555; }
+.lay .dim { font-family: var(--f-mono); fill: #000; text-anchor: middle; }
+ol.saw { margin: 0; padding-left: 26px; font-size: .95rem; columns: 1; }
+ol.saw li { margin: 2px 0; padding-left: 4px; }
+ol.saw b { font-family: var(--f-mono); }
+.note { font-size: .85rem; color: var(--ink-soft); margin: 0; }
+
+/*nav*/
+.site-nav { position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: 1px solid var(--line);
+  margin: -28px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 28px calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+.sn-in { max-width: 1040px; margin: 0 auto; }
+.sn-top { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; padding: 12px 0 10px; }
+.sn-brand { font: 700 1.35rem/1 var(--f-display); color: var(--ink); text-decoration: none; letter-spacing: .01em; display: inline-flex; align-items: baseline; gap: 8px; }
+.sn-brand small { font: 600 .68rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.sn-parts { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+.sn-parts::-webkit-scrollbar { display: none; }
+.sn-parts a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; text-decoration: none;
+  font: 600 .9rem/1 var(--f-body); color: var(--ink-soft); border: 1px solid transparent; }
+.sn-parts a:hover { color: var(--ink); background: var(--sheet); }
+.sn-parts a[aria-current] { color: var(--ink); background: var(--sheet); border-color: var(--line); }
+@media (max-width: 560px) { .sn-parts { margin-left: 0; width: 100%; } .sn-brand small { display: none; } .doc { padding: 18px 16px; } }
+
+@page { size: A4; margin: 12mm; }
+@media print {
+  :root { --ink: #000; --ink-soft: #444; --line: #bbb; }
+  body { background: #fff; padding: 0; font-size: 9.5pt; }
+  .site-nav, .tools { display: none !important; }
+  .doc { border: 0; padding: 0; max-width: none; gap: 10px; }
+  header.top { gap: 3px; padding-bottom: 8px; } header.top h1 { font-size: 18pt; } .rules { font-size: 9pt; }
+  table { font-size: 9pt; } th, td { padding: 2px 6px; }
+  section.board { gap: 6px; } section.board > h2 { font-size: 14pt; break-after: avoid; }
+  .sheet { gap: 4px; padding-top: 8px; } .sheet h3 { font-size: 11.5pt; }
+  svg.lay { width: 78%; }
+  ol.saw { font-size: 8.8pt; } ol.saw li { margin: 0; }
+  section.check { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<!--nav--><nav class="site-nav" aria-label="Site"><div class="sn-in"><div class="sn-top"><a class="sn-brand" href="./">Klusboek<small>home projects</small></a><div class="sn-parts"><a href="./">Projects</a><a href="workshop.html" aria-current="page">Workshop</a><a href="builder.html">3D build</a></div></div></div></nav><!--/nav-->
+<div class="tools"><p id="c-src">Loading…</p><a class="btn ghost" id="c-back" href="workshop.html">Back to the Workshop</a><button type="button" class="btn" id="c-print">Print or save as PDF</button></div>
+<main class="doc" id="c-doc" aria-live="polite"></main>
+<script type="module">
+import { packSheets, packBars, cutOrder, cutSize } from "./workshop/cutting.js";
+import { DESIGNS } from "./designs/index.js";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const r1 = v => Math.round(v * 10) / 10;
+const sz = a => `${r1(a[0])} × ${r1(a[1])}`;
+
+// which design: ?d=<id> is a site design (your newer copy from the Workshop wins, as everywhere else),
+// ?w=<id> is one that only lives in this browser
+const params = new URLSearchParams(location.search);
+const mine = (() => { try { return JSON.parse(localStorage.getItem("workshop:designs") || "{}"); } catch (e) { return {}; } })();
+let D, src;
+try {
+  const w = params.get("w");
+  if (w) {
+    D = mine[w]; if (!D) throw new Error("that design isn't in this browser");
+    src = "your design in this browser";
+  } else {
+    const id = params.get("d") || DESIGNS[0].id;
+    const res = await fetch(`designs/${encodeURIComponent(id)}.workshop.json`, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`designs/${id}.workshop.json: ${res.status}`);
+    const file = await res.json();
+    const yours = mine[id] && mine[id].updated > (file.updated || 0);
+    D = yours ? mine[id] : file;
+    src = yours ? "your copy from the Workshop (newer than the site's)" : "the design on the site";
+  }
+} catch (e) {
+  $("#c-doc").outerHTML = `<p class="fail">Couldn't load the design: ${esc(e.message)}</p>`;
+  throw e;
+}
+const when = D.updated ? new Date(D.updated) : null;
+const fmt = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+$("#c-src").textContent = `${D.name}: ${src}${when ? `, saved ${fmt(when)} ${when.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : ""}.`;
+$("#c-back").href = params.get("w") ? "workshop.html" : `workshop.html?d=${encodeURIComponent(D.id)}`;
+document.title = `Cut list · ${D.name}`;
+$("#c-print").addEventListener("click", () => print());
+
+const cfg = Object.assign({ kerf: 4, trim: 0, rotate: true }, D.cut || {});
+const plan = (D.stock || []).map(s => {
+  const pcs = D.items.filter(i => i.kind === "piece" && i.stock === s.id);
+  if (!pcs.length) return null;
+  return Object.assign({ s, pcs }, s.kind === "sheet" ? packSheets(s, pcs, cfg) : packBars(s, pcs, cfg));
+}).filter(Boolean);
+
+// one saw cut, in words for the person at the saw
+const sawLine = c => {
+  if (c.trim) return esc(c.text);
+  const what = (name, a) => name ? `<b>${sz(a)}</b> (${esc(name)})` : null;
+  const keep = what(c.piece, c.keep) || `${sz(c.keep)}, cut further`;
+  const left = r1((c.axis === "x" ? c.of[0] : c.of[1]) - c.at);   // what's beyond the cut line, saw blade included
+  const rest = what(c.restPiece, c.rest) || (Math.min(...c.rest) < 0.5 ? `the blade takes the last ${left}` : c.restOffcut ? `offcut ${sz(c.rest)}` : `${sz(c.rest)}, cut further`);
+  return `${c.along === "lengthwise" ? "Lengthwise" : "Across"} the ${sz(c.of)} at <b>${c.at}</b> → ${keep} + ${rest}`;
+};
+const cutsOfBar = (s, b) => b.parts.length - (b.end >= s.l - 0.5 ? 1 : 0);
+
+// same-size pieces together, biggest first
+function groups(pcs) {
+  const m = new Map();
+  pcs.forEach(it => {
+    const c = cutSize(it), k = c.map(r1).join("×");
+    if (!m.has(k)) m.set(k, { c, names: [] });
+    m.get(k).names.push(it.name);
+  });
+  return [...m.values()].sort((a, b) => b.c[0] - a.c[0] || b.c[1] - a.c[1]);
+}
+
+// a sheet drawn plain black on white: piece size big, its label small, offcuts hatched
+function sheetSvg(s, sh) {
+  const L = s.l, W = s.w, pad = Math.max(L, W) * 0.035, f = Math.max(L, W) / 42;
+  let b = `<defs><pattern id="hatch" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="40" stroke="#999" stroke-width="6"/></pattern></defs>`;
+  b += `<rect x="0" y="0" width="${L}" height="${W}" class="bd"/>`;
+  sh.free.forEach(fr => { if (fr.w > 1 && fr.h > 1) b += `<rect x="${fr.x}" y="${fr.y}" width="${fr.w}" height="${fr.h}" class="off"/>`; });
+  sh.parts.forEach(p => {
+    const c = cutSize(p.it), txt = sz(c);
+    b += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" class="pc"/>`;
+    const fs = Math.min(f * 1.5, p.h / 2.6, p.w / (txt.length * 0.66));
+    const ns = Math.min(fs * 0.8, p.w / Math.max(4, p.it.name.length * 0.6));
+    const two = p.h > fs * 2.6 && ns >= f * 0.45;
+    if (!two) {   // a thin strip: size and label on one line
+      const one = `${txt}  ${p.it.name}`, os = Math.min(f * 1.2, p.h * 0.75, p.w / (one.length * 0.66));
+      if (os >= f * 0.3) { b += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + os * 0.35}" font-size="${r1(os)}" class="sz">${esc(one)}</text>`; return; }
+    }
+    if (fs >= f * 0.45) b +=`<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + (two ? -fs * 0.1 : fs * 0.35)}" font-size="${r1(fs)}" class="sz">${txt}</text>`;
+    if (two) b += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + fs * 1.05}" font-size="${r1(ns)}" class="nm">${esc(p.it.name)}</text>`;
+  });
+  b += `<text x="${L / 2}" y="${-pad * 0.35}" font-size="${r1(f)}" class="dim">${L}</text>`;
+  b += `<text x="${-pad * 0.35}" y="${W / 2}" font-size="${r1(f)}" class="dim" transform="rotate(-90 ${-pad * 0.35} ${W / 2})">${W}</text>`;
+  return `<svg class="lay" viewBox="${r1(-pad)} ${r1(-pad)} ${r1(L + 2 * pad)} ${r1(W + 1.6 * pad)}" role="img" aria-label="Layout: ${esc(sh.parts.map(p => p.it.name + " " + sz(cutSize(p.it))).join(", "))}">${b}</svg>`;
+}
+
+let totalCuts = 0;
+const summary = plan.map(g => {
+  const n = g.sheets ? g.sheets.length : g.bars.length;
+  const cuts = g.sheets ? g.sheets.map(sh => cutOrder(g.s, sh, cfg).length) : g.bars.map(b => cutsOfBar(g.s, b));
+  const sum = cuts.reduce((a, b) => a + b, 0); totalCuts += sum;
+  return { g, n, cuts, sum };
+});
+const size = s => s.kind === "sheet" ? `${s.l} × ${s.w} × ${s.t}` : `${s.t} × ${s.w}, ${s.l} long`;
+const unit = (s, n) => s.kind === "sheet" ? (n === 1 ? "sheet" : "sheets") : (n === 1 ? "length" : "lengths");
+const tooBig = plan.flatMap(g => g.tooBig || []);
+
+$("#c-doc").innerHTML = `
+<header class="top">
+  <span class="sub">CUT LIST FOR THE SAW · ${esc(D.name.toUpperCase())}${when ? ` · ${fmt(when).toUpperCase()}` : ""}</span>
+  <h1>${esc(D.name)}: ${plan.reduce((a, g) => a + g.pcs.length, 0)} pieces, ${totalCuts} cuts</h1>
+  <ul class="rules">
+    <li>All sizes in millimetres, <b>length × width</b>. They are the finished sizes of the pieces.</li>
+    <li>The layouts allow ${cfg.kerf} mm for each saw cut${cfg.trim ? ` and trim ${cfg.trim} mm off every sheet edge first` : ""}.</li>
+    <li>${cfg.rotate ? "Pieces may be turned on the sheet." : "Keep each piece the way round it is drawn."} Hatched areas are offcuts.</li>
+    <li>Each cut is measured from the left or top edge of the part being cut, as drawn.</li>
+  </ul>
+  <div class="who"><b>Name</b><span></span><b>Phone</b><span></span></div>
+</header>
+${tooBig.length ? `<p class="fail">Too big for the board: ${esc(tooBig.map(i => i.name).join(", "))}. Fix this in the Workshop before printing.</p>` : ""}
+<table>
+  <thead><tr><th>Board</th><th>Size</th><th>Buy</th><th>Cuts</th></tr></thead>
+  <tbody>${summary.map(({ g, n, cuts, sum }) => `<tr><td>${esc(g.s.name)}</td><td class="n">${size(g.s)}</td><td class="n">${n} ${unit(g.s, n)}</td><td class="n">${sum}${n > 1 ? ` <small>(${cuts.join(" + ")})</small>` : ""}</td></tr>`).join("")}</tbody>
+  <tfoot><tr><td colspan="3">Total</td><td class="n">${totalCuts}</td></tr></tfoot>
+</table>
+${summary.map(({ g, n, cuts }) => `
+<section class="board">
+  <h2>${esc(g.s.name)}<small>${size(g.s)} · ${n} ${unit(g.s, n)}</small></h2>
+  ${g.sheets ? g.sheets.map((sh, i) => `
+  <div class="sheet">
+    <h3>Sheet ${i + 1} of ${n}<small>${cuts[i]} cuts</small></h3>
+    ${sheetSvg(g.s, sh)}
+    <ol class="saw">${cutOrder(g.s, sh, cfg).map(c => `<li>${sawLine(c)}</li>`).join("")}</ol>
+  </div>`).join("") : g.bars.map((b, i) => `
+  <div class="sheet">
+    <h3>Length ${i + 1} of ${n}<small>${cuts[i]} cuts</small></h3>
+    <ol class="saw">${b.parts.map(p => `<li>Cut <b>${r1(p.w)}</b> (${esc(p.it.name)})</li>`).join("")}${b.end < g.s.l - 0.5 ? `<li>Offcut ${r1(g.s.l - b.end)}</li>` : ""}</ol>
+  </div>`).join("")}
+</section>`).join("")}
+<section class="board check">
+  <h2>Pieces to take home<small>tick them off at the saw</small></h2>
+  <table>
+    <thead><tr><th>Qty</th><th>Length × width</th><th>Board</th><th>Labels</th></tr></thead>
+    <tbody>${plan.flatMap(g => groups(g.pcs).map(r => `<tr><td class="n">${r.names.length}×</td><td class="n">${g.s.kind === "sheet" ? sz(r.c) : r1(r.c[0])}</td><td>${esc(g.s.name)}</td><td>${esc(r.names.join(", "))}</td></tr>`)).join("")}</tbody>
+  </table>
+</section>
+<p class="note">Made with Klusboek. Labels are for sorting the pieces afterwards.</p>`;
+</script>
+</body>
+</html>

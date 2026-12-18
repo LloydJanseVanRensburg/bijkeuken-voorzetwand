@@ -1035,6 +1035,12 @@ $("#w-buy").addEventListener("change", e => {
 $("[data-act=big]").addEventListener("click", () => { $("#w-big").hidden = false; renderBig(); });
 $("[data-act=close-big]").addEventListener("click", () => { $("#w-big").hidden = true; });
 $("[data-act=print]").addEventListener("click", () => print());
+// the cut list for the saw desk is its own page; save first so it reads this exact version
+$("[data-act=saw-pdf]").addEventListener("click", () => {
+  commit();
+  const site = DESIGNS.some(d => d.id === D.id);
+  open(`cutsheet.html?${site ? "d" : "w"}=${encodeURIComponent(D.id)}`, "_blank");
+});
 $("[data-act=copy-cuts]").addEventListener("click", async () => {
   const c = cutCfg();
   const txt = cutPlan().map(g => `${g.s.name} (${g.s.kind === "sheet" ? `${g.s.l} × ${g.s.w}, ${g.s.t} thick` : `${g.s.t} × ${g.s.w}, ${g.s.l} long`}): buy ${g.sheets ? g.sheets.length : g.bars.length}\n` +
