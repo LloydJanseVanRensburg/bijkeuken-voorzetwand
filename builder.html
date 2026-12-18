@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap">
+<style>
+/* 3D build tool: a project's build steps at real size. Same workshop look as the other pages. */
+:root {
+  --paper: #eef1f4; --sheet: #ffffff; --ink: #1b2430; --ink-soft: #566273; --line: #cfd6de;
+  --marker: #1f56c9; --timber: #e3c48e; --timber-edge: #a9874d; --brick: #b98a78; --hatch: #f2d9a8;
+  --fix: #c2410c; --done: #2f8a4c;
+  --w1: #ffffff; --w2: #e3e8ee; --w3: #f3f5f8;
+  --n1: #d9e4fb; --n2: #bdd0f6; --n3: #e9effd;
+  --steel: #9aa7b5; --wall1: #e7e2d8; --wall2: #d9d3c6; --wall3: #efebe4;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #12171e; --sheet: #1a212b; --ink: #e6ebf1; --ink-soft: #9aa6b5; --line: #2e3845;
+    --marker: #7da6ff; --timber: #8a6c3f; --timber-edge: #c9a56a; --brick: #7a5446; --hatch: #4a3c22;
+    --fix: #fb923c; --done: #5cc27e;
+    --w1: #2a3340; --w2: #1f2731; --w3: #333d4b;
+    --n1: #22396a; --n2: #1a2e57; --n3: #2b4680;
+    --steel: #6b7887; --wall1: #2b2924; --wall2: #24221e; --wall3: #33302a;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 24px;
+}
+h1, h2 { font-family: var(--f-display); margin: 0; line-height: 1.1; text-wrap: balance; }
+a { color: var(--marker); }
+.eyebrow { font: 600 .72rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--marker); }
+button { font: inherit; color: inherit; }
+
+#builder { max-width: 1600px; margin: 0 auto; display: grid; gap: 12px; }
+.b-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 20px; }
+.b-top h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 700; }
+.b-top .t { display: grid; gap: 6px; }
+.b-top small { color: var(--ink-soft); font: 500 .8rem/1 var(--f-mono); }
+.b-proj { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font: 600 .8rem/1 var(--f-mono); }
+.b-proj select { font: 600 .85rem var(--f-mono); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); }
+#b-links { display: flex; gap: 14px; }
+
+.b-main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 12px;
+  height: calc(100vh - var(--nav-h, 100px) - 140px); height: calc(100dvh - var(--nav-h, 100px) - 140px); min-height: 520px; }
+.b-view { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 25%, var(--sheet), var(--paper)); min-height: 0; }
+.b-stage { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+.b-stage:active { cursor: grabbing; }
+.measuring .b-stage { cursor: crosshair; }
+.b-stage canvas { display: block; width: 100% !important; height: 100% !important; outline: none; }
+.b-view::after { content: "Loading 3D…"; position: absolute; inset: 0; display: grid; place-content: center; font: 600 .85rem var(--f-mono); color: var(--ink-soft); pointer-events: none; }
+.b-ready .b-view::after, .b-fail .b-view::after { content: none; }
+.b-fail-msg { display: none; position: absolute; inset: 0; place-content: center; padding: 20px; text-align: center; color: var(--ink-soft); }
+.b-fail .b-fail-msg { display: grid; }
+.b-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lbl { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; }
+.lbl.part { font: 700 .78rem/1 var(--f-mono); padding: 4px 6px; border-radius: 4px; background: var(--sheet); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.lbl.ctx { font: 600 .7rem/1 var(--f-mono); color: var(--ink-soft); }
+.lbl.dim { font: 700 .8rem/1 var(--f-mono); padding: 3px 5px; border-radius: 4px; background: var(--ink); color: var(--paper); }
+.lbl.dim.meas { background: var(--fix); color: #fff; font-size: .9rem; }
+.lbl.note { font: 600 .75rem/1.2 var(--f-mono); padding: 4px 7px; border-radius: 4px; background: color-mix(in srgb, var(--sheet) 88%, transparent); color: var(--ink-soft); border: 1px dashed var(--line); }
+.lbl.note.bad { color: var(--fix); border-color: var(--fix); }
+.lbl.mdot { width: 10px; height: 10px; border-radius: 50%; background: var(--fix); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--fix); }
+.lbl.mdot.hover { background: transparent; }
+
+.b-tools { position: absolute; left: 10px; top: 10px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 20px); }
+.b-tools button { font: 600 .75rem/1 var(--f-mono); padding: 7px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink-soft); cursor: pointer; }
+.b-tools button[aria-pressed="true"] { color: var(--sheet); background: var(--marker); border-color: var(--marker); }
+.b-tools button[data-t="measure"][aria-pressed="true"] { background: var(--fix); border-color: var(--fix); }
+.b-tools button:hover { color: var(--ink); }
+.b-tools button[aria-pressed="true"]:hover { color: var(--sheet); }
+.b-read { position: absolute; left: 10px; bottom: 34px; max-width: calc(100% - 20px); font: 500 .8rem/1.35 var(--f-mono); color: var(--ink); background: color-mix(in srgb, var(--sheet) 90%, transparent); border-radius: 6px; padding: 0 8px; pointer-events: none; }
+.b-read:not(:empty) { padding: 6px 8px; border: 1px solid var(--line); }
+.b-read b { color: var(--fix); margin-right: 6px; }
+.b-read span { color: var(--ink-soft); }
+.b-hint { position: absolute; left: 10px; bottom: 8px; font: 500 .7rem/1 var(--f-mono); color: var(--ink-soft); pointer-events: none; }
+
+.b-panel { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; min-height: 0; }
+.b-nav { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.b-nav button { height: 44px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); font: 700 1.2rem/1 var(--f-mono); cursor: pointer; }
+.b-nav button:not(:disabled):hover { border-color: var(--marker); color: var(--marker); }
+.b-nav button:disabled { opacity: .35; cursor: default; }
+.b-nav .mid { display: grid; gap: 4px; text-align: center; }
+.b-nav .mid b { font: 700 1.25rem/1 var(--f-display); }
+.b-nav .mid span { font: 600 .68rem/1.2 var(--f-mono); color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
+.b-prog { display: grid; gap: 6px; }
+#b-dots { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+#b-dots .ph { font: 700 .75rem/1 var(--f-display); color: var(--marker); padding: 0 2px 0 6px; }
+#b-dots .ph:first-child { padding-left: 0; }
+#b-dots button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--sheet); font: 600 .72rem/1 var(--f-mono); color: var(--ink-soft); cursor: pointer; padding: 0; }
+#b-dots button.done { background: var(--done); border-color: var(--done); color: #fff; }
+#b-dots button[aria-current] { outline: 2px solid var(--marker); outline-offset: 1px; color: var(--ink); font-weight: 700; }
+.meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--done); transition: width .25s; }
+.b-prog small { font: 600 .7rem/1 var(--f-mono); color: var(--ink-soft); }
+#b-step { overflow-y: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+#b-step h2 { font-size: 1.5rem; font-weight: 600; }
+#b-step .sub { margin: -4px 0 0; color: var(--ink-soft); font: 500 .8rem/1.3 var(--f-mono); }
+#b-step ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; font-size: .95rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font: 500 .75rem/1 var(--f-mono); padding: 5px 7px; border-radius: 4px; background: var(--w2); color: var(--ink); }
+.chips b { color: var(--marker); }
+.warn, .check { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: .88rem; padding: 8px 10px; border-radius: 6px; }
+.warn { background: color-mix(in srgb, var(--fix) 12%, transparent); }
+.check { background: color-mix(in srgb, var(--done) 12%, transparent); }
+.warn i, .check i { display: grid; place-content: center; width: 22px; height: 22px; border-radius: 50%; font: 700 .8rem/1 var(--f-mono); font-style: normal; color: #fff; }
+.warn i { background: var(--fix); } .check i { background: var(--done); }
+.b-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.b-foot button { font: 600 .8rem/1 var(--f-mono); padding: 9px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--sheet); cursor: pointer; }
+.b-foot button[aria-pressed="true"] { background: var(--done); border-color: var(--done); color: #fff; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .75rem; color: var(--ink-soft); margin-left: auto; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+@media (max-width: 900px) {
+  .b-main { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .b-view { height: 62vh; height: 62dvh; min-height: 360px; }
+  .b-hint { display: none; }
+  .b-read { bottom: 8px; }
+  #b-step { overflow: visible; }
+}
+
+/*nav*/
+.site-nav { position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: 1px solid var(--line);
+  margin: -28px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 28px calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+.sn-in { max-width: 1040px; margin: 0 auto; }
+.sn-top { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; padding: 12px 0 10px; }
+.sn-brand { font: 700 1.35rem/1 var(--f-display); color: var(--ink); text-decoration: none; letter-spacing: .01em; display: inline-flex; align-items: baseline; gap: 8px; }
+.sn-brand small { font: 600 .68rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.sn-parts { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+.sn-parts::-webkit-scrollbar { display: none; }
+.sn-parts a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; text-decoration: none;
+  font: 600 .9rem/1 var(--f-body); color: var(--ink-soft); border: 1px solid transparent; }
+.sn-parts a:hover { color: var(--ink); background: var(--sheet); }
+.sn-parts a[aria-current] { color: var(--ink); background: var(--sheet); border-color: var(--line); }
+.sn-parts b { display: inline-grid; place-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--line); color: var(--ink); font: 700 .7rem/1 var(--f-mono); }
+.sn-parts a[aria-current] b { background: var(--marker); color: var(--sheet); }
+.sn-sub { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); }
+.sn-sub::-webkit-scrollbar { display: none; }
+.sn-sub a { flex: 0 0 auto; padding: 10px 0 9px; text-decoration: none; font: 600 .78rem/1 var(--f-mono); color: var(--ink-soft); border-bottom: 2px solid transparent; }
+.sn-sub a:hover { color: var(--ink); }
+.sn-sub a[aria-current] { color: var(--marker); border-bottom-color: var(--marker); }
+.sn-sub .sn-lbl { color: var(--ink-soft); opacity: .7; font: 600 .7rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; padding: 11px 0 10px; flex: 0 0 auto; }
+@media (max-width: 560px) { .sn-parts { margin-left: 0; width: 100%; } .sn-brand small { display: none; } }
+@media print { .site-nav { display: none; } }
+/*/nav*/
+</style>
+</head>
+<body>
+<!--nav--><nav class="site-nav" aria-label="Site"><div class="sn-in"><div class="sn-top"><a class="sn-brand" href="./">Bijkeuken<small>build journal</small></a><div class="sn-parts"><a href="./">Journey</a><a href="wall.html"><b>1</b>Stud wall</a><a href="cupboard.html"><b>2</b>Laundry corner</a><a href="builder.html" aria-current="page">3D build</a></div></div><div class="sn-sub"><span class="sn-lbl">3D build</span><a href="builder.html?p=fridge-cupboard" aria-current="page">Fridge cupboard</a></div></div></nav><!--/nav-->
+<main id="builder">
+  <div class="b-top">
+    <div class="t"><span class="eyebrow">3D build · real size, in mm</span><h1 id="b-title">3D build</h1><small id="b-place"></small></div>
+    <div class="b-proj"><label>Project <select id="b-proj"></select></label><span id="b-links"></span></div>
+  </div>
+  <div class="b-main">
+    <div class="b-view">
+      <div class="b-stage" aria-label="3D view of the build at real size. Use the step buttons or the arrow keys to move through the steps."></div>
+      <div class="b-labels"></div>
+      <p class="b-fail-msg">The 3D view needs WebGL, which this browser doesn't offer.</p>
+      <div class="b-tools" role="toolbar" aria-label="View">
+        <button type="button" data-t="measure" aria-pressed="false" title="Tape measure (M). Click two points; corners, edges and holes snap.">Measure</button>
+        <button type="button" data-t="dims" aria-pressed="true">Sizes</button>
+        <button type="button" data-t="labels" aria-pressed="true">Labels</button>
+        <button type="button" data-t="xray" aria-pressed="false" title="See the screws inside the boards">See-through</button>
+        <button type="button" data-t="ghost" aria-pressed="false" title="Outline of the finished build">Finished outline</button>
+        <button type="button" data-t="person" aria-pressed="true" title="A 1.80 m person for scale">Person</button>
+        <button type="button" data-t="ceiling" aria-pressed="false">Ceiling</button>
+        <button type="button" data-act="fit">Fit view</button>
+      </div>
+      <div class="b-read" id="b-read" aria-live="polite"></div>
+      <div class="b-hint">Drag to turn · right-drag to move · scroll to zoom · ← → steps · M measure</div>
+    </div>
+    <aside class="b-panel" aria-label="Build steps">
+      <div class="b-nav"><button type="button" data-act="prev" aria-label="Previous step">←</button><div class="mid"><b id="b-n">Step</b><span id="b-ph"></span></div><button type="button" data-act="next" aria-label="Next step">→</button></div>
+      <div class="b-prog"><div id="b-dots"></div><div class="meter"><i id="b-bar"></i></div><small id="b-count"></small></div>
+      <article id="b-step"></article>
+      <div class="b-foot">
+        <button type="button" data-act="done" aria-pressed="false">Mark done</button>
+        <button type="button" data-act="replay">↻ Replay</button>
+        <div class="legend"><span><i style="background:#8fb0ff"></i>new part</span><span><i style="background:var(--fix)"></i>new fitting</span><span><i style="background:var(--marker)"></i>edge tape</span><span><i style="background:#d8b47a"></i>temporary</span></div>
+      </div>
+    </aside>
+  </div>
+</main>
+<script type="importmap">{"imports": {"three": "./vendor/three.module.min.js", "three/addons/": "./vendor/"}}</script>
+<script type="module" src="builder/builder.js"></script>
+</body>
+</html>

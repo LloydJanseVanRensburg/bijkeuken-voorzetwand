@@ -13,6 +13,12 @@ Photo journal and build plans for the bijkeuken: an insulated stud wall, then a 
 
 **Part 2 · Laundry corner**
 - `cupboard.html`: plan of the fridge cupboard, worktop, hatch and BOAXEL shelving from the measured sizes, with cut list, sheet plan and shopping list
+- `cupboard-build.html`: step-by-step build guide for the cupboard, flat-pack style: drill maps, assembly order, drawings drawn in the page, and links to background reading
+
+**3D build tool** (for this and later home projects)
+- `builder.html`: plays a project's build steps in 3D at real size (1 unit = 1 mm): parts move from the floor into place, with dimension lines, a snapping tape measure, a 1.80 m person for scale and see-through boards. `builder.html?p=<id>` picks the project.
+- `builder/builder.js`: the tool (three.js)
+- `projects/`: one file per project, listed in `projects/index.js`; `projects/README.md` explains the format. `fridge-cupboard.js` is the first.
 
 **3D model**
 - `model.js`: the 3D model of the planned bijkeuken on the home page (three.js)

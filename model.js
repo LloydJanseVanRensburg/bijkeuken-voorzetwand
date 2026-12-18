@@ -251,7 +251,7 @@ function init() {
   cube(xL, 0, DEPTH - 0.05, CUP_R - xL, PLINTH, T, M.white, cup);
   for (let i = 0; i < 14; i++) cube(xM + 0.08 + i * 0.03, 0.03, DEPTH - 0.032, 0.012, 0.04, 0.002, M.dark, cup, false);
   // vent strip at the ceiling
-  cube(xL, yTop, DEPTH, CUP_R - xL, SLOT, T, M.white, cup);
+  cube(xL, yTop, DEPTH - T, CUP_R - xL, SLOT, T, M.white, cup);   // stands on top, flush with the carcass front
   for (let i = 0; i < 14; i++) cube(xM + 0.08 + i * 0.03, yTop + 0.015, DEPTH + T, 0.012, 0.03, 0.002, M.dark, cup, false);
 
   // contents: a free-standing fridge (550 × 1450 × 560) with its own door, 40 off the wall

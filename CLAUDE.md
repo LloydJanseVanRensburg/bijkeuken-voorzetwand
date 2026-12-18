@@ -13,3 +13,8 @@ A static site (GitHub Pages, repo `bijkeuken-voorzetwand`) documenting a DIY bui
 - Keep the plans lean: only what was actually built or is actually planned. Remove options that weren't chosen.
 - The OSB is painted as the finished wall; there is no gips layer.
 - When a size is a guess, mark it clearly as a guess on the page until it's measured.
+
+## 3D build tool
+- `builder.html` is meant for every future home project, not just the bijkeuken. Each build is a data file in `projects/` (format in `projects/README.md`), registered in `projects/index.js`. Add new builds as project files; don't copy the tool.
+- Project files are 1:1: millimetres, room coordinates (x along the wall, y up, z out from the wall face), every part placed where it ends up when finished. Keep their numbers identical to the written plan and cut list for that project.
+

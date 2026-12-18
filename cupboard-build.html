@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build steps · Fridge cupboard · Bijkeuken</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap">
+<style>
+/* Same workshop look as the other pages; drawings are line art like a flat-pack manual */
+:root {
+  --paper: #eef1f4; --sheet: #ffffff; --ink: #1b2430; --ink-soft: #566273; --line: #cfd6de;
+  --marker: #1f56c9; --timber: #e3c48e; --timber-edge: #a9874d; --brick: #b98a78; --hatch: #f2d9a8;
+  --fix: #c2410c; --done: #2f8a4c;
+  --w1: #ffffff; --w2: #e3e8ee; --w3: #f3f5f8;
+  --n1: #d9e4fb; --n2: #bdd0f6; --n3: #e9effd;
+  --steel: #9aa7b5; --wall1: #e7e2d8; --wall2: #d9d3c6; --wall3: #efebe4;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #12171e; --sheet: #1a212b; --ink: #e6ebf1; --ink-soft: #9aa6b5; --line: #2e3845;
+    --marker: #7da6ff; --timber: #8a6c3f; --timber-edge: #c9a56a; --brick: #7a5446; --hatch: #4a3c22;
+    --fix: #fb923c; --done: #5cc27e;
+    --w1: #2a3340; --w2: #1f2731; --w3: #333d4b;
+    --n1: #22396a; --n2: #1a2e57; --n3: #2b4680;
+    --steel: #6b7887; --wall1: #2b2924; --wall2: #24221e; --wall3: #33302a;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+}
+main { max-width: 1040px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.1; }
+h1 { font-size: clamp(2.2rem, 7vw, 3.4rem); font-weight: 700; }
+h2 { font-size: 1.75rem; font-weight: 600; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--marker); }
+.eyebrow { font: 600 .75rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--marker); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+section, header, footer { display: grid; gap: 16px; }
+main > *, section > *, header > *, footer > * { min-width: 0; }
+.lede { color: var(--ink-soft); }
+.note { border-left: 3px solid var(--fix); padding: 10px 14px; background: var(--sheet); border-radius: 0 6px 6px 0; display: grid; gap: 6px; max-width: none; }
+.tag { display: inline-block; font: 600 .7rem/1 var(--f-mono); padding: 4px 6px; border-radius: 4px; background: var(--fix); color: var(--sheet); letter-spacing: .06em; vertical-align: 2px; }
+
+/* Progress */
+.progress { position: sticky; top: var(--nav-h, 0px); z-index: 20; background: var(--paper); padding-block: 10px; display: grid; gap: 6px; }
+.progress .row { display: flex; justify-content: space-between; gap: 12px; font: 600 .8rem/1 var(--f-mono); color: var(--ink-soft); }
+.meter { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--done); transition: width .25s; }
+
+/* Phase jump list */
+.jump { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.jump a { display: grid; gap: 4px; padding: 12px 14px; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; text-decoration: none; color: var(--ink); }
+.jump a:hover { border-color: var(--marker); }
+.jump b { font: 700 1.5rem/1 var(--f-display); color: var(--marker); }
+.jump span { font: 600 1.05rem/1.2 var(--f-display); }
+.jump small { color: var(--ink-soft); font: 500 .75rem/1.3 var(--f-mono); }
+
+/* Before you start */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.card { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; }
+.card svg { width: 56px; height: 56px; }
+.card b { display: block; font: 600 1.1rem/1.15 var(--f-display); }
+.card span { color: var(--ink-soft); font-size: .88rem; line-height: 1.35; display: block; }
+.kit { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.kit > div { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: grid; gap: 6px; justify-items: center; text-align: center; }
+.kit svg { width: 100%; max-width: 120px; height: 64px; }
+.kit b { font: 700 1.05rem/1 var(--f-mono); color: var(--marker); }
+.kit small { font-size: .8rem; line-height: 1.3; color: var(--ink-soft); }
+.kit .nm { font-size: .88rem; font-weight: 600; line-height: 1.25; }
+
+/* Figures */
+figure { margin: 0; display: grid; gap: 10px; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 14px; align-content: start; }
+figcaption { display: grid; gap: 4px; font-size: .9rem; }
+figcaption b { font-family: var(--f-display); font-size: 1.1rem; font-weight: 600; }
+figcaption span { color: var(--ink-soft); }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+svg.d { display: block; width: 100%; height: auto; }
+.scroll svg.d { min-width: 560px; }
+.d * { vector-effect: non-scaling-stroke; }
+svg.d.iso, .figs svg.d { max-height: 640px; }
+#fig-overview svg.d.iso, #fig-final svg.d.iso { max-height: 760px; }
+.d text { font-family: var(--f-mono); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .82rem; color: var(--ink-soft); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; flex: 0 0 auto; }
+.lg-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--fix); }
+.lg-ring { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--fix); }
+.lg-pin { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+.lg-plate { width: 14px; height: 9px; background: var(--marker); border-radius: 2px; }
+.lg-band { width: 18px; height: 9px; border: 1.5px dashed var(--ink-soft); }
+.lg-new { width: 18px; height: 11px; background: var(--n1); border: 1.5px solid var(--marker); }
+.lg-tape { width: 18px; height: 4px; background: var(--marker); }
+.lg-red { width: 18px; height: 4px; background: var(--fix); }
+
+/* 2D drawing classes */
+.e-board { fill: var(--w1); stroke: var(--ink); stroke-width: 1.2; }
+.e-board2 { fill: var(--w2); stroke: var(--ink); stroke-width: 1.2; }
+.e-new { fill: var(--n1); stroke: var(--marker); stroke-width: 1.7; }
+.e-hid { fill: none; stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 5 4; }
+.e-band { fill: none; stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 6 4; }
+.e-ghost { fill: none; stroke: var(--marker); stroke-width: 1.4; stroke-dasharray: 7 5; }
+.e-steel { fill: var(--steel); stroke: var(--ink); stroke-width: 1; }
+.e-wall { fill: var(--wall1); stroke: var(--ink-soft); stroke-width: 1; }
+.e-wall2 { fill: var(--wall2); stroke: var(--ink-soft); stroke-width: 1; }
+.e-floor { stroke: var(--ink); stroke-width: 2.2; fill: none; }
+.e-ceil { stroke: var(--ink); stroke-width: 1.6; fill: none; stroke-dasharray: 10 6; }
+.e-tape { stroke: var(--marker); stroke-width: 5; stroke-linecap: round; fill: none; }
+.e-hinge { stroke: var(--fix); stroke-width: 5; stroke-linecap: round; fill: none; }
+.e-dim { stroke: var(--ink-soft); stroke-width: .9; fill: none; }
+.e-red { stroke: var(--fix); stroke-width: 1.8; fill: none; }
+.e-redd { stroke: var(--fix); stroke-width: 1.6; fill: none; stroke-dasharray: 7 5; }
+.e-redf { fill: var(--fix); }
+.e-ring { fill: var(--sheet); stroke: var(--fix); stroke-width: 2; }
+.e-blue { stroke: var(--marker); stroke-width: 1.8; fill: none; }
+.e-blued { stroke: var(--marker); stroke-width: 1.6; fill: none; stroke-dasharray: 7 5; }
+.e-bluef { fill: var(--marker); }
+.e-ink { stroke: var(--ink); stroke-width: 1.4; fill: none; }
+.e-inkf { fill: var(--ink); }
+.e-soft { fill: var(--ink-soft); }
+.e-cup { fill: var(--w2); stroke: var(--fix); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.e-plate { fill: var(--marker); }
+.e-air { stroke: var(--fix); stroke-width: 2.4; fill: none; stroke-linejoin: round; }
+.e-cold { stroke: var(--marker); stroke-width: 2.4; fill: none; }
+.e-grille { fill: var(--w2); stroke: var(--ink); stroke-width: 1; }
+.e-x { stroke: var(--fix); stroke-width: 3; }
+.e-ok { stroke: var(--done); stroke-width: 3; fill: none; }
+.t { fill: var(--ink); }
+.ts { fill: var(--ink-soft); }
+.tb { fill: var(--marker); font-weight: 700; }
+.tr { fill: var(--fix); font-weight: 700; }
+.tw { fill: var(--sheet); font-weight: 700; }
+.tg { fill: var(--done); font-weight: 700; }
+
+/* Iso drawings */
+.iso polygon { stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
+.m-board .fz { fill: var(--w1); } .m-board .fx { fill: var(--w2); } .m-board .fy { fill: var(--w3); }
+.m-new polygon { stroke: var(--marker); stroke-width: 1.4; }
+.m-new .fz { fill: var(--n1); } .m-new .fx { fill: var(--n2); } .m-new .fy { fill: var(--n3); }
+.m-steel .fz, .m-steel .fx, .m-steel .fy { fill: var(--steel); }
+.m-wall polygon, .m-floor polygon { stroke: var(--ink-soft); stroke-width: .8; }
+.m-wall .fz { fill: var(--wall1); } .m-wall .fx { fill: var(--wall2); } .m-wall .fy { fill: var(--wall3); }
+.m-floor .fz, .m-floor .fx { fill: var(--wall2); } .m-floor .fy { fill: var(--paper); }
+.m-ghost polygon { fill: none; stroke: var(--marker); stroke-dasharray: 6 4; }
+.itag rect { fill: var(--marker); }
+.itag text { fill: var(--sheet); font-weight: 700; }
+.itag.soft rect { fill: var(--ink-soft); }
+
+/* Steps */
+.phase-head { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: center; padding-top: 8px; border-top: 2px solid var(--ink); }
+.phase-head .ph { font: 700 3rem/1 var(--f-display); color: var(--marker); grid-row: span 2; }
+.phase-head p { color: var(--ink-soft); }
+.steps { display: grid; gap: 18px; }
+.step { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 16px; scroll-margin-top: 140px; }
+.step.done { border-color: var(--done); }
+.s-head { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; }
+.s-no { font: 700 3.2rem/0.85 var(--f-display); color: var(--marker); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; }
+.step.done .s-no { color: var(--done); }
+.s-head h3 { font-size: 1.45rem; }
+.s-head small { display: block; color: var(--ink-soft); font: 500 .8rem/1.3 var(--f-mono); margin-top: 3px; }
+.tick { font: 600 .8rem/1 var(--f-mono); color: var(--ink-soft); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 9px 12px; cursor: pointer; white-space: nowrap; }
+.tick:focus-visible { outline: 2px solid var(--marker); outline-offset: 2px; }
+.step.done .tick { background: var(--done); color: var(--sheet); border-color: var(--done); }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: start; }
+.figs.wide { grid-template-columns: 1fr; }
+.figs figure { background: var(--paper); border-color: transparent; }
+.s-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+@media (max-width: 720px) { .s-body { grid-template-columns: 1fr; } .s-no { font-size: 2.6rem; } }
+ol.do { margin: 0; padding-left: 1.4rem; display: grid; gap: 8px; }
+ol.do li::marker { font: 700 .85rem var(--f-mono); color: var(--marker); }
+.side { display: grid; gap: 10px; align-content: start; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; }
+.part { font: 500 .78rem/1.2 var(--f-mono); padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+.part b { color: var(--marker); }
+.warn, .check { font-size: .9rem; padding: 10px 12px; border-radius: 6px; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; }
+.warn { background: color-mix(in srgb, var(--fix) 10%, var(--sheet)); }
+.check { background: color-mix(in srgb, var(--done) 10%, var(--sheet)); }
+.warn i, .check i { font: 700 .9rem/26px var(--f-mono); width: 26px; height: 26px; border-radius: 50%; text-align: center; font-style: normal; color: var(--sheet); }
+.warn i { background: var(--fix); }
+.check i { background: var(--done); }
+table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 .7rem/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.code { font: 600 .85rem/1 var(--f-mono); color: var(--marker); white-space: nowrap; }
+
+/* References footer */
+footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
+.ref-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px 28px; }
+.ref-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ref-cols li { display: grid; gap: 2px; }
+.ref-cols li a { font-weight: 600; }
+.ref-cols li small { color: var(--ink-soft); font-size: .85rem; line-height: 1.35; }
+.ref-cols h3 { font-size: 1.15rem; margin-bottom: 4px; }
+.src { font: 500 .7rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+
+@media print {
+  .progress, .tick { display: none; }
+  .step, figure { break-inside: avoid; }
+  body { background: #fff; }
+}
+
+/*nav*/
+.site-nav { position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: 1px solid var(--line);
+  margin: -28px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 28px calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+.sn-in { max-width: 1040px; margin: 0 auto; }
+.sn-top { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; padding: 12px 0 10px; }
+.sn-brand { font: 700 1.35rem/1 var(--f-display); color: var(--ink); text-decoration: none; letter-spacing: .01em; display: inline-flex; align-items: baseline; gap: 8px; }
+.sn-brand small { font: 600 .68rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.sn-parts { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+.sn-parts::-webkit-scrollbar { display: none; }
+.sn-parts a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; text-decoration: none;
+  font: 600 .9rem/1 var(--f-body); color: var(--ink-soft); border: 1px solid transparent; }
+.sn-parts a:hover { color: var(--ink); background: var(--sheet); }
+.sn-parts a[aria-current] { color: var(--ink); background: var(--sheet); border-color: var(--line); }
+.sn-parts b { display: inline-grid; place-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--line); color: var(--ink); font: 700 .7rem/1 var(--f-mono); }
+.sn-parts a[aria-current] b { background: var(--marker); color: var(--sheet); }
+.sn-sub { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); }
+.sn-sub::-webkit-scrollbar { display: none; }
+.sn-sub a { flex: 0 0 auto; padding: 10px 0 9px; text-decoration: none; font: 600 .78rem/1 var(--f-mono); color: var(--ink-soft); border-bottom: 2px solid transparent; }
+.sn-sub a:hover { color: var(--ink); }
+.sn-sub a[aria-current] { color: var(--marker); border-bottom-color: var(--marker); }
+.sn-sub .sn-lbl { color: var(--ink-soft); opacity: .7; font: 600 .7rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; padding: 11px 0 10px; flex: 0 0 auto; }
+@media (max-width: 560px) { .sn-parts { margin-left: 0; width: 100%; } .sn-brand small { display: none; } }
+@media print { .site-nav { display: none; } }
+/*/nav*/
+</style>
+</head>
+<body>
+<!--nav--><nav class="site-nav" aria-label="Site"><div class="sn-in"><div class="sn-top"><a class="sn-brand" href="./">Bijkeuken<small>build journal</small></a><div class="sn-parts"><a href="./">Journey</a><a href="wall.html"><b>1</b>Stud wall</a><a href="cupboard.html" aria-current="page"><b>2</b>Laundry corner</a><a href="builder.html">3D build</a></div></div><div class="sn-sub"><span class="sn-lbl">Part 2</span><a href="cupboard.html">Cupboard & worktop</a><a href="cupboard-build.html" aria-current="page">Build steps</a><a href="builder.html?p=fridge-cupboard">3D build</a></div></div></nav><!--/nav-->
+<main>
+  <header>
+    <span class="eyebrow">Part 2 · Laundry corner · build guide</span>
+    <h1>Building the fridge cupboard</h1>
+    <p class="lede">Twenty steps from a stack of cut boards to a standing, levelled cupboard with the fridge in it, drawn like a flat-pack manual. Blue is what you add in each step; red is where a screw or a drill goes. All sizes in mm. Heights are from the floor unless a drawing says otherwise.</p>
+    <p class="note"><span>This covers the cupboard only: carcass, doors, filler, plinth and vent strip. The worktop and the BOAXEL shelving get their own steps once the window-bay ledge and the machines are measured (see <a href="cupboard.html">the plan</a>). The parts, codes and sizes are the ones in the <a href="cupboard.html">cut list</a>.</span></p>
+  </header>
+
+  <div class="progress" aria-live="polite"><div class="row"><span>Steps done</span><span id="total">0/20</span></div><div class="meter"><i id="bar"></i></div></div>
+
+  <section aria-labelledby="h-phases">
+    <h2 id="h-phases" class="eyebrow" style="font-size:.75rem">Four phases</h2>
+    <ul class="jump">
+      <li><a href="#phase-a"><b>A</b><span>Prepare the parts</span><small>steps 1–6 · flat on the floor</small></a></li>
+      <li><a href="#phase-b"><b>B</b><span>Build the carcass</span><small>steps 7–11 · lying on its back</small></a></li>
+      <li><a href="#phase-c"><b>C</b><span>Stand it up and fix it</span><small>steps 12–15 · two people</small></a></li>
+      <li><a href="#phase-d"><b>D</b><span>Fit it out</span><small>steps 16–20 · shelves, doors, fridge</small></a></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-start">
+    <span class="eyebrow">Before you start</span>
+    <h2 id="h-start">What you need</h2>
+    <div class="cards" id="cards"></div>
+    <h3>Tools</h3>
+    <div class="kit" id="tools"></div>
+    <h3>Hardware for the cupboard</h3>
+    <p class="lede">Count it out into cups before you start, like the bag in a flat-pack box. These are the amounts this guide uses; the shopping list has a few spares.</p>
+    <div class="kit" id="hardware"></div>
+  </section>
+
+  <section aria-labelledby="h-parts">
+    <span class="eyebrow">Know the parts</span>
+    <h2 id="h-parts">Every board and where it goes</h2>
+    <figure>
+      <div id="fig-overview"></div>
+      <figcaption><b>The carcass, pulled apart</b><span>Three full-height sides (S1 at the exterior wall, S2 in the middle, S3 at the dryer) with the bottoms, shelves and tops between them. In the fridge column the bottom, shelf and top stop 50 short of the wall, and the upright panel AC stands 50 off the wall, so air can rise behind the fridge. There's no back panel: the painted OSB is the back.</span></figcaption>
+    </figure>
+  </section>
+
+  <div id="phases"></div>
+
+  <section aria-labelledby="h-done">
+    <span class="eyebrow">Done</span>
+    <h2 id="h-done">The finished cupboard</h2>
+    <figure>
+      <div id="fig-final"></div>
+      <figcaption><b>Against the OSB, levelled and fixed</b><span>Filler at the exterior wall, four doors with 3 mm reveals and 6 mm gaps, the plinth 50 back from the doors with a grille under the fridge, and the vent strip at the ceiling with its own grille. Next up: the worktop over the dryer and washer, then the BOAXEL shelving.</span></figcaption>
+    </figure>
+  </section>
+
+  <footer class="refs" aria-labelledby="h-refs">
+    <span class="eyebrow">Read and watch</span>
+    <h2 id="h-refs">Background for the basics</h2>
+    <p class="lede">Good places to see the techniques in this guide done by someone else first. The YouTube links are searches, so you'll see the newest videos; pick one with clear close-ups.</p>
+    <div class="ref-cols">
+      <div>
+        <h3>Building a cabinet</h3>
+        <ul>
+          <li><span class="src">Hornbach · NL</span><a href="https://www.hornbach.nl/projecten/kledingkast-maken">Kledingkast maken</a><small>A whole cupboard from Hornbach board, step by step: squaring the carcass, hanging the doors.</small></li>
+          <li><span class="src">Hornbach · NL</span><a href="https://www.hornbach.nl/projecten/kast-onder-schuin-dak-maken/">Kast onder een schuin dak maken</a><small>Edge tape, lining up hinges, and fitting a cupboard to a sloping ceiling.</small></li>
+          <li><span class="src">Popular Woodworking</span><a href="https://popularwoodworking.com/techniques/shop_cabinet_assembly_procedures">Shop cabinet assembly procedures</a><small>Order of assembly for melamine boxes and which edges to tape.</small></li>
+          <li><span class="src">Fine Homebuilding</span><a href="https://www.finehomebuilding.com/project-guides/kitchens/installing-frameless-cabinets">Installing frameless cabinets</a><small>Levelling, shimming, scribing fillers and fixing tall units to the wall.</small></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Edge tape, screws and hinges</h3>
+        <ul>
+          <li><span class="src">Family Handyman</span><a href="https://www.familyhandyman.com/project/edge-banding-with-iron-on-veneer-edging/">Edge banding with iron-on edging</a><small>Iron, press, trim: the method in step 2, with photos.</small></li>
+          <li><span class="src">Popular Woodworking</span><a href="https://popularwoodworking.com/projects/iron-on-edge-banding">Iron-on edge banding</a><small>Tips on cutting it long and trimming the ends cleanly.</small></li>
+          <li><span class="src">McFeely's</span><a href="https://www.mcfeelys.com/confirmat-assembly">Confirmat assembly</a><small>How confirmat (euroschroef) joints work in chipboard, and why the step drill matters.</small></li>
+          <li><span class="src">Blum</span><a href="https://www.blum.com/xk/en/products/hingesystems/clip-top/assembly/">CLIP top hinge: fitting and adjusting</a><small>The maker's own pages on clipping doors on and the three adjustment screws. Most 35 mm hinges work the same way.</small></li>
+          <li><span class="src">WOODWEB</span><a href="https://woodweb.com/knowledge_base/Blum_hinge_drilling_locations.html">Hinge drilling locations</a><small>Cabinetmakers on cup distance from the edge and where to put the plates.</small></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Watch</h3>
+        <ul>
+          <li><span class="src">Hornbach · NL</span><a href="https://www.hornbach.nl/projecten/klusvideo-s">Klusvideo's</a><small>Hornbach's own how-to videos, including furniture and cupboard projects.</small></li>
+          <li><span class="src">Rockler · video</span><a href="https://www.rockler.com/learn/video-fastest-way-to-drill-shelf-pin-holes-in-cabinet-sides">Drilling shelf-pin holes in cabinet sides</a><small>A shelf-pin jig in use: step 4.</small></li>
+          <li><span class="src">YouTube · search</span><a href="https://www.youtube.com/results?search_query=iron+on+edge+banding+melamine">Iron-on edge banding on melamine</a></li>
+          <li><span class="src">YouTube · search</span><a href="https://www.youtube.com/results?search_query=confirmat+screw+step+drill+cabinet">Confirmat screws with a step drill</a></li>
+          <li><span class="src">YouTube · search</span><a href="https://www.youtube.com/results?search_query=35mm+hinge+drilling+jig+cabinet+door">35 mm hinge cups with a jig</a></li>
+          <li><span class="src">YouTube · search</span><a href="https://www.youtube.com/results?search_query=adjust+soft+close+cabinet+door+hinges">Adjusting cabinet door hinges</a></li>
+          <li><span class="src">YouTube · search</span><a href="https://www.youtube.com/results?search_query=scribe+filler+strip+to+wall+ceiling">Scribing a filler to a wall or ceiling</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  // ================= helpers: SVG as strings =================
+  const f1 = n => Math.round(n * 10) / 10;
+  const R = (x, y, w, h, c, ex = "") => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" class="${c}" ${ex}/>`;
+  const L = (x1, y1, x2, y2, c, ex = "") => `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" class="${c}" ${ex}/>`;
+  const C = (x, y, r, c) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" class="${c}"/>`;
+  const PG = (pts, c) => `<polygon points="${pts.map(p => f1(p[0]) + "," + f1(p[1])).join(" ")}" class="${c}"/>`;
+  const PA = (d, c) => `<path d="${d}" class="${c}"/>`;
+  const T = (x, y, t, s, c = "t", a = "middle", ex = "") => `<text x="${f1(x)}" y="${f1(y)}" font-size="${f1(s)}" class="${c}" text-anchor="${a}" ${ex}>${t}</text>`;
+  const TV = (x, y, t, s, c = "ts") => T(x, y, t, s, c, "middle", `transform="rotate(-90 ${f1(x)} ${f1(y)})"`);
+  const svg = (vb, body, label) => `<svg class="d" viewBox="${vb.map(f1).join(" ")}" role="img" aria-label="${label}">${body}</svg>`;
+  function arw(x1, y1, x2, y2, h, cls = "e-red", fill = "e-redf") {
+    const a = Math.atan2(y2 - y1, x2 - x1), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a);
+    const px = -Math.sin(a) * h * 0.42, py = Math.cos(a) * h * 0.42;
+    return L(x1, y1, bx, by, cls) + PG([[x2, y2], [bx + px, by + py], [bx - px, by - py]], fill);
+  }
+  function dimH(x1, x2, y, label, s, below = false) {
+    const k = s * 0.3;
+    return L(x1, y, x2, y, "e-dim") + L(x1, y - k, x1, y + k, "e-dim") + L(x2, y - k, x2, y + k, "e-dim") +
+      T((x1 + x2) / 2, below ? y + s * 1.05 : y - s * 0.35, label, s, "ts");
+  }
+  function dimV(y1, y2, x, label, s, right = false) {
+    const k = s * 0.3, tx = right ? x + s * 0.95 : x - s * 0.4;
+    return L(x, y1, x, y2, "e-dim") + L(x - k, y1, x + k, y1, "e-dim") + L(x - k, y2, x + k, y2, "e-dim") + TV(tx, (y1 + y2) / 2, label, s);
+  }
+  const box = (b, c, Y) => R(b[0], Y(b[3]), b[1] - b[0], b[3] - b[2], c);   // front elevation of a 3D box
+
+  // ================= the cupboard, in room coordinates =================
+  // x along the wall from the exterior wall, y up from the floor, z out from the OSB face.
+  const G = {
+    S1: [50, 68, 100, 2400, 0, 610], S2: [644, 662, 100, 2400, 0, 610], S3: [1272, 1290, 100, 2400, 0, 610],
+    BL: [68, 644, 100, 118, 0, 610], FL: [68, 644, 1578, 1596, 0, 610], TL: [68, 644, 2382, 2400, 0, 610],
+    BR: [662, 1272, 100, 118, 50, 610], FR: [662, 1272, 1578, 1596, 50, 610], TR: [662, 1272, 2382, 2400, 50, 610],
+    AC: [662, 1272, 1596, 2382, 50, 68],
+    L1: [69, 643, 1988, 2006, 10, 600], L2: [663, 1271, 2004, 2022, 10, 530],
+    D1: [53, 650, 103, 1575, 610, 628], D2: [656, 1287, 103, 1575, 610, 628],
+    D3: [53, 650, 1581, 2397, 610, 628], D4: [656, 1287, 1581, 2397, 610, 628],
+    F: [0, 50, 0, 2445, 610, 628], P: [50, 1290, 0, 100, 560, 578], V: [50, 1290, 2400, 2450, 592, 610],
+    FRIDGE: [692, 1242, 118, 1568, 40, 600]
+  };
+  const LEGX = [80, 653, 1260], LEGZ = [80, 530];
+  const legs = () => LEGX.flatMap(x => LEGZ.map(z => [x - 20, x + 20, 0, 100, z - 20, z + 20]));
+
+  // ================= isometric renderer =================
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const nrm = a => { const l = Math.hypot(...a); return a.map(v => v / l); };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  function hull(ps) {
+    ps = ps.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const p of ps) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (const p of ps.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  function overlap(A, B) {
+    for (const P of [A, B]) for (let i = 0; i < P.length; i++) {
+      const p = P[i], q = P[(i + 1) % P.length], nx = q[1] - p[1], ny = p[0] - q[0];
+      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+      for (const s of A) { const d = s[0] * nx + s[1] * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
+      for (const s of B) { const d = s[0] * nx + s[1] * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
+      if (a1 <= b0 + 1e-6 || b1 <= a0 + 1e-6) return false;
+    }
+    return true;
+  }
+  // items: {b:[x0,x1,y0,y1,z0,z1], m:material class, off:[dx,dy,dz], lbl:"S1", arrow:bool}
+  function iso(items, o = {}) {
+    const v = nrm(o.v || [0.62, 0.5, 1]);
+    const r = nrm([v[2], 0, -v[0]]), u = cross(v, r);
+    const pr = p => [dot(p, r), -dot(p, u)];
+    const sg = v.map(Math.sign);
+    const bs = items.map(it => {
+      const d = it.off || [0, 0, 0], b0 = it.b;
+      const b = [b0[0] + d[0], b0[1] + d[0], b0[2] + d[1], b0[3] + d[1], b0[4] + d[2], b0[5] + d[2]];
+      const cs = [];
+      for (const x of [b[0], b[1]]) for (const y of [b[2], b[3]]) for (const z of [b[4], b[5]]) cs.push(pr([x, y, z]));
+      return { it, b, hull: hull(cs), cen: [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2] };
+    });
+    const n = bs.length, after = bs.map(() => []), indeg = new Array(n).fill(0);
+    const order = (A, B) => {
+      for (let k = 0; k < 3; k++) {
+        const a0 = A.b[2 * k], a1 = A.b[2 * k + 1], b0 = B.b[2 * k], b1 = B.b[2 * k + 1];
+        if (sg[k] > 0) { if (a1 <= b0 + 1e-6) return 1; if (b1 <= a0 + 1e-6) return -1; }
+        else { if (a0 >= b1 - 1e-6) return 1; if (b0 >= a1 - 1e-6) return -1; }
+      }
+      return 0;
+    };
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      if (!overlap(bs[i].hull, bs[j].hull)) continue;
+      const s = order(bs[i], bs[j]);
+      if (s > 0) { after[i].push(j); indeg[j]++; } else if (s < 0) { after[j].push(i); indeg[i]++; }
+    }
+    const depth = i => dot(bs[i].cen, v), done = new Array(n).fill(false), seq = [];
+    for (let c = 0; c < n; c++) {
+      let pick = -1;
+      for (let i = 0; i < n; i++) if (!done[i] && indeg[i] === 0 && (pick < 0 || depth(i) < depth(pick))) pick = i;
+      if (pick < 0) for (let i = 0; i < n; i++) if (!done[i] && (pick < 0 || depth(i) < depth(pick))) pick = i;
+      done[pick] = true; seq.push(pick);
+      for (const j of after[pick]) indeg[j]--;
+    }
+    const all = bs.flatMap(B => B.hull);
+    const extra = [...(o.dots || []), ...(o.tags || []).map(t => t.p)];
+    extra.forEach(p => all.push(pr(p)));
+    let x0 = Math.min(...all.map(p => p[0])), x1 = Math.max(...all.map(p => p[0]));
+    let y0 = Math.min(...all.map(p => p[1])), y1 = Math.max(...all.map(p => p[1]));
+    const fs = o.fs || Math.max(x1 - x0, y1 - y0) / 40;
+    const pad = fs * 1.4;
+    let out = "";
+    const ghosts = [];
+    for (const i of seq) {
+      const { it, b } = bs[i];
+      if (it.m === "m-ghost") { ghosts.push(bs[i]); continue; }
+      out += faces(b, it.m);
+    }
+    ghosts.forEach(B => { out += faces(B.b, "m-ghost"); });
+    function faces(b, m) {
+      const X = sg[0] > 0 ? b[1] : b[0], Yy = sg[1] > 0 ? b[3] : b[2], Z = sg[2] > 0 ? b[5] : b[4];
+      const q = pts => pts.map(pr);
+      return `<g class="${m}">` +
+        PG(q([[X, b[2], b[4]], [X, b[3], b[4]], [X, b[3], b[5]], [X, b[2], b[5]]]), "fx") +
+        PG(q([[b[0], Yy, b[4]], [b[1], Yy, b[4]], [b[1], Yy, b[5]], [b[0], Yy, b[5]]]), "fy") +
+        PG(q([[b[0], b[2], Z], [b[1], b[2], Z], [b[1], b[3], Z], [b[0], b[3], Z]]), "fz") + "</g>";
+    }
+    // arrows from exploded parts towards where they go
+    bs.forEach(B => {
+      const d = B.it.off;
+      if (!d || !B.it.arrow) return;
+      const c0 = B.cen.map((c, k) => c - d[k]);
+      const p1 = pr(c0.map((c, k) => c + d[k] * 0.8)), p2 = pr(c0.map((c, k) => c + d[k] * 0.2));
+      out += arw(p1[0], p1[1], p2[0], p2[1], fs * 0.7, "e-blued", "e-bluef");
+    });
+    (o.dots || []).forEach(p => { const s = pr(p); out += C(s[0], s[1], fs * 0.2, "e-redf"); });
+    const tag = (p, txt, soft) => {
+      const s = pr(p), w = txt.length * fs * 0.66 + fs * 0.7, h = fs * 1.35;
+      return `<g class="itag${soft ? " soft" : ""}"><rect x="${f1(s[0] - w / 2)}" y="${f1(s[1] - h / 2)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h * 0.22)}"/>` +
+        T(s[0], s[1] + fs * 0.36, txt, fs) + "</g>";
+    };
+    bs.forEach(B => { if (B.it.lbl) out += tag(B.it.lp ? B.it.lp.map((c, k) => c + (B.it.off ? B.it.off[k] : 0)) : B.cen, B.it.lbl, B.it.m !== "m-new"); });
+    (o.tags || []).forEach(t => { out += tag(t.p, t.t, t.soft); });
+    x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+    return `<svg class="d iso" viewBox="${f1(x0)} ${f1(y0)} ${f1(x1 - x0)} ${f1(y1 - y0)}" role="img" aria-label="${o.label || "3D drawing"}">${out}</svg>`;
+  }
+  const P = (code, m = "m-board", o = {}) => Object.assign({ b: G[code], m }, o);
+  const N = (code, o = {}) => P(code, "m-new", Object.assign({ lbl: code }, o));
+  const LV = [-0.62, 0.5, 1];   // view from the front-left
+
+  // ================= drawings =================
+  // ---- parts overview (exploded) ----
+  function figOverview() {
+    const it = [
+      P("S1", "m-board", { off: [-330, 0, 0], lbl: "S1", lp: [59, 1250, 610] }),
+      P("S2", "m-board", { lbl: "S2", lp: [653, 900, 610] }),
+      P("S3", "m-board", { off: [330, 0, 0], lbl: "S3", lp: [1281, 1250, 610] }),
+      P("BL", "m-board", { lbl: "BL" }), P("FL", "m-board", { lbl: "FL" }), P("TL", "m-board", { off: [0, 260, 0], lbl: "TL" }),
+      P("BR", "m-board", { lbl: "BR" }), P("FR", "m-board", { off: [0, 0, 260], lbl: "FR" }), P("TR", "m-board", { off: [0, 260, 0], lbl: "TR" }),
+      P("AC", "m-board", { lbl: "AC", lp: [967, 1990, 68] }),
+      P("L1", "m-board", { off: [0, 0, 420], lbl: "L1" }), P("L2", "m-board", { off: [0, 0, 420], lbl: "L2" }),
+      P("P", "m-board", { off: [0, 0, 380], lbl: "P" }), P("V", "m-board", { off: [0, 520, 0], lbl: "V" }),
+      P("F", "m-board", { off: [-700, 0, 0], lbl: "F", lp: [25, 1300, 628] })
+    ];
+    return iso(it, { label: "Exploded view of the carcass with every part code" });
+  }
+
+  // ---- step 1: the pieces to scale, with the front edge marked ----
+  function figPieces() {
+    let b = "";
+    const piece = (x, y, w, h, code, size, front = "b", fs = 100) => {
+      b += R(x, y, w, h, "e-board");
+      if (front === "b") b += L(x + 10, y + h, x + w - 10, y + h, "e-tape");
+      b += T(x + w / 2, y + h / 2 + 10, code, fs, "tb");
+      b += T(x + w / 2, y + h / 2 + fs * 0.95, size, fs * 0.6, "ts");
+    };
+    [0, 790, 1580].forEach((y, i) => {
+      piece(0, y, 2300, 610, "S" + (i + 1), "2300 × 610 · " + ["exterior-wall side", "middle", "dryer side"][i]);
+      b += arw(2120, y + 70, 2260, y + 70, 50, "e-ink", "e-inkf") + T(2080, y + 88, "top", 54, "t", "end");
+    });
+    const row = (y, list) => { let x = 2560; list.forEach(([c, w, h, s, fr]) => { piece(x, y, w, h, c, s, fr, 90); x += w + 90; }); };
+    row(0, [["BL", 576, 610, "576 × 610"], ["FL", 576, 610, "576 × 610"], ["TL", 576, 610, "576 × 610"]]);
+    row(790, [["BR", 610, 560, "610 × 560"], ["FR", 610, 560, "610 × 560"], ["TR", 610, 560, "610 × 560"]]);
+    row(1580, [["AC", 610, 786, "610 × 786", "none"], ["L1", 574, 590, "574 × 590"], ["L2", 608, 520, "608 × 520"]]);
+    b += T(1150, 2330, "blue line = front edge (faces the room) · tape it in step 2", 64, "tb");
+    const A = svg([-40, -60, 4640, 2460], b, "All carcass pieces to scale with their codes and front edges");
+    // fronts and trim
+    let c = "";
+    const door = (x, y, w, h, code, hingeLeft) => {
+      c += R(x, y, w, h, "e-board");
+      const hx = hingeLeft ? x + 12 : x + w - 12;
+      c += L(hx, y + 14, hx, y + h - 14, "e-hinge");
+      c += T(x + w / 2, y + h / 2, code, 100, "tb") + T(x + w / 2, y + h / 2 + 90, `${w} × ${h}`, 58, "ts");
+      c += T(hingeLeft ? x + 40 : x + w - 40, y + h - 40, "hinge", 46, "tr", hingeLeft ? "start" : "end");
+    };
+    door(220, 0, 597, 816, "D3", true); door(900, 0, 631, 816, "D4", false);
+    door(220, 960, 597, 1472, "D1", true); door(900, 960, 631, 1472, "D2", false);
+    c += R(0, 0, 50, 2445, "e-board") + L(50, 14, 50, 2431, "e-tape") + TV(-34, 1222, "F · 2445 × 50", 60, "tb");
+    c += R(1720, 960, 1240, 100, "e-board") + T(2340, 1030, "P · 1240 × 100", 58, "tb");
+    c += R(1720, 1200, 1240, 80, "e-board") + T(2340, 1262, "V · 1240 × 80", 52, "tb");
+    c += T(2340, 1400, "factory edges: no tape", 50, "ts");
+    c += T(1720, 300, "red = hinge edge", 60, "tr", "start") + T(1720, 390, "(write it on the back)", 50, "ts", "start");
+    c += T(1720, 520, "blue = tape (F: the edge", 60, "tb", "start") + T(1720, 600, "next to door D1)", 60, "tb", "start");
+    const B = svg([-110, -40, 3110, 2520], c, "Doors, filler, plinth and vent strip with their codes and hinge edges");
+    return [`<figure><div class="scroll">${A}</div><figcaption><b>Carcass pieces</b><span>Drawn to scale, as they'd lie on the floor.</span></figcaption></figure>`,
+            `<figure>${B}<figcaption><b>Fronts and trim</b><span>Doors as seen from the room.</span></figcaption></figure>`];
+  }
+
+  // ---- step 2: edge tape ----
+  function figTape() {
+    let b = "";
+    const k = (x, y, w, h, edges, title, sub) => {
+      b += R(x, y, w, h, "e-board");
+      const E = { t: [x, y, x + w, y], b: [x, y + h, x + w, y + h], l: [x, y, x, y + h], r: [x + w, y, x + w, y + h] };
+      edges.forEach(e => { const q = E[e]; b += L(q[0], q[1], q[2], q[3], "e-tape"); });
+      b += T(x + w / 2, y + h + 70, title, 52, "t") + T(x + w / 2, y + h + 130, sub, 42, "ts");
+    };
+    k(0, 0, 260, 560, ["t", "b", "l", "r"], "D1–D4", "all 4 edges");
+    b += T(130, -20, "1", 46, "tb") + T(130, 545, "2", 46, "tb") + T(-30, 290, "3", 46, "tb") + T(290, 290, "4", 46, "tb");
+    k(420, 0, 110, 560, ["l"], "S1–S3", "front edge");
+    k(640, 300, 260, 260, ["b"], "BL FL TL", "BR FR TR: front");
+    k(1010, 340, 260, 220, ["b"], "L1 L2", "front edge");
+    k(1380, 0, 40, 560, ["r"], "F", "door-side edge");
+    k(1540, 380, 260, 180, [], "AC P V", "no tape");
+    const A = svg([-80, -80, 1960, 820], b, "Which edges get edge tape");
+    let c = "";
+    const fr = (x, n, title, sub, extra) => {
+      c += T(x + 150, 30, n, 40, "tb") + R(x, 90, 200, 90, "e-board") + extra + T(x + 150, 300, title, 30, "t") + T(x + 150, 340, sub, 26, "ts");
+    };
+    fr(0, "1", "Tape on", "2 over each face", R(200, 80, 7, 110, "e-new"));
+    fr(380, "2", "Iron, slow", "cotton, no steam",
+      R(587, 80, 7, 110, "e-new") + PG([[600, 70], [690, 70], [700, 200], [600, 200]], "e-board2") + R(690, 100, 60, 18, "e-board2") + arw(720, 60, 720, 20, 14, "e-ink", "e-inkf") + arw(720, 210, 720, 250, 14, "e-ink", "e-inkf"));
+    fr(760, "3", "Press till cool", "with a wood block", R(967, 80, 7, 110, "e-new") + R(980, 60, 50, 150, "e-wall") + arw(1080, 135, 1036, 135, 14, "e-ink", "e-inkf"));
+    fr(1140, "4", "Trim and sand", "trimmer, then fine paper", R(1347, 90, 7, 90, "e-new") + PG([[1370, 40], [1420, 90], [1370, 140]], "e-board2") + L(1352, 86, 1356, 92, "e-red") + L(1352, 184, 1356, 178, "e-red"));
+    const B = svg([-20, -10, 1480, 370], c, "Ironing on edge tape in four steps");
+    return [`<figure>${A}<figcaption><b>Where the tape goes</b><span>On the doors, tape the short edges first (1, 2), then the long ones (3, 4), so the long strips cover the ends.</span></figcaption></figure>`,
+            `<figure>${B}<figcaption><b>How</b><span>The tape is 22 wide on an 18 board, so it hangs 2 over each face. Cut each strip 20 longer than the edge.</span></figcaption></figure>`];
+  }
+
+  // ---- step 3: drill maps of the sides ----
+  const PINS_L = Array.from({ length: 12 }, (_, i) => 1728 + 32 * i);   // local heights, storage side
+  const PINS_R = PINS_L.map(h => h + 16);                                  // fridge side: 16 higher
+  function figDrill() {
+    const H = 2300, TOP = 150, Yl = h => TOP + H - h;
+    const views = [
+      { t: "S1 · inside face", bands: [["BL", 0, 18, 0, 610], ["FL", 1478, 1496, 0, 610], ["TL", 2282, 2300, 0, 610]],
+        ring: [[9, 50], [9, 305], [9, 560], [1487, 50], [1487, 305], [1487, 560], [2291, 50], [2291, 305], [2291, 560]], dot: [],
+        hinges: true, pins: [PINS_L, [100, 530]] },
+      { t: "S2 · left face", bands: [["BL", 0, 18, 0, 610], ["FL", 1478, 1496, 0, 610], ["TL", 2282, 2300, 0, 610]],
+        dot: [[9, 50], [9, 280], [9, 510], [2291, 50], [2291, 280], [2291, 510], [1596, 551], [1889, 551], [2182, 551]],
+        ring: [[1487, 50], [1487, 305], [1487, 560]], pins: [PINS_L, [100, 530]] },
+      { t: "S2 · right face", bands: [["BR", 0, 18, 0, 560], ["FR", 1478, 1496, 0, 560], ["TR", 2282, 2300, 0, 560], ["AC", 1496, 2282, 542, 560]],
+        ring: [[9, 50], [9, 280], [9, 510], [2291, 50], [2291, 280], [2291, 510], [1596, 551], [1889, 551], [2182, 551]],
+        dot: [[1487, 50], [1487, 305], [1487, 560]], pins: [PINS_R, [100, 470]] },
+      { t: "S3 · inside face", bands: [["BR", 0, 18, 0, 560], ["FR", 1478, 1496, 0, 560], ["TR", 2282, 2300, 0, 560], ["AC", 1496, 2282, 542, 560]],
+        ring: [[9, 50], [9, 280], [9, 510], [2291, 50], [2291, 280], [2291, 510], [1596, 551], [1889, 551], [2182, 551]], dot: [],
+        hinges: true, pins: [PINS_R, [100, 470]] }
+    ];
+    let b = "";
+    views.forEach((V, i) => {
+      const X = 420 + i * 980, Xd = d => X + d;
+      b += T(X + 305, 70, V.t, 62, "t");
+      b += R(X, TOP, 610, H, "e-board");
+      b += L(X, TOP + 10, X, TOP + H - 10, "e-tape") + TV(X - 40, TOP + 1150, "front edge", 44, "tb");
+      b += TV(X + 650, TOP + 1150, "back · wall", 40, "ts");
+      V.bands.forEach(([c, h0, h1, d0, d1]) => {
+        b += R(Xd(d0), Yl(h1), d1 - d0, h1 - h0, "e-band");
+        if (c === "AC") b += TV(Xd(d0) - 30, Yl((h0 + h1) / 2), "AC", 40, "ts");
+        else if (c === "FR") b += T(Xd(300), Yl(h1) - 16, "FR · on brackets", 36, "ts");
+        else b += T(Xd(d1) - 12, h0 < 100 ? Yl(h1) - 16 : (h0 > 2000 ? Yl(h0) + 46 : Yl(h1) - 16), c, 40, "ts", "end");
+      });
+      V.pins[0].forEach(h => V.pins[1].forEach(d => { b += C(Xd(d), Yl(h), 7, "e-inkf"); }));
+      if (V.hinges) [103, 739, 1375, 1581, 2197].forEach(h => { b += R(Xd(16), Yl(h) - 26, 42, 52, "e-plate", 'rx="6"') + L(Xd(0), Yl(h), Xd(80), Yl(h), "e-blue"); });
+      (V.dot || []).forEach(([h, d]) => { b += C(Xd(d), Yl(h), 17, "e-redf"); });
+      (V.ring || []).forEach(([h, d]) => { b += C(Xd(d), Yl(h), 15, "e-ring"); });
+    });
+    // dimensions on the first view (they're the same on the others unless noted)
+    const X = 420;
+    [[9, "9"], [1487, "1487"], [2291, "2291"]].forEach(([h, t], k) => { b += L(X - 230 + k * 0, Yl(h), X - 20, Yl(h), "e-dim") + T(X - 240, Yl(h) + 15, t, 44, "tr", "end"); });
+    [[103, "103"], [739, "739"], [1375, "1375"], [1581, "1581"], [2197, "2197"]].forEach(([h, t]) => { b += T(X + 100, Yl(h) + 14, t, 40, "tb", "start"); });
+    b += T(X + 305, TOP + H + 80, "d from front: 50 · 305 · 560", 40, "tr");
+    b += T(X + 305, TOP + H + 135, "plates at 37 · pins at 100 and 530", 40, "ts");
+    b += T(X + 980 + 305, TOP + H + 80, "into BR, TR: 50 · 280 · 510", 40, "tr");
+    b += T(X + 980 + 305, TOP + H + 135, "into AC: 551, at 1596 · 1889 · 2182", 40, "tr");
+    b += T(X + 1960 + 305, TOP + H + 80, "pins at 100 and 470,", 40, "ts");
+    b += T(X + 1960 + 305, TOP + H + 135, "16 higher than the left face", 40, "ts");
+    b += T(X + 2940 + 305, TOP + H + 80, "plates at 37 · pins 100 / 470", 40, "ts");
+    b += T(X + 2940 + 305, TOP + H + 135, "screws in from the outside face", 40, "tr");
+    return svg([0, 0, 4400, TOP + H + 180], b, "Drill maps of the three sides");
+  }
+  function drillTable() {
+    const rows = [
+      ["Confirmat (7 × 50)", "S1", "9 · 1487 · 2291", "50 · 305 · 560", "Drill from the outside face, into BL, FL, TL"],
+      ["", "S2", "9 · 2291", "50 · 280 · 510", "From the left face, into BR and TR"],
+      ["", "S2", "1596 · 1889 · 2182", "551", "From the left face, into AC"],
+      ["", "S2", "1487", "50 · 305 · 560", "From the right face, into FL"],
+      ["", "S3", "9 · 2291 / 1596 · 1889 · 2182", "50 · 280 · 510 / 551", "From the outside face, into BR, TR and AC"],
+      ["Hinge plate line", "S1 and S3, inside", "103 · 739 · 1375 · 1581 · 2197", "37", "Floor heights 203 · 839 · 1475 · 1681 · 2297"],
+      ["Shelf pins 5 mm", "S1 inside, S2 left", "1728 to 2080, every 32", "100 · 530", "12 per row, 10 deep"],
+      ["", "S2 right, S3 inside", "1744 to 2096, every 32", "100 · 470", "16 higher, so S2's holes never meet"]
+    ];
+    return `<div class="scroll" style="background:var(--sheet);border-radius:6px"><table><thead><tr><th>Mark</th><th>Side · face</th><th>h from bottom edge</th><th>d from front edge</th><th>Note</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+
+  // ---- step 4: shelf-pin offset in the middle side + confirmat section ----
+  function figPinOffset() {
+    let b = "";
+    const s = 6, X0 = 300, W = 18 * s;
+    b += R(X0, 0, W, 900, "e-board") + T(X0 + W / 2, -30, "S2 · 18", 40, "t");
+    [180, 372, 564].forEach(y => {
+      b += R(X0, y - 15, 10 * s, 30, "e-board2") + R(X0 + W - 10 * s, y + 16 * s - 15, 10 * s, 30, "e-board2");
+      b += arw(X0 - 160, y, X0 - 10, y, 26, "e-ink", "e-inkf");
+      b += arw(X0 + W + 160, y + 16 * s, X0 + W + 10, y + 16 * s, 26, "e-ink", "e-inkf");
+    });
+    b += dimV(180, 180 + 16 * s, X0 + W + 210, "16", 36, true);
+    b += dimH(X0, X0 + 60, 820, "10 deep", 34, true);
+    b += T(X0 - 90, 120, "left face", 34, "ts") + T(X0 + W + 100, 120, "right face", 34, "ts");
+    b += T(X0 - 90, 750, "storage", 30, "ts") + T(X0 + W + 100, 750, "fridge", 30, "ts");
+    return svg([60, -80, 600, 1010], b, "Shelf-pin holes on the middle side, offset 16 mm between the faces");
+  }
+  function figConfirmat() {
+    let b = "";
+    const s = 4.4, Xs = 120, Y0 = 120, th = 18 * s;
+    b += R(Xs, 0, th, 420, "e-board") + R(Xs + th, Y0, 300, th, "e-board");
+    b += T(Xs + th / 2, -22, "side", 30, "t") + T(Xs + th + 160, Y0 - 22, "panel edge", 30, "t");
+    const cy = Y0 + th / 2;
+    b += PG([[Xs, cy - 22], [Xs + 14, cy - 15.5], [Xs + th, cy - 15.5], [Xs + th, cy - 11], [Xs + 50 * s, cy - 11], [Xs + 50 * s + 8, cy], [Xs + 50 * s, cy + 11], [Xs + th, cy + 11], [Xs + th, cy + 15.5], [Xs + 14, cy + 15.5], [Xs, cy + 22]], "e-board2");
+    b += PG([[Xs + 1, cy - 20], [Xs + 12, cy - 13], [Xs + 48 * s, cy - 13], [Xs + 48 * s + 10, cy], [Xs + 48 * s, cy + 13], [Xs + 12, cy + 13], [Xs + 1, cy + 20]], "e-steel");
+    for (let x = Xs + th + 6; x < Xs + 46 * s; x += 14) b += L(x, cy - 13, x + 7, cy + 13, "e-ink");
+    b += arw(Xs - 100, cy, Xs - 8, cy, 22, "e-red", "e-redf") + T(Xs - 60, cy - 30, "drill", 28, "tr");
+    b += dimH(Xs, Xs + 50 * s, cy + 110, "7 × 50", 28, true) + T(Xs + 25 * s, cy + 190, "Ø7 + countersink in the side", 24, "ts") + T(Xs + 25 * s, cy + 225, "Ø5 pilot in the panel edge", 24, "ts");
+    b += dimV(Y0, Y0 + th, Xs + 50 * s + 60, "18", 26, true);
+    return svg([0, -60, 560, 450], b, "Section through a confirmat joint");
+  }
+
+  // ---- step 5: hinge cups on the doors ----
+  function figCups() {
+    let b = "";
+    const Yd = (y0, h) => (hh => y0 + h - hh);    // door-local height → svg y
+    const door = (x, y0, w, h, code, hingeLeft, cups) => {
+      b += R(x, y0, w, h, "e-board") + T(x + w / 2, y0 + h / 2, code, 90, "tb");
+      const hx = hingeLeft ? x : x + w;
+      b += L(hx, y0 + 10, hx, y0 + h - 10, "e-hinge");
+      const cx = hingeLeft ? x + 22.5 : x + w - 22.5, Y = Yd(y0, h);
+      cups.forEach(c => { b += C(cx, Y(c), 17.5, "e-cup"); b += L(cx - 30, Y(c), cx + 30, Y(c), "e-red"); });
+      const dx = hingeLeft ? x - 70 : x + w + 70;
+      cups.forEach((c, i) => { if (i === 0) b += dimV(Y(0), Y(c), dx, String(c), 44, !hingeLeft); });
+      if (cups.length === 3) b += dimV(Y(0), Y(cups[1]), hingeLeft ? x - 170 : x + w + 170, String(cups[1]), 44, !hingeLeft);
+      b += dimV(Y(cups[cups.length - 1]), Y(h), dx, "100", 44, !hingeLeft);
+    };
+    door(220, 0, 597, 816, "D3", true, [100, 716]);
+    door(1060, 0, 631, 816, "D4", false, [100, 716]);
+    door(220, 1000, 597, 1472, "D1", true, [100, 736, 1372]);
+    door(1060, 1000, 631, 1472, "D2", false, [100, 736, 1372]);
+    b += T(940, 900, "seen from the room · cups are in the back face", 40, "ts");
+    return svg([-20, -40, 1990, 2560], b, "Hinge cup positions on the four doors");
+  }
+  function figCupSection() {
+    let b = "";
+    const s = 5;
+    b += R(0, 0, 400, 18 * s, "e-board") + L(0, 18 * s, 400, 18 * s, "e-tape");
+    b += R(4 * s, 0, 35 * s, 12.5 * s, "e-board2");
+    b += L(4 * s + 17.5 * s, -40, 4 * s + 17.5 * s, 12.5 * s + 20, "e-redd");
+    b += dimH(0, 4 * s + 17.5 * s, -60, "22.5", 30);
+    b += dimV(0, 12.5 * s, 260, "≈ 12.5 deep", 26, true);
+    b += L(0, -10, 0, 120, "e-hinge");
+    b += T(200, 18 * s + 50, "door, back face up · edge = hinge edge", 26, "ts");
+    return svg([-40, -120, 520, 270], b, "Section through a hinge cup");
+  }
+
+  // ---- step 6: handle holes ----
+  function figHandles() {
+    let b = "";
+    const door = (x, y0, w, h, code, handleRight, holes, len) => {
+      b += R(x, y0, w, h, "e-board") + T(x + w / 2, y0 + 140, code, 80, "tb");
+      const hx = handleRight ? x + w - 40 : x + 40, Y = hh => y0 + h - hh;
+      b += L(hx, Y(holes[0]) + 14, hx, Y(holes[1]) - 14, "e-ghost");
+      holes.forEach(hh => { b += C(hx, Y(hh), 10, "e-redf"); });
+      b += dimV(Y(0), Y(holes[0]), handleRight ? x + w + 70 : x - 70, String(holes[0]), 42, handleRight);
+      b += dimV(Y(holes[0]), Y(holes[1]), handleRight ? x + w + 70 : x - 70, String(len), 42, handleRight);
+      b += dimH(handleRight ? hx : x, handleRight ? x + w : hx, Y(holes[1]) - 70, "40", 40);
+    };
+    door(220, 0, 597, 816, "D3", true, [39, 199], 160);
+    door(1060, 0, 631, 816, "D4", false, [39, 199], 160);
+    door(220, 1000, 597, 1472, "D1", true, [997, 1317], 320);
+    door(1060, 1000, 631, 1472, "D2", false, [997, 1317], 320);
+    b += T(940, 920, "seen from the room · 5 mm holes", 40, "ts");
+    return svg([-20, -40, 1990, 2560], b, "Handle hole positions on the four doors");
+  }
+
+  // ---- phase B: front sections with screw arrows ----
+  const TOPY = 2500, Yf = y => TOPY - y;
+  function frontSection(parts, o = {}) {
+    let b = "";
+    if (o.floor !== false) b += L(-200, Yf(0), 1500, Yf(0), "e-floor");
+    parts.forEach(([code, cls]) => { const g = G[code]; b += box(g, code === "AC" ? (cls === "e-new" ? "e-new" : "e-board2") : cls, Yf); });
+    b += o.extra || "";
+    parts.forEach(([code]) => {
+      const g = G[code];
+      if (["S1", "S2", "S3"].includes(code)) b += T((g[0] + g[1]) / 2, Yf(g[2]) + 80, code, 66, "t");
+      else if (code === "AC") b += T((g[0] + g[1]) / 2, Yf(2100), "AC", 66, "ts");
+      else b += T((g[0] + g[1]) / 2, Yf(g[3]) - 22, code, 66, "t");
+    });
+    return svg(o.vb || [-300, -60, 1900, 2620], b, o.label || "Front view");
+  }
+  const scr = (x, y, dir, n = "×3") => {          // screw arrow coming from outside a side
+    const L0 = dir > 0 ? x - 200 : x + 200;
+    return arw(L0, Yf(y), x - dir * 6, Yf(y), 50, "e-red", "e-redf") + T(dir > 0 ? L0 - 12 : L0 + 12, Yf(y) + 22, n, 62, "tr", dir > 0 ? "end" : "start");
+  };
+  const brk = (x, y, dir, up) => {                 // corner bracket in front view: dir = which way the flat leg points, up = sits on top
+    const yy = Yf(y);
+    return R(dir > 0 ? x : x - 34, up ? yy - 4 : yy, 34, 4, "e-steel") + R(dir > 0 ? x : x - 4, up ? yy - 34 : yy, 4, 34, "e-steel");
+  };
+
+  function figFridgeCol() {
+    const isoS = iso([N("S2"), N("S3", { off: [320, 0, 0], arrow: true }), N("BR"), N("TR"), N("AC", { lp: [967, 1990, 68] })], {
+      label: "Fridge column: S2, S3, BR, TR and AC",
+      dots: [109, 2391].flatMap(y => [560, 330, 100].map(z => [1610, y, z])).concat([1696, 1989, 2282].map(y => [1610, y, 59]))
+    });
+    const fs = frontSection([["S2", "e-new"], ["S3", "e-new"], ["BR", "e-new"], ["TR", "e-new"], ["AC", "e-new"]], {
+      extra: [109, 2391].map(y => scr(644, y, 1) + scr(1290, y, -1)).join("") + [1696, 1989, 2282].map(y => scr(644, y, 1, "") + scr(1290, y, -1, "")).join("") +
+        T(400, Yf(1989) - 70, "into AC", 58, "tr", "middle"),
+      vb: [180, -60, 1380, 2640], label: "Front view of the fridge column with the screw directions"
+    });
+    return [`<figure>${isoS}<figcaption><b>What goes together</b><span>Red dots: the confirmats through S3. The same pattern goes through S2 from its other face.</span></figcaption></figure>`,
+            `<figure>${fs}<figcaption><b>Screw directions</b><span>BR, TR and AC are screwed from S2's left face and from S3's outside face.</span></figcaption></figure>`];
+  }
+  function figFL() {
+    const isoS = iso([P("S2"), P("S3"), P("BR"), P("TR"), P("AC"), N("FL", { off: [-300, 0, 0], arrow: true })], { label: "Adding the fixed shelf FL to S2" });
+    const fs = frontSection([["S2", "e-board"], ["S3", "e-board"], ["BR", "e-board"], ["TR", "e-board"], ["AC", "e-board"], ["FL", "e-new"]], {
+      extra: arw(960, Yf(1587), 668, Yf(1587), 50) + T(980, Yf(1587) + 22, "×3", 62, "tr", "start") +
+        R(150, Yf(1578), 160, 1478, "e-hid") + T(230, Yf(800), "box", 56, "ts"),
+      vb: [-40, -60, 1460, 2640],
+      label: "Front view: FL screwed through S2 from the fridge side"
+    });
+    return [`<figure>${isoS}</figure>`, `<figure>${fs}<figcaption><b>FL hangs off S2 for now</b><span>Prop its free end on a box or a stack of offcuts at the right height until S1 goes on.</span></figcaption></figure>`];
+  }
+  function figStorage() {
+    const isoS = iso([P("S2"), P("S3"), P("BR"), P("TR"), P("AC"), P("FL"), N("BL", { off: [-120, 0, 0], arrow: true }), N("TL", { off: [-120, 0, 0], arrow: true }), N("S1", { off: [-460, 0, 0], arrow: true, lp: [59, 1250, 610] })], {
+      v: LV, label: "Storage column: BL, TL and S1",
+      dots: [109, 1587, 2391].flatMap(y => [560, 305, 50].map(z => [-410, y, z]))
+    });
+    const fs = frontSection([["S1", "e-new"], ["S2", "e-board"], ["S3", "e-board"], ["BL", "e-new"], ["FL", "e-board"], ["TL", "e-new"], ["BR", "e-board"], ["TR", "e-board"], ["AC", "e-board"]], {
+      extra: [109, 1587, 2391].map(y => scr(50, y, 1)).join("") + brk(644, 118, -1, true) + brk(644, 2382, -1, false) +
+        `<circle cx="610" cy="${Yf(135)}" r="70" class="e-red"/><circle cx="610" cy="${Yf(2365)}" r="70" class="e-red"/>` +
+        T(560, Yf(330), "2 brackets", 56, "tr", "end") + T(560, Yf(2170), "2 brackets", 56, "tr", "end"),
+      vb: [-300, -60, 1680, 2640],
+      label: "Front view: BL and TL held at S2 with brackets, S1 screwed on"
+    });
+    return [`<figure>${isoS}<figcaption><b>Seen from the front left</b><span>Red dots: confirmats through S1 from its outside face, 3 per panel.</span></figcaption></figure>`,
+            `<figure>${fs}<figcaption><b>Why brackets at S2</b><span>S2's left face already has the heads of the BR and TR screws under BL and TL, so those two get brackets at S2 instead.</span></figcaption></figure>`];
+  }
+  function figSquare() {
+    let b = "";
+    b += R(50, Yf(2400), 1240, 2300, "e-board") + [644, 1272].map(x => R(x, Yf(2400), 18, 2300, "e-board2")).join("") + R(50, Yf(2400), 18, 2300, "e-board2");
+    b += L(50, Yf(100), 1290, Yf(2400), "e-redd") + L(50, Yf(2400), 1290, Yf(100), "e-redd");
+    b += T(560, Yf(1700), "2613", 64, "tr") + T(780, Yf(1700), "2613", 64, "tr");
+    b += dimH(50, 1290, Yf(2400) - 60, "1240", 44) + dimV(Yf(100), Yf(2400), -30, "2300", 44);
+    const A = svg([-160, -40, 1560, 2470], b, "Diagonals of the carcass front");
+    let c = "";
+    // back view: mirrored, S3 on the left
+    const M = x => 1340 - x;
+    c += R(M(1290), Yf(2400), 1240, 2300, "e-hid");
+    ["S1", "S2", "S3"].forEach(k => { const g = G[k]; c += R(M(g[1]), Yf(2400), 18, 2300, "e-board"); c += T(M((g[0] + g[1]) / 2), Yf(100) + 60, k, 44, "ts"); });
+    [[50, 662, 100, 300], [50, 662, 2200, 2400], [644, 1290, 320, 520], [644, 1290, 1980, 2180]].forEach(([a, z, y0, y1]) => {
+      c += R(M(z), Yf(y1), z - a, y1 - y0, "e-new");
+      [a + 9, z - 9].forEach(x => [y0 + 50, y1 - 50].forEach(y => { c += C(M(x), Yf(y), 12, "e-redf"); }));
+    });
+    c += T(670, Yf(1250), "seen from the back", 46, "ts");
+    const B = svg([-60, -40, 1460, 2470], c, "Temporary offcut plates across the back");
+    return [`<figure>${A}<figcaption><b>Measure both diagonals</b><span>Corner to corner over the front: both 2613 (1240 × 2300), within 2.</span></figcaption></figure>`,
+            `<figure>${B}<figcaption><b>Then brace the back</b><span>Four offcut plates, about 600 × 200, screwed into the back edges of the sides. The two on S2 sit at different heights.</span></figcaption></figure>`];
+  }
+  function figLegs() {
+    let b = "";
+    const Z = z => 700 - z;      // bottom view, front edge at the bottom
+    b += R(50, Z(610), 1240, 610, "e-board2");
+    [["S1"], ["S2"], ["S3"]].forEach(([k]) => { const g = G[k]; b += R(g[0], Z(610), 18, 610, "e-board"); });
+    b += R(68, Z(610), 576, 610, "e-board") + R(662, Z(610), 610, 560, "e-board") + T(356, Z(300), "BL", 44, "ts") + T(967, Z(330), "BR", 44, "ts");
+    b += L(662, Z(50), 1272, Z(50), "e-hid") + T(967, Z(25) + 14, "BR stops 50 short", 32, "ts");
+    LEGX.forEach(x => LEGZ.forEach(z => { b += C(x, Z(z), 26, "e-new") + C(x, Z(z), 7, "e-bluef"); }));
+    b += L(50, Z(569), 1290, Z(569), "e-ghost") + T(1300, Z(569) + 12, "plinth, later", 32, "tb", "start");
+    b += L(0, Z(610), 1450, Z(610), "e-tape") + T(670, Z(610) + 70, "FRONT", 40, "tb");
+    b += T(670, Z(0) - 24, "back · wall", 36, "ts");
+    b += dimV(Z(610), Z(530), 1360, "80", 36, true) + dimV(Z(80), Z(0), 1360, "80", 36, true);
+    b += dimH(50, 80, Z(610) + 140, "30", 32, true) + dimH(1260, 1290, Z(610) + 140, "30", 32, true) + T(653, Z(610) + 175, "under S2", 32, "ts");
+    return svg([-20, -40, 1560, 880], b, "Bottom view with the six leg plate positions");
+  }
+  function figTilt(withLegs) {
+    let b = "";
+    const D = 610, H = withLegs ? 2400 : 2300, inset = withLegs ? 80 : 0;
+    const S = 0.3, ox = 900, oy = 820;               // svg = ox + z*S, oy - y*S
+    const pt = (z, y) => [ox + z * S, oy - y * S];
+    b += L(...pt(-2600, 0), ...pt(900, 0), "e-floor");
+    b += L(...pt(-2600, 2450), ...pt(900, 2450), "e-ceil") + T(...pt(-2580, 2490), "ceiling 2450", 26, "t", "start");
+    const rect = th => {
+      const rot = ([a, c]) => { const t = th * Math.PI / 180; return [a * Math.cos(t) - c * Math.sin(t), a * Math.sin(t) + c * Math.cos(t)]; };
+      return [[0 - inset, 0], [D - inset, 0], [D - inset, H], [0 - inset, H]].map(rot).map(p => pt(p[0], p[1]));
+    };
+    [90, 45].forEach(th => { b += PG(rect(th), "e-hid"); });
+    b += PG(rect(0), withLegs ? "e-board" : "e-new");
+    const rad = Math.hypot(H, D - inset);
+    const a0 = Math.atan2(H, D - inset), a1 = a0 + Math.PI / 2;
+    let d = "";
+    for (let k = 0; k <= 40; k++) { const a = a1 + (a0 - a1) * k / 40; const p = pt(rad * Math.cos(a), rad * Math.sin(a)); d += (k ? "L" : "M") + f1(p[0]) + " " + f1(p[1]); }
+    b += PA(d, withLegs ? "e-red" : "e-blue");
+    b += L(...pt(0, 0), ...pt(0, rad), withLegs ? "e-redd" : "e-blued");
+    b += T(...pt(-40, rad - 260), String(Math.round(rad)), 30, withLegs ? "tr" : "tb", "end");
+    b += C(...pt(0, 0), 6, "e-inkf");
+    if (withLegs) { const p = pt(0, 2450); b += L(p[0] - 30, p[1] - 30, p[0] + 30, p[1] + 30, "e-x") + L(p[0] - 30, p[1] + 30, p[0] + 30, p[1] - 30, "e-x"); }
+    else b += T(...pt(680, 2330), "70 to spare", 26, "tg", "start");
+    b += T(...pt(-1700, 1400), withLegs ? "with legs on" : "no legs yet", 34, withLegs ? "tr" : "tb");
+    if (!withLegs) {
+      const person = x => { const [px, py] = pt(x, 0); return C(px, py - 150, 14, "e-inkf") + L(px, py - 135, px, py - 70, "e-ink") + L(px, py - 70, px - 20, py, "e-ink") + L(px, py - 70, px + 20, py, "e-ink") + L(px, py - 118, px - 26, py - 88, "e-ink") + L(px, py - 118, px + 26, py - 88, "e-ink"); };
+      b += person(-2560) + person(-2420) + T(...pt(-2490, 760), "× 2", 28, "t");
+    }
+    return svg([60, 40, 1260, 820], b, withLegs ? "Tilting with the legs on: the corner hits the ceiling" : "Tilting without legs: the corner clears the ceiling");
+  }
+  function figLevel() {
+    let b = "";
+    b += L(-100, Yf(0), 1450, Yf(0), "e-floor");
+    b += R(50, Yf(2400), 1240, 2300, "e-board") + [50, 644, 1272].map(x => R(x, Yf(2400), 18, 2300, "e-board2")).join("") + R(68, Yf(118), 1204, 18, "e-board2");
+    LEGX.forEach(x => { b += R(x - 14, Yf(100), 28, 100, "e-new"); b += arw(x, Yf(0) + 110, x, Yf(0) + 30, 22, "e-blue", "e-bluef"); });
+    b += dimV(Yf(0), Yf(100), -40, "100", 40) + dimV(Yf(0), Yf(2400), -170, "2400", 44);
+    b += R(300, Yf(2400) - 60, 700, 50, "e-wall") + C(650, Yf(2400) - 35, 14, "e-ok") + L(620, Yf(2400) - 52, 620, Yf(2400) - 18, "e-ink") + L(680, Yf(2400) - 52, 680, Yf(2400) - 18, "e-ink");
+    b += T(670, Yf(1300), "level both ways:", 40, "t") + T(670, Yf(1300) + 56, "side to side and", 40, "t") + T(670, Yf(1300) + 112, "front to back", 40, "t");
+    return svg([-320, -120, 1800, 2700], b, "Legs set to 100, carcass levelled");
+  }
+  function figPlan() {
+    // top view: z down the page from the wall
+    let b = "";
+    const Zp = z => 80 + z;
+    b += R(-140, 0, 1600, 80, "e-wall") + T(700, 58, "OSB wall", 50, "ts");
+    b += R(-140, 80, 140, 1500, "e-wall2") + TV(-50, 800, "exterior wall", 50, "ts");
+    b += R(1300, Zp(50), 600, 620, "e-hid") + T(1600, Zp(400), "dryer", 52, "ts");
+    const off = 520;
+    b += R(50, Zp(off), 1240, 610, "e-board") + [50, 644, 1272].map(x => R(x, Zp(off), 18, 610, "e-board2")).join("");
+    b += R(0, Zp(off + 610), 50, 18, "e-new") + T(-20, Zp(off + 690), "F", 56, "tb", "end");
+    b += R(50, Zp(0), 1240, 610, "e-ghost");
+    b += arw(670, Zp(off + 300), 670, Zp(140), 40, "e-blue", "e-bluef") + T(710, Zp(330), "slide back", 56, "tb", "start");
+    b += T(670, Zp(off + 760), "carcass on its legs, F fitted", 50, "ts");
+    const A = svg([-160, -20, 2080, 1440], b, "Top view: the carcass slides back against the OSB");
+    // corner zoom
+    let c = "";
+    const s = 4, Xc = x => 160 + x * s, Zc = z => (z - 520) * s;
+    c += R(Xc(-30), Zc(520), 30 * s, 140 * s, "e-wall2") + T(Xc(-15), Zc(650), "wall", 22, "ts");
+    c += R(Xc(50), Zc(520), 18 * s, 90 * s, "e-board") + T(Xc(59), Zc(560), "S1", 24, "ts");
+    c += R(Xc(0), Zc(610), 50 * s, 18 * s, "e-new") + T(Xc(25), Zc(619) + 9, "F", 24, "tb");
+    c += R(Xc(53), Zc(610), 80 * s, 18 * s, "e-hid") + T(Xc(100), Zc(619) + 9, "D1 later", 20, "ts");
+    c += R(Xc(47), Zc(580), 3 * s, 30 * s, "e-steel") + R(Xc(20), Zc(607), 30 * s, 3 * s, "e-steel");
+    c += arw(Xc(35), Zc(560), Xc(40), Zc(598), 14, "e-red", "e-redf") + T(Xc(30), Zc(550), "bracket", 22, "tr", "end");
+    c += dimH(Xc(50), Xc(53), Zc(640), "3", 20, true) + dimH(Xc(0), Xc(50), Zc(645), "50", 20, true);
+    c += L(Xc(68), Zc(610), Xc(140), Zc(610), "e-dim") + T(Xc(140), Zc(605), "front edge", 18, "ts", "end");
+    const B = svg([30, -20, 640, 600], c, "Close-up from above: the filler held by a bracket on S1");
+    return [`<figure>${A}<figcaption><b>Into place</b><span>F touches the exterior wall, so it sets the 50. The back meets the OSB; about 10 is left to the dryer.</span></figcaption></figure>`,
+            `<figure>${B}<figcaption><b>The filler corner, from above</b><span>Bracket on S1's outside face, its other leg on the back of F. F's back is flush with the carcass front, so its face lines up with the doors.</span></figcaption></figure>`];
+  }
+  function figWall() {
+    let b = "";
+    b += R(-60, Yf(2460), 1500, 2460, "e-wall");
+    [0, 393, 786, 1050].forEach(x => { b += R(x, Yf(2447), 44, 2447, "e-hid"); });
+    [[44, 393], [437, 786], [1094, 1455]].forEach(([a, z]) => { b += R(a, Yf(1224), z - a, 44, "e-hid") + R(a, Yf(1855), z - a, 44, "e-hid"); });
+    b += R(830, Yf(1735), 220, 1735, "e-wall2") + T(940, Yf(900), "pillar", 30, "ts");
+    b += T(1380, Yf(1202) + 10, "noggins behind the OSB", 30, "ts", "end");
+    ["S1", "S2", "S3"].forEach(k => { b += box(G[k], "e-board", Yf); });
+    b += R(68, Yf(2400), 576, 18, "e-board2") + R(662, Yf(2400), 610, 18, "e-board2") + R(68, Yf(118), 1204, 18, "e-board2");
+    const sq = (x, y, lbl, left) => R(x, Yf(y + 30), 30, 30, "e-new") + T(left ? x - 12 : x + 42, Yf(y + 15) + 12, lbl, 34, "tb", left ? "end" : "start");
+    b += sq(68, 1190, "1190", false) + sq(68, 1820, "1820", false) + sq(614, 1190, "", true) + sq(614, 1820, "", true) + sq(1242, 1190, "1190", true) + sq(1242, 300, "300", true);
+    b += L(-60, Yf(0), 1500, Yf(0), "e-floor");
+    return svg([-100, -40, 1640, 2560], b, "Front view: six brackets fix the carcass to the OSB");
+  }
+  function figShelves() {
+    const fs = frontSection([["S1", "e-board"], ["S2", "e-board"], ["S3", "e-board"], ["BL", "e-board"], ["FL", "e-board"], ["TL", "e-board"], ["BR", "e-board"], ["TR", "e-board"], ["AC", "e-board"], ["FR", "e-new"], ["L1", "e-new"], ["L2", "e-new"]], {
+      extra: brk(662, 1578, 1, false) + brk(1272, 1578, -1, false) +
+        PINS_L.map(h => C(80, Yf(h + 100), 5, "e-inkf") + C(632, Yf(h + 100), 5, "e-inkf")).join("") +
+        PINS_R.map(h => C(674, Yf(h + 100), 5, "e-inkf") + C(1260, Yf(h + 100), 5, "e-inkf")).join("") +
+        dimV(Yf(0), Yf(1578), 1400, "1578 to top of bracket", 40, true),
+      vb: [-300, -60, 1950, 2620], label: "Front view: FR on brackets, L1 and L2 on pins"
+    });
+    let c = "";
+    const Zs = z => 200 + z;
+    c += R(0, Yf(2460), 200, 2460, "e-wall") + T(100, Yf(1300), "OSB", 34, "ts");
+    c += R(Zs(0), Yf(2400), 610, 2300, "e-hid");
+    c += R(Zs(50), Yf(118), 560, 18, "e-board") + R(Zs(50), Yf(2400), 560, 18, "e-board") + R(Zs(50), Yf(2382), 18, 786, "e-board2") + R(Zs(50), Yf(1596), 560, 18, "e-new");
+    c += R(Zs(80), Yf(1578), 30, 4, "e-steel") + R(Zs(520), Yf(1578), 30, 4, "e-steel");
+    c += T(Zs(330), Yf(1596) - 24, "FR", 40, "tb") + T(Zs(140), Yf(2000), "AC", 36, "ts", "start") + T(Zs(330), Yf(118) - 24, "BR", 36, "ts");
+    c += dimH(Zs(0), Zs(50), Yf(1700), "50", 30) + PA(`M${Zs(25)} ${Yf(200)} L${Zs(25)} ${Yf(2440)}`, "e-air");
+    c += L(-20, Yf(0), 900, Yf(0), "e-floor");
+    const B = svg([-30, -60, 900, 2620], c, "Side section of the fridge column");
+    return [`<figure>${fs}<figcaption><b>FR on four brackets, L1 and L2 on pins</b><span>Brackets on S2's right face and S3's inside face, 60 and 500 back from the front edge.</span></figcaption></figure>`,
+            `<figure>${B}<figcaption><b>Side cut, fridge column</b><span>FR, BR and TR all stop 50 short of the wall: that gap is the air path.</span></figcaption></figure>`];
+  }
+  function figDoors() {
+    const isoS = iso([P("S1"), P("S2"), P("S3"), P("BL"), P("FL"), P("TL"), P("BR"), P("FR"), P("TR"), P("AC"), P("F"), P("L1"), P("L2"),
+      N("D1", { off: [0, 0, 380], arrow: true }), N("D2", { off: [0, 0, 380], arrow: true }), N("D3", { off: [0, 0, 380], arrow: true }), N("D4", { off: [0, 0, 380], arrow: true })],
+      { label: "Doors clipped onto the hinge plates" });
+    let b = "";
+    b += R(0, Yf(2445), 50, 2445, "e-board2");
+    ["D1", "D2", "D3", "D4"].forEach(k => { b += box(G[k], "e-board", Yf); const g = G[k]; b += T((g[0] + g[1]) / 2, Yf((g[2] + g[3]) / 2), k, 80, "tb"); });
+    b += R(50, Yf(2400), 1240, 2300, "e-hid");
+    b += L(610, Yf(1100), 610, Yf(1420), "e-ink") + L(696, Yf(1100), 696, Yf(1420), "e-ink") + L(610, Yf(1620), 610, Yf(1780), "e-ink") + L(696, Yf(1620), 696, Yf(1780), "e-ink");
+    const z = (x, y, t) => `<circle cx="${x}" cy="${Yf(y)}" r="55" class="e-red"/>` + T(x + 70, Yf(y) + 22, t, 66, "tr", "start");
+    b += z(653, 1578, "6") + z(653, 800, "6") + z(1290, 101, "3") + z(1290, 2399, "3") + z(52, 1300, "3");
+    b += L(-100, Yf(0), 1450, Yf(0), "e-floor");
+    const A = svg([-130, -40, 1630, 2560], b, "Door gaps: 3 at the edges, 6 between doors");
+    let c = "";
+    const pane = (x, title, sub, art) => { c += R(x, 0, 300, 300, "e-board") + art + T(x + 150, 360, title, 44, "t") + T(x + 150, 410, sub, 34, "ts"); };
+    pane(0, "1 · Side", "gaps 3 / 6", arw(80, 150, 30, 150, 22, "e-blue", "e-bluef") + arw(220, 150, 270, 150, 22, "e-blue", "e-bluef") + R(110, 70, 80, 160, "e-new"));
+    pane(360, "2 · Height", "top & bottom", arw(510, 90, 510, 30, 22, "e-blue", "e-bluef") + arw(510, 210, 510, 270, 22, "e-blue", "e-bluef") + R(470, 100, 80, 100, "e-new"));
+    pane(720, "3 · Depth", "flush faces", R(810, 60, 20, 180, "e-new") + arw(860, 150, 930, 150, 22, "e-blue", "e-bluef") + arw(800, 150, 760, 150, 22, "e-blue", "e-bluef") + T(870, 270, "side view", 22, "ts"));
+    const B = svg([-20, -20, 1060, 450], c, "Three hinge adjustments");
+    return [`<figure>${isoS}</figure>`, `<figure>${A}<figcaption><b>Target gaps</b><span>3 at the top, bottom and filler; 6 between all doors. Handles near the middle.</span></figcaption></figure>`,
+            `<figure>${B}<figcaption><b>Three turns per hinge</b><span>Height first, then side, then depth. Turn every hinge on a door the same amount.</span></figcaption></figure>`];
+  }
+  function figPlinth() {
+    let b = "";
+    const X = x => x - 50 + 60;
+    b += R(X(50), 0, 1240, 100, "e-board") + R(X(967 - 240), 25, 480, 50, "e-grille");
+    for (let x = 967 - 220; x <= 967 + 220; x += 34) b += L(X(x), 33, X(x), 67, "e-ink");
+    b += dimH(X(50), X(967), -40, "917 to the grille centre", 32);
+    [80, 653, 1260].forEach(x => { b += R(X(x) - 18, 110, 36, 26, "e-steel") + T(X(x), 175, String(x - 50), 28, "tb"); });
+    b += T(X(670), 230, "clip centres from the left end, as seen from the room", 28, "ts");
+    const A = svg([0, -110, 1360, 360], b, "Plinth with the grille hole and clip positions");
+    let c = "";
+    const Zz = z => 40 + z * 0.9, Yy = y => 360 - y * 1.6;
+    c += L(Zz(380), Yy(0), Zz(700), Yy(0), "e-floor");
+    c += R(Zz(380), Yy(118), 230 * 0.9, 18 * 1.6, "e-board2") + T(Zz(420), Yy(118) - 10, "BR", 22, "ts", "start");
+    c += R(Zz(610), Yy(400), 18 * 0.9, (400 - 103) * 1.6, "e-board") + T(Zz(625), Yy(400) - 10, "door", 22, "ts");
+    c += R(Zz(522), Yy(100), 16, 100 * 1.6, "e-steel") + T(Zz(510), Yy(60), "leg", 22, "ts", "end");
+    c += R(Zz(560), Yy(100), 18 * 0.9, 100 * 1.6, "e-new") + T(Zz(569), Yy(100) - 10, "P", 24, "tb");
+    c += R(Zz(538), Yy(60), Zz(560) - Zz(538), 10, "e-steel");
+    c += dimH(Zz(578), Zz(628), Yy(0) + 30, "50", 22, true);
+    const B = svg([Zz(360), 40, Zz(720) - Zz(360), 380], c, "Side section: plinth 50 back from the door face");
+    return [`<figure>${A}<figcaption><b>Cut the grille hole</b><span>Size it from your grille: trace its back, cut inside the line with a jigsaw.</span></figcaption></figure>`,
+            `<figure>${B}<figcaption><b>Side cut</b><span>Clips on the back of P snap onto the front legs.</span></figcaption></figure>`];
+  }
+  function figVent() {
+    let b = "";
+    const sZ = z => 60 + (z - 400) * 1.6, sY = y => 430 - (y - 2330) * 3;
+    b += L(sZ(400), sY(2452), sZ(700), sY(2452), "e-ceil") + T(sZ(410), sY(2452) - 12, "ceiling", 22, "t", "start");
+    b += R(sZ(400), sY(2400), (610 - 400) * 1.6, 18 * 3, "e-board") + T(sZ(470), sY(2391) + 8, "TR", 22, "ts");
+    b += R(sZ(610), sY(2397), 18 * 1.6, (2397 - 2330) * 3, "e-board") + T(sZ(640), sY(2350), "D4", 22, "ts", "start");
+    b += R(sZ(592), sY(2450), 18 * 1.6, 50 * 3, "e-new") + T(sZ(601), sY(2450) - 30, "V", 26, "tb");
+    b += R(sZ(592) - 2, sY(2440), 18 * 1.6 + 4, 30 * 3, "e-grille");
+    b += arw(sZ(601), sY(2340), sZ(601), sY(2405), 18) + T(sZ(560), sY(2345), "4 × 30 up", 22, "tr", "end");
+    b += PA(`M${sZ(420)} ${sY(2425)} L${sZ(585)} ${sY(2425)}`, "e-air") + T(sZ(430), sY(2425) - 12, "warm air", 20, "tr", "start");
+    const A = svg([0, 20, 560, 420], b, "Side section: vent strip on top of the carcass");
+    let c = "";
+    const X = x => x + 20, Ys = y => 200 - y * 2;
+    c += PA(`M${X(0)} ${Ys(0)} L${X(1240)} ${Ys(0)} L${X(1240)} ${Ys(70)} L${X(0)} ${Ys(50)} Z`, "e-new");
+    c += L(X(-20), Ys(48), X(1260), Ys(72), "e-ceil");
+    c += R(X(917 - 240), Ys(45), 480, 80, "e-grille");
+    for (let x = 917 - 220; x <= 917 + 220; x += 34) c += L(X(x), Ys(40), X(x), Ys(10), "e-ink");
+    [150, 560, 1190].forEach(x => { c += arw(X(x), Ys(-40), X(x), Ys(-4), 16) ; });
+    c += dimV(Ys(0), Ys(50), X(-40), "≈50", 40) + dimV(Ys(0), Ys(70), X(1290), "≈70", 40, true);
+    c += T(X(620), Ys(-60) + 40, "screws up at 150 · 560 · 1190", 44, "tr");
+    const B = svg([-110, 20, 1480, 330], c, "Vent strip scribed to the ceiling, with the grille and screw positions");
+    return [`<figure>${A}<figcaption><b>Side cut at the ceiling</b><span>V stands on top, flush with the carcass front, so it sits 18 behind the door faces.</span></figcaption></figure>`,
+            `<figure>${B}<figcaption><b>Scribe it, then fit the grille</b><span>Gaps are guesses: measure both ends on site. Grille max 40 high, centred 917 from the left end.</span></figcaption></figure>`];
+  }
+  function figFridge() {
+    let b = "";
+    const sZ = z => 220 + z;
+    b += R(0, Yf(2460), 220, 2460, "e-wall") + T(110, Yf(1300), "OSB", 54, "ts");
+    b += R(sZ(50), Yf(118), 560, 18, "e-board") + R(sZ(50), Yf(1596), 560, 18, "e-board") + R(sZ(610), Yf(1575), 18, 1472, "e-board");
+    b += R(sZ(560), Yf(100), 18, 100, "e-board2") + R(sZ(560) - 2, Yf(80), 22, 60, "e-grille");
+    b += R(sZ(40), Yf(1568), 560, 1450, "e-new") + T(sZ(320), Yf(900), "fridge", 70, "tb");
+    b += PA(`M${sZ(700)} ${Yf(50)} L${sZ(20)} ${Yf(50)} L${sZ(20)} ${Yf(1700)}`, "e-cold");
+    b += PA(`M${sZ(20)} ${Yf(1700)} L${sZ(20)} ${Yf(2440)}`, "e-air");
+    b += dimH(sZ(0), sZ(40), Yf(1200), "40", 56) + dimH(sZ(600), sZ(610), Yf(1250), "10", 50);
+    b += dimV(Yf(1568), Yf(1578), sZ(450), "10", 50, true);
+    b += L(-20, Yf(0), 1000, Yf(0), "e-floor");
+    return svg([-40, Yf(1800), 1060, 1880], b, "Side section: the fridge 40 off the wall, air in at the plinth, up the back");
+  }
+  function figFinal() {
+    const it = [
+      { b: [-160, 1500, -14, 0, -20, 1200], m: "m-floor" },
+      { b: [0, 1500, 0, 2460, -20, 0], m: "m-wall" },
+      { b: [-160, 0, 0, 2460, -20, 1100], m: "m-wall" },
+      ...["S1", "S2", "S3", "BL", "FL", "TL", "BR", "TR", "AC"].map(k => P(k)),
+      ...["D1", "D2", "D3", "D4"].map(k => P(k, "m-board", { lbl: k })),
+      P("F", "m-board", { lbl: "F", lp: [25, 1300, 628] }), P("P", "m-board", { lbl: "P" }), P("V", "m-board", { lbl: "V" })
+    ];
+    return iso(it, { label: "The finished cupboard against the wall", fs: 70 });
+  }
+
+  // ================= small pictograms =================
+  const ico = {
+    people: `<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="18" cy="12" r="6" fill="var(--ink)"/><path d="M18 19v17M18 36l-7 14M18 36l7 14M8 26l10-4 10 4" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="40" cy="12" r="6" fill="var(--ink)"/><path d="M40 19v17M40 36l-7 14M40 36l7 14M30 26l10-4 10 4" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+    clock: `<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" stroke="var(--ink)" stroke-width="3" fill="none"/><path d="M28 14v14l10 6" stroke="var(--marker)" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
+    floor: `<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M4 40 L28 52 L52 40 L28 28 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/><path d="M14 38 L28 45 L42 38 L28 31 Z" fill="var(--n1)" stroke="var(--marker)" stroke-width="2"/><path d="M10 18h36M10 14v8M46 14v8" stroke="var(--ink-soft)" stroke-width="2"/></svg>`,
+    weight: `<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M14 22h28l6 28H8z" fill="var(--w2)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="28" cy="14" r="7" fill="none" stroke="var(--ink)" stroke-width="2.5"/><text x="28" y="42" text-anchor="middle" font-family="var(--f-mono)" font-size="12" font-weight="700" fill="var(--ink)">75</text></svg>`
+  };
+  const tool = {
+    drill: `<path d="M20 20h50a8 8 0 0 1 0 16H20z" fill="var(--w2)" stroke="var(--ink)" stroke-width="2"/><path d="M70 28h30" stroke="var(--ink)" stroke-width="3"/><path d="M28 36l-6 22h18l2-22" fill="var(--w2)" stroke="var(--ink)" stroke-width="2"/><rect x="18" y="56" width="28" height="6" rx="2" fill="var(--marker)"/>`,
+    step: `<path d="M8 32h30" stroke="var(--ink)" stroke-width="6"/><path d="M38 32h14" stroke="var(--ink)" stroke-width="8"/><path d="M52 32h40" stroke="var(--ink-soft)" stroke-width="5"/><path d="M92 32l14 0" stroke="var(--ink-soft)" stroke-width="3"/><text x="60" y="58" text-anchor="middle" font-size="12" font-family="var(--f-mono)" fill="var(--ink-soft)">Ø7 · Ø5</text>`,
+    forstner: `<rect x="40" y="6" width="8" height="30" fill="var(--ink-soft)"/><rect x="26" y="36" width="36" height="14" rx="2" fill="var(--w2)" stroke="var(--ink)" stroke-width="2"/><path d="M44 50v8" stroke="var(--ink)" stroke-width="2"/><rect x="70" y="20" width="40" height="34" rx="3" fill="var(--n1)" stroke="var(--marker)" stroke-width="2"/><circle cx="90" cy="37" r="10" fill="none" stroke="var(--marker)" stroke-width="2"/>`,
+    pinjig: `<rect x="10" y="22" width="100" height="20" rx="3" fill="var(--n1)" stroke="var(--marker)" stroke-width="2"/>${[22, 38, 54, 70, 86, 102].map(x => `<circle cx="${x - 4}" cy="32" r="4" fill="var(--sheet)" stroke="var(--marker)" stroke-width="1.5"/>`).join("")}`,
+    clamp: `<path d="M20 10v46M20 10h54M20 56h54" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M74 4v14M74 50v12" stroke="var(--ink)" stroke-width="5"/><rect x="66" y="22" width="16" height="22" fill="var(--marker)"/>`,
+    level: `<rect x="6" y="24" width="108" height="18" rx="3" fill="var(--w2)" stroke="var(--ink)" stroke-width="2"/><rect x="48" y="27" width="24" height="12" rx="6" fill="var(--sheet)" stroke="var(--done)" stroke-width="2"/><circle cx="60" cy="33" r="3.5" fill="var(--done)"/>`,
+    tape: `<rect x="10" y="14" width="40" height="40" rx="8" fill="var(--w2)" stroke="var(--ink)" stroke-width="2"/><circle cx="30" cy="34" r="8" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M50 46h60v8H50" fill="var(--hatch)" stroke="var(--ink)" stroke-width="1.5"/><path d="M60 46v4M70 46v6M80 46v4M90 46v6M100 46v4" stroke="var(--ink)" stroke-width="1"/><path d="M76 12v22H96" stroke="var(--ink)" stroke-width="3" fill="none"/>`,
+    iron: `<path d="M20 46 Q30 18 70 18 H96 V46 Z" fill="var(--w2)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M50 18 Q56 4 80 6 H92 V18" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="14" y="50" width="90" height="6" fill="var(--marker)"/>`,
+    jigsaw: `<path d="M16 18h70a10 10 0 0 1 0 20H40l-6 6H16z" fill="var(--w2)" stroke="var(--ink)" stroke-width="2"/><path d="M44 44v16" stroke="var(--ink)" stroke-width="3"/><path d="M10 50h92" stroke="var(--ink-soft)" stroke-width="2" stroke-dasharray="4 3"/>`,
+    blanket: `<path d="M8 40 Q30 30 60 40 T112 40 V54 H8 Z" fill="var(--n1)" stroke="var(--marker)" stroke-width="2"/><rect x="18" y="18" width="84" height="16" fill="var(--w1)" stroke="var(--ink)" stroke-width="2"/>`
+  };
+  const hw = {
+    confirmat: `<path d="M12 22 L22 26 V38 L12 42 Z" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><rect x="22" y="27" width="82" height="10" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/>${Array.from({ length: 10 }, (_, i) => `<path d="M${30 + i * 7} 27l4 10" stroke="var(--ink)" stroke-width="1"/>`).join("")}<path d="M104 27l8 5-8 5" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/>`,
+    s16: `<path d="M30 22 L38 26 V38 L30 42 Z" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><rect x="38" y="29" width="32" height="6" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.2"/><path d="M70 29l8 3-8 3" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.2"/>${[42, 48, 54, 60, 66].map(x => `<path d="M${x} 29l3 6" stroke="var(--ink)"/>`).join("")}`,
+    s30: `<path d="M16 22 L24 26 V38 L16 42 Z" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><rect x="24" y="29" width="60" height="6" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.2"/><path d="M84 29l8 3-8 3" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.2"/>${[28, 34, 40, 46, 52, 58, 64, 70, 76, 82].map(x => `<path d="M${x} 29l3 6" stroke="var(--ink)"/>`).join("")}`,
+    bracket: `<path d="M40 10 V54 H84 V46 H48 V10 Z" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="44" cy="22" r="2.5" fill="var(--sheet)"/><circle cx="44" cy="36" r="2.5" fill="var(--sheet)"/><circle cx="60" cy="50" r="2.5" fill="var(--sheet)"/><circle cx="74" cy="50" r="2.5" fill="var(--sheet)"/>`,
+    hinge: `<circle cx="28" cy="32" r="16" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><rect x="40" y="26" width="40" height="12" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><rect x="78" y="18" width="28" height="28" rx="4" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="92" cy="32" r="3" fill="var(--sheet)"/>`,
+    leg: `<rect x="40" y="8" width="40" height="8" rx="2" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><rect x="52" y="16" width="16" height="34" fill="var(--w2)" stroke="var(--ink)" stroke-width="1.5"/><rect x="46" y="50" width="28" height="8" rx="2" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><path d="M84 24h16v14h-16" fill="none" stroke="var(--ink)" stroke-width="2"/>`,
+    pin: `<rect x="40" y="28" width="22" height="8" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><rect x="62" y="22" width="18" height="20" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/>`,
+    handle: `<path d="M20 40 V30 H100 V40" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/><path d="M14 30h92" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`,
+    grille: `<rect x="14" y="20" width="92" height="24" rx="3" fill="var(--w2)" stroke="var(--ink)" stroke-width="1.5"/>${Array.from({ length: 11 }, (_, i) => `<path d="M${22 + i * 8} 25v14" stroke="var(--ink)" stroke-width="2"/>`).join("")}`,
+    caps: `${[30, 52, 74, 96].map(x => `<circle cx="${x - 4}" cy="32" r="8" fill="var(--w1)" stroke="var(--ink)" stroke-width="1.5"/>`).join("")}`
+  };
+  const kit = (art, nm, qty, note) => `<div><svg viewBox="0 0 120 64" aria-hidden="true">${art}</svg>${qty ? `<b>${qty}</b>` : ""}<span class="nm">${nm}</span>${note ? `<small>${note}</small>` : ""}</div>`;
+
+  document.getElementById("cards").innerHTML = [
+    [ico.people, "2 people", "for standing it up (step 12) and sliding it in (step 14)"],
+    [ico.clock, "About 2 days", "day 1: steps 1–6 · day 2: steps 7–20 (a guess)"],
+    [ico.floor, "2.5 × 1.5 m of floor", "to build it lying down, plus room to stand it up and turn it"],
+    [ico.weight, "≈ 75 kg", "the bare carcass, before doors (estimate)"]
+  ].map(([i, b, s]) => `<div class="card">${i}<div><b>${b}</b><span>${s}</span></div></div>`).join("");
+
+  document.getElementById("tools").innerHTML = [
+    kit(tool.drill, "Drill-driver with a clutch", "", "plus a PZ3 bit for the confirmats"),
+    kit(tool.step, "Confirmat step drill 7 mm", "", "drills, countersinks, and pilots in one go"),
+    kit(tool.forstner, "Hinge jig + 35 mm Forstner", "", "the jig sets the cup distance and depth"),
+    kit(tool.pinjig, "Shelf-pin jig + 5 mm bit", "", "with a depth stop at 10"),
+    kit(tool.clamp, "4 clamps, ~300 mm", "", "to hold each panel while you drill"),
+    kit(tool.level, "Waterpas, long", "", "and a square, tape measure, pencil"),
+    kit(tool.tape, "Tape measure + square", "", "and masking tape for the codes"),
+    kit(tool.iron, "Iron + edge trimmer", "", "a household iron; fine sanding block"),
+    kit(tool.jigsaw, "Jigsaw (decoupeerzaag)", "", "for the grille holes and scribing V"),
+    kit(tool.blanket, "Blankets or cardboard", "", "to build on without scratching")
+  ].join("");
+
+  document.getElementById("hardware").innerHTML = [
+    kit(hw.confirmat, "Confirmat 7 × 50", "30×", "joins sides to panels"),
+    kit(hw.caps, "Cover caps, white", "~15×", "on the heads you can see"),
+    kit(hw.s16, "Screw 4 × 16", "~90×", "into the face of the 18 mm board"),
+    kit(hw.s30, "Screw 4 × 30", "~20×", "into the OSB, into V, temporary braces"),
+    kit(hw.bracket, "Corner bracket ~30 × 30", "16×", "6 wall · 4 FR · 4 BL/TL · 2 filler"),
+    kit(hw.hinge, "Hinge, 35 mm, full overlay", "10×", "3 on D1, D2 · 2 on D3, D4"),
+    kit(hw.leg, "Leg 100 + plinth clip", "6× + 3×", "clips on the 3 front legs"),
+    kit(hw.pin, "Shelf pin 5 mm", "8×", "4 each under L1 and L2"),
+    kit(hw.handle, "Handles", "2 + 2", "320 and 160 hole spacing"),
+    kit(hw.grille, "Vent grille", "2×", "plinth, and ≤ 40 high for V")
+  ].join("");
+
+  document.getElementById("fig-overview").innerHTML = figOverview();
+  document.getElementById("fig-final").innerHTML = figFinal();
+
+  // ================= the steps =================
+  const steps = [
+    { ph: "A", t: "Sort and label every piece", sub: "4 sheets of parts + the plinth board",
+      wide: true, figs: figPieces(),
+      do: [
+        "Lay all the pieces out on cardboard, grouped like the drawing. Measure each against the cut list: within 1 is fine.",
+        "Put masking tape on each piece and write its code. Sides: <b>S1</b> (exterior-wall side), <b>S2</b> (middle), <b>S3</b> (dryer side), with an arrow to the <b>top</b> end.",
+        "Mark the <b>front edge</b> of every carcass piece: the one that faces the room. On BR, FR and TR it's a 610 edge; their missing 50 goes at the back, for air.",
+        "On the back of each door, mark the <b>hinge edge</b>: D1 and D3 on the exterior-wall side, D2 and D4 on the dryer side."
+      ],
+      parts: ["masking tape", "pencil", "tape measure"],
+      check: "Nothing missing: 3 S, 3 L-panels, 3 R-panels, AC, L1, L2, 4 doors, F, P, V. (H, the hatch, belongs to the worktop job.)" },
+
+    { ph: "A", t: "Iron on the edge tape", sub: "≈ 31 m of 22 mm white tape",
+      figs: figTape(),
+      do: [
+        "Lightly sand each edge so it's flat and clean.",
+        "Lay the tape on glue side down, overhanging both faces. Iron slowly (cotton, no steam), keeping the iron moving.",
+        "Press it down with a wood block while it cools: a few seconds per stretch.",
+        "Trim both faces flush with the trimmer, cut the ends with a sharp knife, and take the sharp corner off with fine paper at an angle.",
+        "Do the hatch H too while the iron is hot."
+      ],
+      parts: ["<b>~31 m</b> tape", "iron", "trimmer", "wood block", "fine paper"],
+      warn: "Tape before you drill anything: all the marks in step 3 are measured from the taped front edge." },
+
+    { ph: "A", t: "Mark the three sides", sub: "the drill map",
+      wide: true,
+      figs: [`<figure><div class="scroll">${figDrill()}</div><div class="legend"><span><i class="lg-dot"></i>confirmat: drill from this face</span><span><i class="lg-ring"></i>confirmat: drilled from the other face</span><span><i class="lg-plate"></i>hinge plate centre line</span><span><i class="lg-pin"></i>shelf-pin hole</span><span><i class="lg-band"></i>where a panel meets this face</span><span><i class="lg-tape"></i>front edge</span></div><figcaption><b>Every mark on every side</b><span>All four faces drawn with the front edge on the left. h is measured up from the side's bottom edge (the floor is 100 lower), d back from the front edge. Each confirmat is in the middle of an 18 panel, so 9 from its face line.</span></figcaption></figure>`, drillTable()],
+      do: [
+        "Lay the sides flat. Draw the panel lines first (the dashed bands), measured from the bottom edge, with a square off the front edge.",
+        "Mark the confirmat centres on the face you'll drill from: S1 and S3 on their outside faces, S2 mostly on its left face (only the FL screws go in from its right face).",
+        "Mark the hinge-plate lines on the inside faces of S1 and S3 only. The middle side gets no hinges: both doors close onto it with their handles.",
+        "Don't drill the confirmats yet: they're drilled with each panel clamped in place, in steps 7 to 9."
+      ],
+      parts: ["square", "pencil", "tape measure"],
+      check: "Lay S1 and S3 side by side, inside faces up: the hinge lines must match, or the doors won't line up." },
+
+    { ph: "A", t: "Shelf-pin holes and hinge plates", sub: "while the sides lie flat",
+      figs: [`<figure>${figPinOffset()}<figcaption><b>Middle side, cut through</b><span>Holes from both faces of S2 at the same depth would meet in an 18 board. The fridge side starts 16 higher.</span></figcaption></figure>`],
+      do: [
+        "Set the depth stop on the 5 mm bit: 10 mm into the board, plus the jig's thickness.",
+        "Drill the shelf-pin rows in the top-cupboard zone: 12 holes per row, every 32, two rows per face (see the table in step 3).",
+        "On S2's right face and S3, start 16 higher than on S1 and S2's left face.",
+        "Screw the hinge mounting plates onto S1 and S3's inside faces, centred on the hinge lines, their holes 37 from the front edge. Use the screws from the hinge box, or 4 × 16."
+      ],
+      parts: ["<b>10×</b> mounting plate", "<b>20×</b> 4 × 16", "pin jig + 5 mm bit"],
+      warn: "Hold the jig tight against the taped front edge for every row, or the shelves will rock." },
+
+    { ph: "A", t: "Drill the hinge cups in the doors", sub: "35 mm Forstner and the hinge jig",
+      figs: [`<figure>${figCups()}<figcaption><b>Cup centres</b><span>100 from the top and bottom of every door; the tall doors also get one in the middle (736).</span></figcaption></figure>`,
+             `<figure>${figCupSection()}<figcaption><b>Cup in the back face</b><span>Distance from the edge and depth come from the hinge's leaflet; most jigs are preset. About 22.5 to the centre, 11–13 deep.</span></figcaption></figure>`],
+      do: [
+        "Practise one cup on an offcut first and clip a hinge into it.",
+        "Lay each door face down on a blanket, hinge edge towards you.",
+        "Drill the cups with the jig clamped to the door, slowly, letting the bit cut. Stop at the depth stop.",
+        "Press each hinge into its cup with the arm square to the edge, and screw it down (2 screws)."
+      ],
+      parts: ["<b>10×</b> hinge", "<b>20×</b> 4 × 16 or the hinge screws", "35 mm Forstner + jig"] },
+
+    { ph: "A", t: "Drill the handle holes", sub: "5 mm, from the front",
+      figs: [`<figure>${figHandles()}<figcaption><b>Handle holes</b><span>40 in from the handle edge (the edge without hinges). Lower doors: 997 and 1317 up from the door's bottom edge. Upper doors: 39 and 199.</span></figcaption></figure>`],
+      do: [
+        "Make a template from an offcut: two 5 mm holes at the handle spacing (320 and 160), 40 from one edge.",
+        "Clamp a scrap block behind the door where the drill comes out, so the back face doesn't splinter.",
+        "Drill straight through from the front. Don't fit the handles yet."
+      ],
+      parts: ["offcut template", "scrap block", "5 mm bit"],
+      check: "D1's handle stays slim (under 35 deep): it has to clear the exterior wall when the door opens." },
+
+    { ph: "B", t: "Build the fridge column", sub: "S2 + S3 with BR, TR and AC",
+      figs: figFridgeCol().concat([`<figure>${figConfirmat()}<figcaption><b>One confirmat joint</b><span>Clamp the panel flush, then drill through the side into the panel edge with the step drill in one pass.</span></figcaption></figure>`]),
+      do: [
+        "Work on blankets with the carcass lying on its back (front edges up). Put its top end towards the wall where it will stand: then it faces the room when you stand it up.",
+        "Stand S2 on its back edge. Clamp BR to it, flush at the bottom and the front. Drill the 3 confirmats from S2's left face, drive them, then do TR the same way.",
+        "Clamp AC between BR and TR, 50 in from the back edge (cut a 50 spacer block). Drill and screw from S2's left face, 3×.",
+        "Put S3 on the other ends of BR, TR and AC and screw from its outside face: 3 into each.",
+        "Drive each confirmat with the clutch low and do the last turn by hand: stop as soon as the head is flush."
+      ],
+      parts: ["S2", "S3", "BR", "TR", "AC", "<b>18×</b> confirmat 7 × 50", "<b>4×</b> clamp", "50 spacer"],
+      warn: "Run a finger over each joint before drilling: the front edges must be dead flush. A step there shows behind every door gap." },
+
+    { ph: "B", t: "Fix the shelf FL to S2", sub: "screwed from the fridge side",
+      figs: figFL(),
+      do: [
+        "Clamp FL to S2's left face on its band (top at 1596 from the floor, so 1496 up from S2's bottom edge), flush at the front.",
+        "Drill and screw from inside the fridge column through S2 into FL's edge: 3 confirmats.",
+        "Prop FL's free end level while you work."
+      ],
+      parts: ["FL", "<b>3×</b> confirmat"] },
+
+    { ph: "B", t: "Close the storage column", sub: "BL and TL, then S1",
+      figs: figStorage(),
+      do: [
+        "Put BL against S2's left face, flush at the bottom and front. Fix it to S2 with 2 brackets on top of BL, 100 and 500 back from the front.",
+        "TL the same way, with 2 brackets under it.",
+        "Lay S1 on the free ends of BL, FL and TL. Clamp, then drill and screw from S1's outside face: 3 into each."
+      ],
+      parts: ["S1", "BL", "TL", "<b>9×</b> confirmat", "<b>4×</b> bracket", "<b>16×</b> 4 × 16"] },
+
+    { ph: "B", t: "Square it and brace the back", sub: "diagonals equal, then lock them",
+      figs: figSquare(),
+      do: [
+        "Measure both diagonals across the front corners. They should both be 2613. If one is longer, push that corner in until they match.",
+        "Screw 4 offcut plates across the back edges (two per column, near the top and bottom) with 4 × 30. Pre-drill so the edges don't split.",
+        "These stay on until the carcass is about to go against the wall in step 14."
+      ],
+      parts: ["<b>4×</b> offcut ~600 × 200", "<b>16×</b> 4 × 30"],
+      check: "Diagonals within 2. There's no back panel, so these plates are what keeps it square while you lift it." },
+
+    { ph: "B", t: "Screw on the leg plates", sub: "plates now, legs after it stands",
+      figs: [`<figure>${figLegs()}<figcaption><b>Bottom view</b><span>Six plates: under each side, 80 from the front and 80 from the back. The outer ones sit 30 in from the ends.</span></figcaption></figure>`],
+      do: [
+        "Screw the leg mounting plates to the underside, on the positions shown: 4 screws each.",
+        "Don't push the legs in yet: with legs on, the carcass won't tilt up under the ceiling."
+      ],
+      parts: ["<b>6×</b> leg plate", "<b>24×</b> 4 × 16"] },
+
+    { ph: "C", t: "Stand it up", sub: "two people, no legs",
+      figs: [`<figure>${figTilt(false)}<figcaption><b>Without legs: it fits</b><span>The far corner swings through 2380 (√(2300² + 610²)); the lowest ceiling is 2450.</span></figcaption></figure>`,
+             `<figure>${figTilt(true)}<figcaption><b>With legs: it doesn't</b><span>The corner would need about 2458. That's why the legs go in afterwards.</span></figcaption></figure>`],
+      do: [
+        "One person stands on the bottom end so it can't slide. The other lifts the top end and walks it up hand over hand.",
+        "Keep the bottom end on the floor the whole way: it pivots on its back bottom edge.",
+        "Once it's upright, turn it to face the room if it isn't already."
+      ],
+      parts: ["2 people", "blanket under the pivot"],
+      warn: "Lift with your legs and keep it upright once it's up: ≈ 75 kg of chipboard on a 610 base tips easily." },
+
+    { ph: "C", t: "Legs in and level", sub: "100 under the carcass",
+      figs: [`<figure>${figLevel()}<figcaption><b>Set the legs</b><span>Underside at 100, top at 2400. The floor here measured level, so all six should end up about the same.</span></figcaption></figure>`],
+      do: [
+        "Tip the carcass a few degrees to one side (it only rises about 90, still clear of the ceiling) and push the legs into the plates on the other side. Then the same the other way.",
+        "Turn each leg until the underside is 100 off the floor.",
+        "Level it side to side on the bottoms and the top, and front to back on the sides. Adjust the legs, not by pushing on the carcass."
+      ],
+      parts: ["<b>6×</b> leg", "waterpas"] },
+
+    { ph: "C", t: "Fit the filler and slide it in", sub: "F on two brackets, then against the walls",
+      figs: figPlan(),
+      do: [
+        "With the carcass still out in the room, screw 2 brackets to S1's outside face at the front edge, 400 and 2000 from the floor.",
+        "Hold F against them, its back face flush with the carcass front (lay a straight offcut across both), standing on the floor. Screw through the brackets into F's back with 4 × 16.",
+        "Take the 4 bracing plates off the back. Check the diagonals once more.",
+        "Slide the carcass back until it meets the OSB and F touches the exterior wall. Check it's plumb on the front and side; adjust the legs."
+      ],
+      parts: ["F", "<b>2×</b> bracket", "<b>8×</b> 4 × 16"],
+      check: "F should clear the ceiling by about 5. If the ceiling is lower there, trim F's top before fitting it." },
+
+    { ph: "C", t: "Fix it to the wall", sub: "6 brackets into the OSB",
+      figs: [`<figure>${figWall()}<figcaption><b>Six brackets</b><span>At 1190 and 1820 they land on the noggin rows behind the OSB. S3's pair goes low, at 300 and 1190, behind where the fridge will stand.</span></figcaption></figure>`],
+      do: [
+        "Screw each bracket to the side with 4 × 16, then into the OSB with 4 × 30.",
+        "S1 and S2: inside the storage column at 1190, and inside the top cupboard at 1820, tight in the back corner.",
+        "S3: inside the fridge column at 300 and 1190, in the back corner. Do these now: the fridge covers them later.",
+        "If a side doesn't touch the OSB, pack the gap before screwing, so the bracket doesn't pull the carcass out of plumb."
+      ],
+      parts: ["<b>6×</b> bracket", "<b>12×</b> 4 × 16", "<b>12×</b> 4 × 30"] },
+
+    { ph: "D", t: "Shelves", sub: "FR on brackets, L1 and L2 on pins",
+      figs: figShelves(),
+      do: [
+        "Screw 2 brackets to S2's right face and 2 to S3's inside face, their tops at 1578 from the floor, 60 and 500 back from the front edge.",
+        "Lay FR on them, flush at the front, so its back stays 50 off the wall. Screw up through the brackets into FR (4 × 16) so it can't slide.",
+        "Put shelf pins in the 6th hole of each row and lay L1 (left) and L2 (right) on them."
+      ],
+      parts: ["FR", "L1", "L2", "<b>4×</b> bracket", "<b>16×</b> 4 × 16", "<b>8×</b> shelf pin"],
+      check: "For a taller fridge later: unscrew FR, move the brackets up, cut two new right-hand doors." },
+
+    { ph: "D", t: "Hang the doors", sub: "handles on first, then clip and adjust",
+      figs: figDoors(),
+      do: [
+        "Screw the handles on while the doors are on the bench.",
+        "Hold each door up to the carcass and clip its hinges onto the plates: hook the front, push the back until it clicks.",
+        "Adjust: height first so the top and bottom gaps are 3; then side, so there's 6 between the doors and 3 at the filler; then depth, so the door faces are flush.",
+        "Open each door fully. D1 must clear the exterior wall; D2 must clear the dryer (check it opens past 90°)."
+      ],
+      parts: ["D1–D4", "<b>4×</b> handle", "PZ2 screwdriver"],
+      warn: "If D2 can't open past 90° without touching the dryer, it needs to hinge on the middle side instead, with half-overlay hinges. That's the open question in the plan: check it before drilling D2's cups in step 5." },
+
+    { ph: "D", t: "Plinth with its grille", sub: "P clipped to the front legs",
+      figs: figPlinth(),
+      do: [
+        "Hold the grille against P, centred 917 from P's left end (seen from the room), and trace it. Cut inside the line with the jigsaw; check the fit.",
+        "Screw the 3 clips to the back of P at 30, 603 and 1210 from the left end.",
+        "Press P onto the front legs so its face is 50 behind the door faces. Fit the grille."
+      ],
+      parts: ["P", "<b>3×</b> plinth clip", "<b>6×</b> 4 × 16", "grille"] },
+
+    { ph: "D", t: "Vent strip at the ceiling", sub: "scribed to the slope",
+      figs: figVent(),
+      do: [
+        "Measure the gap from the carcass top to the ceiling at both ends (about 50 at the wall, 70 at the dryer side). Mark those on V and join them; cut with the jigsaw, a little proud, and plane or sand to fit.",
+        "Cut the grille hole centred 917 from V's left end, at most 40 high.",
+        "Stand V on top of the carcass, flush with its front edge. Pre-drill 3 mm up through TL and TR and screw up into V's bottom edge with 4 × 30, at 150, 560 and 1190 from the left.",
+        "Fit the grille."
+      ],
+      parts: ["V", "<b>3×</b> 4 × 30", "grille", "jigsaw"] },
+
+    { ph: "D", t: "Fridge in, and finish", sub: "air path, caps, last checks",
+      figs: [`<figure>${figFridge()}<figcaption><b>The fridge in its column</b><span>40 off the wall, 10 behind the door, about 10 under FR. Cool air in at the plinth grille, warm air up behind the fridge and AC, out at the vent strip.</span></figcaption></figure>`],
+      do: [
+        "Check the fridge's plug reaches a socket, then slide it in on BR until it's 40 off the wall (a 40 block on the wall as a stop). Level its feet.",
+        "Look up behind it with a torch: nothing should block the gap behind FR, AC and TR.",
+        "Press white caps onto every confirmat head you can see.",
+        "Fit the broom clips and hooks in the storage column.",
+        "Open all doors together: everything stays inside the 1300 free-floor line."
+      ],
+      parts: ["fridge", "<b>~15×</b> cover cap", "broom clips + hooks"],
+      check: "Done. Take a photo for the journal." }
+  ];
+
+  // ================= render =================
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem("kastbouw:" + k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem("kastbouw:" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const done = store.get("done") || {};
+  const phases = {
+    A: ["Prepare the parts", "Everything that's easier with the boards flat: label, tape, mark, drill, and fit the hinges."],
+    B: ["Build the carcass", "On blankets, lying on its back. The drawings show it standing so the parts read the right way up."],
+    C: ["Stand it up and fix it", "Two people for steps 12 and 14."],
+    D: ["Fit it out", "Shelves, doors, plinth, vent strip, and the fridge."]
+  };
+  let html = "", cur = "";
+  steps.forEach((s, i) => {
+    const n = i + 1;
+    if (s.ph !== cur) {
+      if (cur) html += "</div></section>";
+      cur = s.ph;
+      html += `<section id="phase-${cur.toLowerCase()}" aria-labelledby="ph-${cur}"><div class="phase-head"><span class="ph">${cur}</span><h2 id="ph-${cur}">${phases[cur][0]}</h2><p>${phases[cur][1]}</p></div><div class="steps">`;
+    }
+    html += `<article class="step" id="step-${n}" data-n="${n}">
+      <div class="s-head"><span class="s-no">${n}</span><div><h3>${s.t}</h3><small>${s.sub}</small></div><button class="tick" type="button" aria-pressed="false">Mark done</button></div>
+      <div class="figs${s.wide ? " wide" : ""}">${s.figs.join("")}</div>
+      <div class="s-body"><ol class="do">${s.do.map(d => `<li>${d}</li>`).join("")}</ol>
+      <div class="side"><div class="parts">${s.parts.map(p => `<span class="part">${p}</span>`).join("")}</div>
+      ${s.warn ? `<div class="warn"><i>!</i><span>${s.warn}</span></div>` : ""}${s.check ? `<div class="check"><i>✓</i><span>${s.check}</span></div>` : ""}</div></div>
+    </article>`;
+  });
+  html += "</div></section>";
+  document.getElementById("phases").innerHTML = html;
+
+  const total = steps.length;
+  const update = () => {
+    const c = Object.values(done).filter(Boolean).length;
+    document.getElementById("total").textContent = `${c}/${total}`;
+    document.getElementById("bar").style.width = (100 * c / total) + "%";
+  };
+  document.querySelectorAll(".step").forEach(el => {
+    const n = el.dataset.n, btn = el.querySelector(".tick");
+    const show = () => { el.classList.toggle("done", !!done[n]); btn.setAttribute("aria-pressed", String(!!done[n])); btn.textContent = done[n] ? "Done ✓" : "Mark done"; };
+    btn.addEventListener("click", () => { done[n] = !done[n]; store.set("done", done); show(); update(); });
+    show();
+  });
+  update();
+  // keep the progress bar under the sticky menu
+  const nav = document.querySelector(".site-nav");
+  const setNav = () => document.documentElement.style.setProperty("--nav-h", nav.offsetHeight + "px");
+  setNav(); addEventListener("resize", setNav);
+})();
+</script>
+</body>
+</html>
