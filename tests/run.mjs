@@ -6,15 +6,18 @@
 import fs from "node:fs";
 import { packSheets, packBars, cutOrder, cutSize, treeLeaves } from "../workshop/cutting.js";
 import { hardwareOf } from "../workshop/hardware.js";
-import { toProject, sizeOf } from "../workshop/to-project.js";
-import { roomShell, placeProblem, wallPoint } from "../workshop/room.js";
+import { toProject } from "../workshop/to-project.js";
+import { sizeOf, boundsOf, r1 } from "../workshop/geom.js";
+import { roomShell, placeProblem, solidsHit, normalizeRoom, wallsOf, covers, setWall, splitWall, removeCorner, settlePlan, PRESETS, ceilingAt, ceilingPolys, areaOf, planPoints, wallSolids, doorSwings, foldsOf, rectPlan } from "../workshop/room.js";
+import { houseTemplate, houseShells, placeInHouse, ceilingOver, levelAt, levelsOf, roomsOf, roomsOn, settleHouse, addLevel, addRoom, removeRoom, wallThickness, slabsOf, roofFaces, outlineOf } from "../workshop/house.js";
+import { CATALOGUE, newFurniture, turnFurniture, furnitureParts, stairPlan } from "../workshop/furniture.js";
+import { walkWorld, walkStep } from "../workshop/walk.js";
 
 const root = new URL("../", import.meta.url);
 let pass = 0, fail = 0;
 const failures = [];
 function check(ok, what) { if (ok) pass++; else { fail++; if (failures.length < 40) failures.push(what); } }
 const near = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol;
-const r1 = v => Math.round(v * 10) / 10;
 
 // a small seeded random, so a failure can be repeated
 let seed = 20261218;
@@ -244,45 +247,241 @@ check(proj.steps.every(s => s.title && s.do?.length), "every step has a title an
   // a quad's area (4 corners in order, flat)
   const area = q => { const c = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], s = (u, v) => u.map((x, i) => x - v[i]);
     const a = c(s(q[1], q[0]), s(q[2], q[0])), b = c(s(q[2], q[0]), s(q[3], q[0])); return (Math.hypot(...a) + Math.hypot(...b)) / 2; };
-  // random rooms: the main wall faces cover exactly the wall minus its holes, and never overlap a hole
+  // a random room plan: a staircase of steps (square corners), sometimes with one corner cut at an angle
+  const randomPlan = () => {
+    const W = 2000 + 100 * Math.floor(rnd() * 30), Dd = 2000 + 100 * Math.floor(rnd() * 30), k = 1 + Math.floor(rnd() * 3), P = [[0, 0], [W, 0]];
+    let x = W, z = 0;
+    for (let i = 0; i < k; i++) {                     // steps down the right-hand side, each further in and further out
+      z += 100 * Math.ceil(rnd() * (Dd - z) / 100 / (k - i)); x -= 100 * Math.ceil(rnd() * (x - 600) / 100 / (k - i + 1));
+      if (z >= Dd || x <= 300) break;
+      P.push([P[P.length - 1][0], z], [x, z]);
+    }
+    P.push([P[P.length - 1][0], Dd], [0, Dd]);
+    const c = 100 * (1 + Math.floor(rnd() * 5));
+    if (rnd() < 0.3 && P[2][1] > c && P[2][0] - c > 0) { P.splice(1, 1, [W - c, 0], [W, c]); }   // cut the back-right corner
+    return P.filter((p, i) => i === 0 || p[0] !== P[i - 1][0] || p[1] !== P[i - 1][1]).map(([x, z]) => ({ x, z }));
+  };
+  // random rooms: each wall's face is exactly that wall minus its holes, and there's one space per hole
   for (let n = 0; n < 300; n++) {
-    const w = 1500 + Math.round(rnd() * 3000), d = 1500 + Math.round(rnd() * 3000), h = 2200 + Math.round(rnd() * 600);
-    const slope = ["none", "x", "z"][n % 3], h1 = slope === "none" ? h : h + Math.round(rnd() * 400 - 200);
-    const R = { w, d, h, slope, h1, walls: { back: true, left: true, right: true, front: true }, features: [] };
-    const len = k => k === "back" || k === "front" ? w : d;
-    for (let k = 0; k < 4; k++) {
-      const wall = ["back", "left", "right", "front"][Math.floor(rnd() * 4)], L = len(wall);
+    const h = 2200 + Math.round(rnd() * 600), slope = ["none", "x", "z"][n % 3], h1 = slope === "none" ? h : h + Math.round(rnd() * 400 - 200);
+    const R = normalizeRoom({ h, slope, h1, plan: randomPlan(), features: [] }), Ws = wallsOf(R);
+    for (let k = 0; k < 5; k++) {
+      const wall = Math.floor(rnd() * Ws.length), L = Ws[wall].len;
+      if (L < 500) continue;
       // holes on one wall don't overlap each other (as on a real wall)
       const a0 = Math.round(rnd() * (L - 400)), a1 = a0 + 100 + Math.round(rnd() * (L - a0 - 100)), y0 = rnd() < 0.4 ? 0 : Math.round(rnd() * 1000), y1 = y0 + 100 + Math.round(rnd() * (Math.min(h, h1) - y0 - 150));
       if (R.features.some(f => f.wall === wall && f.kind !== "buildout" && a0 < f.a[1] && f.a[0] < a1 && y0 < f.y[1] && f.y[0] < y1)) continue;
       R.features.push({ id: "f" + k, wall, kind: ["window", "door", "recess", "buildout"][Math.floor(rnd() * 4)], a: [a0, a1], y: [y0, y1], depth: 20 + Math.round(rnd() * 300), sill: { out: 30, t: 20 } });
     }
     const S = roomShell(R);
-    ["back", "left", "right", "front"].forEach(wall => {
-      const L = len(wall), top = a => { const p = wallPoint(R, wall, a, 0, 0); return slope === "x" ? h + (h1 - h) * p[0] / w : slope === "z" ? h + (h1 - h) * p[2] / d : h; };
-      const holes = R.features.filter(f => f.wall === wall && f.kind !== "buildout").reduce((t, f) => t + (f.a[1] - f.a[0]) * (f.y[1] - f.y[0]), 0);
-      const got = S.faces.filter(f => f.main && f.wall === wall).reduce((t, f) => t + area(f.quad), 0);
-      check(Math.abs(got - (L * (top(0) + top(L)) / 2 - holes)) < 1, `room ${n}: the ${wall} wall's face is the wall minus its holes`);
+    Ws.forEach(Wl => {
+      const top = p => ceilingAt(R, p[0], p[1]);
+      const holes = R.features.filter(f => f.wall === Wl.i && f.kind !== "buildout").reduce((t, f) => t + (f.a[1] - f.a[0]) * (f.y[1] - f.y[0]), 0);
+      const got = S.faces.filter(f => f.main && f.wall === Wl.i).reduce((t, f) => t + area(f.quad), 0);
+      check(Math.abs(got - (Wl.len * (top(Wl.p0) + top(Wl.p1)) / 2 - holes)) < 1, `room ${n}: wall ${Wl.i}'s face is the wall minus its holes`);
+      check(S.faces.filter(f => f.main && f.wall === Wl.i).every(f => { const c = f.quad.reduce((a, q) => [a[0] + q[0] / 4, a[1] + q[2] / 4], [0, 0]); return Math.abs((c[0] - Wl.p0[0]) * Wl.n[0] + (c[1] - Wl.p0[1]) * Wl.n[1]) < 1e-6; }), `room ${n}: wall ${Wl.i}'s face lies on the wall`);
     });
-    check(S.boxes.filter(b => !b.solid).length === R.features.filter(f => f.kind !== "buildout").length, `room ${n}: one space per hole`);
+    check(S.spaces.filter(b => !b.solid).length === R.features.filter(f => f.kind !== "buildout").length, `room ${n}: one space per hole`);
+    // the inward normals point into the room: a step in from the middle of each wall is on the floor
+    check(Ws.every(Wl => { const m = [(Wl.p0[0] + Wl.p1[0]) / 2 + Wl.n[0] * 5, (Wl.p0[1] + Wl.p1[1]) / 2 + Wl.n[1] * 5]; return covers([R.plan.map(p => [p.x, p.z])], [m[0] - 1, m[0] + 1, m[1] - 1, m[1] + 1]); }), `room ${n}: every wall faces into the room`);
+    // "is this box inside the room?" matches a fine check of the floor, for random boxes on a 50 mm grid
+    for (let t = 0; t < 20; t++) {
+      const x0 = 50 * Math.floor(rnd() * R.w / 50), z0 = 50 * Math.floor(rnd() * R.d / 50), x1 = x0 + 50 * (1 + Math.floor(rnd() * 30)), z1 = z0 + 50 * (1 + Math.floor(rnd() * 30));
+      const poly = R.plan.map(p => [p.x, p.z]), fine = [];
+      for (let x = x0 + 12.5; x < x1; x += 25) for (let z = z0 + 12.5; z < z1; z += 25) fine.push(covers([poly], [x - 0.1, x + 0.1, z - 0.1, z + 0.1]));
+      check(covers([poly], [x0 + 0.5, x1 - 0.5, z0 + 0.5, z1 - 0.5]) === fine.every(Boolean), `room ${n}: box ${x0}–${x1} × ${z0}–${z1} inside the floor plan or not`);
+    }
+  }
+  // editing the plan: lengths, directions, splitting a wall and taking a corner out keep features where they are
+  {
+    const R = normalizeRoom({ w: 3000, d: 2500, h: 2500, slope: "none", h1: 2500, walls: { back: true, left: true, right: true, front: false },
+      features: [{ id: "a", wall: "front", kind: "door", a: [200, 1130], y: [0, 2115], depth: 150 }, { id: "b", wall: "left", kind: "window", a: [500, 1500], y: [900, 2000], depth: 200 }] });
+    check(R.plan.length === 4 && R.plan[2].hide && !R.walls, "an old rectangle room becomes a plan with the front wall hidden");
+    check(JSON.stringify(R.features.map(f => [f.wall, f.a])) === JSON.stringify([[2, [1870, 2800]], [3, [1000, 2000]]]), "front and left features are measured from the wall's first corner now");
+    const before = roomShell(R).spaces.map(s => s.foot.map(p => p.map(v => Math.round(v))));
+    splitWall(R, 2);
+    check(R.plan.length === 5 && JSON.stringify(roomShell(R).spaces.map(s => s.foot.map(p => p.map(v => Math.round(v))))) === JSON.stringify(before), "splitting a wall leaves the door and window where they were");
+    removeCorner(R, 3);
+    check(R.plan.length === 4 && JSON.stringify(roomShell(R).spaces.map(s => s.foot.map(p => p.map(v => Math.round(v))))) === JSON.stringify(before), "taking the corner out again leaves them where they were");
+    setWall(R, 0, { len: 3500 });
+    check(R.plan[1].x === 3500 && R.plan[2].x === 3500 && R.plan[3].x === 0 && R.plan[2].z === 2500, "a longer back wall stretches the room: the right wall moves out, the left stays");
+    setWall(R, 1, { len: 2000 });
+    check(R.plan[2].z === 2000 && R.plan[3].z === 2000 && R.plan[0].z === 0, "a shorter right wall brings the front wall in");
+    R.plan[0].x = -200; const sh = settlePlan(R);
+    check(sh[0] === 200 && Math.min(...R.plan.map(p => p.x)) === 0 && R.w === 3700, "a corner past x = 0 shifts the plan back to 0 (and says by how much)");
+    Object.entries(PRESETS).forEach(([k, p]) => { const Q = normalizeRoom({ h: 2500, slope: "none", plan: p.plan(3000, 2500) }); check(Q.w === 3000 && Q.d === 2500 && wallsOf(Q).every(w => w.len > 0), `preset ${k} fits the room`); });
+    // an L-shaped room: the inner corner's floor is not part of the room
+    const L = normalizeRoom({ h: 2500, slope: "none", plan: PRESETS.L.plan(3000, 2500) });
+    check(placeProblem(L, [[2000, 2600], [0, 800], [1500, 2100]]) !== "" && placeProblem(L, [[200, 800], [0, 800], [1500, 2100]]) === "", "in an L-shaped room the missing corner is outside, the rest inside");
+    // a 45° corner: a box tucked into the corner is flagged, one clear of it isn't
+    const C = normalizeRoom({ h: 2500, slope: "none", plan: PRESETS.corner.plan(3000, 2500) });
+    check(placeProblem(C, [[2600, 3000], [0, 800], [0, 400]]) !== "" && placeProblem(C, [[2000, 2400], [0, 800], [0, 400]]) === "", "the cut corner is a wall, things can't stand in it");
   }
   // the bijkeuken: the open bay is 700 × 1180 and 147 deep, the hatch sits in it, the worktop clears the sill
   const W = JSON.parse(fs.readFileSync(new URL("designs/laundry-worktop.workshop.json", root)));
-  const Rb = D.room, bay = Rb.features.find(f => f.id === "f-bay");
+  const Rb = normalizeRoom(D.room), bay = Rb.features.find(f => f.id === "f-bay");
+  normalizeRoom(W.room);
   check(bay.a[1] - bay.a[0] === 700 && bay.y[1] === 1180 && bay.depth === 147 && bay.a[1] === Rb.w, "open bay 700 × 1180 by the kitchen wall, 147 back to the old wall (wall.html)");
   check(JSON.stringify(W.room) === JSON.stringify(D.room), "the worktop design has the same room as the cupboard");
-  const bnd = it => { const s = sizeOf(it); return [0, 1, 2].map(a => [it.pos[a], it.pos[a] + s[a]]); };
+  const bnd = boundsOf;
   const Sb = roomShell(W.room);
   W.items.concat(D.items).forEach(it => check(placeProblem(W.room, bnd(it), Sb) === "", `${it.name} stands inside the room (or in the bay)`));
   check(placeProblem(W.room, [[1000, 1100], [0, 100], [-20, 0]], Sb) !== "", "something behind the OSB outside the bay is flagged");
-  const solid = Sb.boxes.filter(b => b.solid);
-  W.items.concat(D.items).forEach(it => { const b = bnd(it); check(!solid.some(x => [0, 1, 2].every(k => b[k][0] < x.box[2 * k + 1] - 0.5 && x.box[2 * k] < b[k][1] - 0.5)), `${it.name} clear of the window sill`); });
+  W.items.concat(D.items).forEach(it => check(!solidsHit(Sb, bnd(it)).length, `${it.name} clear of the window sill`));
   const wt = W.items.find(i => i.name === "WT"), wb = bnd(wt);
   check(wb[0][0] === 1290 && wb[0][1] === Rb.w && wb[1][1] === 918 && wb[2][1] === 650, "worktop 1290 → kitchen wall, top 918, 650 deep (cupboard.html)");
   const hb = bnd(W.items.find(i => i.name === "H"));
   check(hb[0][0] >= bay.a[0] && hb[0][1] <= bay.a[1] && hb[1][0] >= wb[1][1] && hb[1][1] <= bay.y[1] && hb[2][1] === 0, "hatch H inside the bay, over the worktop, flush with the OSB");
   const pw = toProject(W);
   check(pw.room.walls.some(x => x.glass) && pw.room.walls.some(x => x.name === "Open bay (back)"), "the 3D page gets the window glass and the back of the bay");
+}
+
+// ---------------- 8. a house: levels, rooms side by side, a pitched roof, furniture ----------------
+{
+  const H = Object.assign({ format: "workshop/1", id: "h", name: "House", items: [], stock: [], steps: [] }, houseTemplate());
+  check(levelsOf(H).length === 3 && roomsOf(H).length === 8 && roomsOn(H, "l1").length === 4, "the house template has 3 levels and 8 rooms");
+  check(levelAt(H, 0).id === "g" && levelAt(H, 2899).id === "g" && levelAt(H, 2900).id === "l1" && levelAt(H, 9000).id === "l2", "things belong to the level whose floor they stand on");
+  let S = houseShells(H);
+  check(S.every(e => e.shell.faces.every(f => f.quad.every(q => q[1] >= e.base - 1e-6))), "every room's walls start at its level's floor");
+  check(placeInHouse(H, [[500, 1500], [0, 800], [500, 1500]], S) === "", "a box in the living room is fine");
+  check(placeInHouse(H, [[500, 1500], [0, 800], [4800, 5600]], S) !== "", "a box through the wall between living room and kitchen is flagged");
+  check(placeInHouse(H, [[500, 1500], [2900, 3700], [500, 1500]], S) === "", "the same box upstairs is in bedroom 1");
+  check(placeInHouse(H, [[2950, 3050], [2900, 3700], [5000, 5200]], S) !== "", "upstairs, a box in the gap between the bedrooms is flagged");
+  // a doorway from the kitchen into the living room: the gap between them (100) becomes floor you can stand in
+  const K = roomsOf(H).find(r => r.name === "Kitchen");
+  K.features.push({ id: "kd", wall: 0, kind: "door", a: [1000, 1900], y: [0, 2115], depth: 100, open: true });
+  S = houseShells(H);
+  check(placeInHouse(H, [[1100, 1800], [0, 2000], [5000, 5600]], S) === "", "through an open doorway between two rooms is fine");
+  check(placeInHouse(H, [[1100, 1800], [0, 2200], [5000, 5600]], S) !== "", "taller than the doorway is flagged");
+  // the attic: a pitched roof, 2700 under the ridge (z 4500) and 700 at the back and front
+  const A = roomsOf(H).find(r => r.name === "Attic"), base = 5700;
+  check(Math.abs(ceilingOver(H, 1000, 4500, base, S) - (base + 2700)) < 1e-6 && Math.abs(ceilingOver(H, 1000, 1, base, S) - (base + 700)) < 1 && Math.abs(ceilingOver(H, 1000, 8999, base, S) - (base + 700)) < 1, "the attic is high under the ridge and low at the eaves");
+  const cp = ceilingPolys(A), pa = P => Math.abs(P.reduce((t, p, i) => { const q = P[(i + 1) % P.length]; return t + p[0] * q[2] - q[0] * p[2]; }, 0)) / 2e6;
+  check(cp.length === 2 && Math.abs(cp.reduce((t, P) => t + pa(P), 0) - areaOf(A)) < 1e-6, "the attic ceiling is two pieces folded along the ridge, as big as the floor");
+  const area = q => { const c = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], sb = (u, v) => u.map((x, i) => x - v[i]);
+    const a = c(sb(q[1], q[0]), sb(q[2], q[0])), b = c(sb(q[2], q[0]), sb(q[3], q[0])); return (Math.hypot(...a) + Math.hypot(...b)) / 2; };
+  const side = roomShell(A).faces.filter(f => f.main && f.wall === 1).reduce((t, f) => t + area(f.quad), 0);
+  check(Math.abs(side - 9000 * (2700 + 700) / 2) < 1, "the attic's side wall comes to a point under the ridge (a gable)");
+  // a single sloped room still works as before (the bijkeuken)
+  const Rb = normalizeRoom(JSON.parse(JSON.stringify(D.room)));
+  check(ceilingAt(Rb, 0, 0) === Rb.h && ceilingAt(Rb, Rb.w, 0) === Rb.h1, "the bijkeuken's ceiling still runs from 2450 to 2473");
+  // moving the plan past 0 moves every room together
+  roomsOf(H).forEach(r => r.plan.forEach(p => { p.x -= 250; }));
+  check(settleHouse(H)[0] === 250 && Math.min(...roomsOf(H).flatMap(planPoints).map(p => p[0])) === 0, "the house is shifted back to 0 as a whole");
+  const lv = addLevel(H);
+  check(levelsOf(H).length === 4 && lv.y === 5700 + 2700 + 300 && roomsOn(H, lv.id).length === 1, "a new level goes on top, on the highest ceiling plus the floor, with the rooms below");
+  const nr = addRoom(H, { level: "g", name: "Shed" });
+  check(roomsOn(H, "g").length === 4 && Math.min(...nr.plan.map(p => p.x)) >= Math.max(...roomsOn(H, "g").filter(r => r !== nr).flatMap(r => r.plan.map(p => p.x))) + 100, "a new room goes next to the others, a wall away");
+  const first = H.room; check(removeRoom(H, first) && H.room !== first && roomsOf(H).length === 9, "the first room can be taken out: the next one takes its place");
+  // furniture: every part inside its footprint (handles may stick out a little), whichever way it faces
+  CATALOGUE.forEach((c, k) => {
+    const it = newFurniture(k); it.pos = [1000, it.pos[1], 2000];
+    for (let f = 0; f < 4; f++) {
+      const P = furnitureParts(it), [x0, y0, z0] = it.pos, [sx, sy, sz] = it.size;
+      check(P.length > 0 && P.every(p => p.box[0] >= x0 - 30 && p.box[1] <= x0 + sx + 30 && p.box[4] >= z0 - 30 && p.box[5] <= z0 + sz + 30 && p.box[2] >= y0 - 1e-6 && p.box[3] <= y0 + sy + (c.type.startsWith("stairs") ? 1100 : 200) && p.box[1] > p.box[0] && p.box[5] > p.box[4]), `${c.name} facing ${f}: its parts fit its footprint`);
+      const before = JSON.stringify([it.size, it.pos]); turnFurniture(it); turnFurniture(it); turnFurniture(it); turnFurniture(it);
+      check(JSON.stringify([it.size, it.pos]) === before, `${c.name}: four quarter turns bring it back`);
+      turnFurniture(it);
+    }
+  });
+  // the 3D page gets every room's floor and the furniture in colour
+  H.items.push(Object.assign(newFurniture("sofa"), { id: "s1", pos: [500, 0, 500] }));
+  const ph = toProject(H);
+  check(ph.room.floors.length === roomsOf(H).length && ph.room.context.some(c => c.color != null) && ph.room.context.filter(c => !c.part).length === 1, "the 3D page gets the house's floors and the sofa, named once");
+}
+
+// ---------------- 9. thick walls, dormers, door swings, slabs, roofs ----------------
+{
+  const qa = q => { const c = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], sb = (u, v) => u.map((x, i) => x - v[i]);
+    const a = c(sb(q[1], q[0]), sb(q[2], q[0])), b = c(sb(q[2], q[0]), sb(q[3], q[0])); return (Math.hypot(...a) + Math.hypot(...b)) / 2; };
+  // a plain 3000 × 2000 room, walls 100 thick all round: outside faces are the outside perimeter × height, the caps
+  // fill the ring between the inside and the outside, and corners meet (mitred)
+  const R = normalizeRoom({ h: 2500, slope: "none", plan: rectPlan(3000, 2000).map(c => ({ x: c.x, z: c.z, name: c.name })), features: [] });
+  let S = wallSolids(R, [100, 100, 100, 100]);
+  const outA = S.filter(f => f.c === "outside").reduce((t, f) => t + qa(f.quad), 0), capA = S.filter(f => f.c === "cut").reduce((t, f) => t + qa(f.quad), 0);
+  check(Math.abs(outA - 2 * (3200 + 2200) * 2500) < 1, "thick walls: the outside faces are the outside perimeter times the height");
+  check(Math.abs(capA - (3200 * 2200 - 3000 * 2000)) < 1, "thick walls: the caps on top fill the ring between inside and outside");
+  // a window right through: the outside face loses the window, and four reveals line the hole beyond the room's own depth
+  R.features = [{ id: "w", kind: "window", wall: 0, a: [500, 1500], y: [900, 2100], depth: 40 }];
+  S = wallSolids(R, [100, 100, 100, 100]);
+  const outB = S.filter(f => f.c === "outside").reduce((t, f) => t + qa(f.quad), 0), rev = S.filter(f => f.name === "reveal" || f.name === "sill").reduce((t, f) => t + qa(f.quad), 0);
+  check(Math.abs(outA - outB - 1000 * 1200) < 1 && Math.abs(rev - 60 * 2 * (1000 + 1200)) < 1, "thick walls: a window goes right through, with reveals the rest of the way");
+  // a dormer: on its side of the ridge the ceiling is never lower than the dormer's, and the ceiling folds where they meet
+  const A = normalizeRoom({ h: 3000, h1: 1000, slope: "roof-z", ridge: 3000, dormer: { h: 2400, side: "lo" }, plan: rectPlan(4000, 5000).map(c => ({ x: c.x, z: c.z })), features: [] });
+  check(ceilingAt(A, 100, 3000) === 3000 && ceilingAt(A, 100, 0) === 2400 && ceilingAt(A, 100, 5000) === 3000 - 2000 * 2000 / 3000, "a dormer lifts the ceiling on its side; the ridge can sit off-centre");
+  const fo = foldsOf(A), cp = ceilingPolys(A), pa = P => Math.abs(P.reduce((t, p, i) => { const q = P[(i + 1) % P.length]; return t + p[0] * q[2] - q[0] * p[2]; }, 0)) / 2e6;
+  check(fo.at.length === 2 && Math.abs(fo.at[0] - 2100) < 1e-6 && cp.length === 3 && Math.abs(cp.reduce((t, P) => t + pa(P), 0) - areaOf(A)) < 1e-9, "a dormer ceiling comes in three flat pieces that add up to the floor");
+  check(cp.every(P => P.every(p => Math.abs(p[1] - ceilingAt(A, p[0], p[2])) < 1e-6)), "every corner of every ceiling piece is at the ceiling height");
+  // door swings: the leaf is as long as the opening, square to the wall, hinged on it
+  const Dr = normalizeRoom({ h: 2500, plan: rectPlan(3000, 3000), features: [{ id: "d", kind: "door", wall: 0, a: [500, 1300], y: [0, 2100], depth: 100 }, { id: "e", kind: "door", wall: 2, a: [400, 2000], y: [0, 2100], depth: 100, swing: "out-both" }] });
+  const sw = doorSwings(Dr);
+  check(sw.length === 3 && sw[0].r === 800 && sw[0].hinge[0] === 500 && sw[0].hinge[1] === 0 && sw[0].leaf[1] === 800 && sw[0].shut[0] === 1300, "a door swings in from its hinge, its leaf as long as the opening");
+  check(sw[1].r === 800 && sw[1].leaf[1] === 3000 + 100 + 800, "French doors: two leaves, swinging out past the wall's depth");
+  // the house template: walls between rooms split the gap, outside walls take the level's thickness
+  const H = Object.assign({ format: "workshop/1", id: "h", name: "House", items: [], stock: [], steps: [] }, houseTemplate());
+  const t0 = wallThickness(H, H.room);
+  check(t0[0] === 300 && t0[2] === 50 && t0.outside[0] && !t0.outside[2], "the living room: 300 outside walls, 50 each side of the 100 gap to the kitchen");
+  const ol = outlineOf(H, H.room);
+  check(JSON.stringify(ol) === JSON.stringify([[-300, -300], [5700, -300], [5700, 5250], [-300, 5250]]), "a room's outline runs round the outside of its walls");
+  // a stairwell (void room) upstairs: no floor slab there
+  const lv1 = levelsOf(H)[1];
+  H.rooms.push(normalizeRoom({ id: "sw", name: "Stairwell", level: lv1.id, h: 2500, void: true, plan: rectPlan(800, 2000).map(c => ({ x: c.x + 100, z: c.z + 6000 })), features: [] }));
+  const sl = slabsOf(H);
+  check(!sl.some(b => b.name === "floor of Stairwell") && sl.filter(b => b.y1 === 2900).length === 4 && sl.find(b => b.name === "floor of Second floor (attic)").poly.length === 4, "floors between levels: one under each room, none under the stairwell, one under the whole attic");
+  const rf = roofFaces(H, levelsOf(H)[2]);
+  check(rf.filter(f => f.name === "roof").length === 2 && rf.filter(f => f.name === "gable").length === 4 && rf.every(f => f.quad.every(q => q.every(Number.isFinite))), "the attic's roof: two slopes and the gable ends");
+  // a roof with a dormer: its front wall, two sides and flat top, and the roof cut round it
+  levelsOf(H)[2].roof.dormers = [{ side: "lo", a: [1000, 4000], front: 1500, h: 2200 }];
+  const rd = roofFaces(H, levelsOf(H)[2]);
+  check(rd.filter(f => f.name.startsWith("dormer")).length === 4 && rd.filter(f => f.name === "roof").length === 5, "a dormer: front, sides and top, with the roof round it in pieces");
+}
+
+// ---------------- 10. stairs, gardens, walking ----------------
+{
+  const area = P => Math.abs(P.reduce((t, p, i) => { const q = P[(i + 1) % P.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+  // every kind of stair: one tread per riser, evenly up, and together they cover the whole stair exactly
+  ["none", "top", "bottom", "both"].forEach(wind => [[830, 2850, 2010], [800, 2600, 3400], [900, 2750, 2100]].forEach(([W, H, Dp]) => {
+    const S = stairPlan(W, H, Dp, { wind });
+    check(S.treads.length === S.n && S.n === Math.round(H / 190), `stairs ${wind} ${W}×${Dp}: one tread per riser`);
+    check(S.treads.every((t, k) => near(t.y, (k + 1) * H / S.n, 1e-6)), `stairs ${wind}: each tread one rise above the last, the top one at the floor above`);
+    check(near(S.treads.reduce((t, x) => t + area(x.poly), 0), W * Dp, 1), `stairs ${wind} ${W}×${Dp}: the treads cover the stair, no gaps, no overlaps`);
+    check(S.treads.every(t => t.poly.every(p => p[0] > -1e-6 && p[0] < W + 1e-6 && p[1] > -1e-6 && p[1] < Dp + 1e-6)), `stairs ${wind}: every tread inside the stair's footprint`);
+  }));
+  // winders at the bottom: you step on from the side, so the first tread touches u = 0 in the bottom square
+  const Sb = stairPlan(830, 2750, 2030, { wind: "both" });
+  check(Sb.treads[0].poly.some(p => near(p[0], 0, 1e-6) && p[1] > 2030 - 830 - 1e-6) && Sb.treads[Sb.n - 1].poly.some(p => near(p[0], 0, 1e-6) && p[1] < 830 + 1e-6), "turns at both ends: on from the side at the bottom, off to the same side at the top");
+  const st = Object.assign(newFurniture("Stairs (turns at the bottom and the top)"), { pos: [0, 0, 0] });
+  check(st.wind === "both" && furnitureParts(st)[0].role === "tread" && furnitureParts(st).every(p => p.box.every(Number.isFinite)), "the catalogue's stairs come with their turns, bottom tread first");
+  // a small house: a hall with stairs up to a landing, and a garden behind it
+  const Hs = { format: "workshop/1", id: "w", name: "Walk", stock: [], steps: [],
+    levels: [{ id: "g", name: "Ground floor", y: 0, h: 2600, outer: 300 }, { id: "f", name: "First floor", y: 2850, h: 2450, outer: 300 }],
+    room: normalizeRoom({ id: "a", name: "Hall", level: "g", h: 2600, plan: rectPlan(2000, 4000), features: [{ id: "bd", kind: "door", wall: 2, a: [600, 1400], y: [0, 2100], depth: 300 }] }),
+    rooms: [normalizeRoom({ id: "l", name: "Landing", level: "f", h: 2450, plan: [{ x: 830, z: 0 }, { x: 2000, z: 0 }, { x: 2000, z: 4000 }, { x: 830, z: 4000, hide: true }], features: [] }),
+      normalizeRoom({ id: "v", name: "Well", level: "f", h: 2450, void: true, plan: rectPlan(830, 4000).map((c, i) => Object.assign(c, { hide: i === 1 })), features: [] }),
+      normalizeRoom({ id: "gd", name: "Garden", level: "g", h: 1800, outdoor: true, plan: [{ x: -150, z: 4300, hide: true }, { x: 2150, z: 4300 }, { x: 2150, z: 12000 }, { x: -150, z: 12000 }], features: [] })],
+    items: [Object.assign(newFurniture("Stairs (quarter turn at the top)"), { id: "s", pos: [0, 0, 400], size: [830, 2850, 3500], face: 2, turn: "left" })] };
+  const tH = wallThickness(Hs, Hs.room);
+  check(tH[2] === 300 && tH.outside[2], "a garden behind the house doesn't make the back wall thinner: it's still an outside wall");
+  check(!slabsOf(Hs).some(b => b.name.includes("Garden")) && ceilingOver(Hs, 1000, 8000, 0) === Infinity, "a garden gets no floor slab, no roof, and no ceiling over it");
+  check(wallThickness(Hs, roomsOf(Hs)[3]).every(t => t === 40), "a garden's walls are 40 mm fences");
+  const W = walkWorld(Hs);
+  // walk down the hall: the end wall stops you a body's width short of it
+  let s = { x: 1500, z: 500, feet: 0 };
+  for (let i = 0; i < 200; i++) s = walkStep(W, s, 0, 30, 0.02);
+  check(s.feet === 0 && s.z < 4000 - 150 && s.z > 4000 - 260, "walking into a wall stops you at it");
+  // out through the back door into the garden
+  s = { x: 1000, z: 3500, feet: 0 };
+  for (let i = 0; i < 100; i++) s = walkStep(W, s, 0, 30, 0.02);
+  check(s.z > 5000 && s.feet === 0, "through the open back door and out into the garden");
+  // up the stairs: along the walking line, then out to the landing at the top
+  s = { x: 415, z: 300, feet: 0 };
+  for (let i = 0; i < 200; i++) s = walkStep(W, s, 0, 20, 0.02);
+  for (let i = 0; i < 100; i++) s = walkStep(W, s, 20, 0, 0.02);
+  check(near(s.feet, 2850, 1e-6) && s.x > 900, "up the stairs, round the turn at the top and onto the landing");
+  // and over the edge of the stairwell: you fall back down to the stairs
+  s = { x: 1200, z: 1500, feet: 2850 };
+  for (let i = 0; i < 120; i++) s = walkStep(W, s, -20, 0, 0.02);
+  check(s.feet < 2850 - 300, "walk off the landing into the stairwell and you drop onto the stairs below");
 }
 
 // ---------------- report ----------------

@@ -3,6 +3,7 @@
 //
 // Sizes in mm. A piece is cut at piece.cutDims [L, W] when it has them (cut bigger, then scribed to fit
 // on site), otherwise at piece.dims [L, W, T]. kerf = the saw cut, trim = taken off every sheet edge first.
+import { r1 } from "./geom.js";
 
 export const cutSize = it => it.cutDims ? [it.cutDims[0], it.cutDims[1]] : [it.dims[0], it.dims[1]];
 const EPS = 1e-6;
@@ -84,7 +85,7 @@ export function packBars(s, pcs, { kerf = 4, trim = 0 } = {}) {
 // The cuts in sawing order (each runs right across the piece being cut): what is being cut, where (measured
 // from its left or top edge), and the two parts it leaves. A part with no piece in it is offcut.
 export function cutOrder(s, sheet, { trim = 0 } = {}) {
-  const r1 = v => Math.round(v * 10) / 10, cuts = [];
+  const cuts = [];
   if (trim > 0) cuts.push({ trim: true, text: `Trim ${trim} off all four edges: ${r1(s.l - 2 * trim)} × ${r1(s.w - 2 * trim)} left` });
   const has = N => !!(N.piece || (N.cut && (has(N.cut.a) || has(N.cut.b))));
   const walk = N => {

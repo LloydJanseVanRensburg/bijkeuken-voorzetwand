@@ -2,30 +2,42 @@
  "format": "workshop/1",
  "id": "fridge-cupboard",
  "name": "Fridge cupboard",
- "updated": 1797619622893,
+ "updated": 1797620673191,
  "room": {
   "w": 2605,
   "d": 3400,
   "h": 2450,
   "slope": "x",
   "h1": 2473,
-  "walls": {
-   "back": true,
-   "left": true,
-   "right": true,
-   "front": false
-  },
-  "surface": {
-   "back": "osb",
-   "left": "plaster",
-   "right": "plaster",
-   "front": "plaster"
-  },
+  "plan": [
+   {
+    "x": 0,
+    "z": 0,
+    "name": "back wall",
+    "c": "osb"
+   },
+   {
+    "x": 2605,
+    "z": 0,
+    "name": "right wall"
+   },
+   {
+    "x": 2605,
+    "z": 3400,
+    "name": "front wall",
+    "hide": true
+   },
+   {
+    "x": 0,
+    "z": 3400,
+    "name": "left wall"
+   }
+  ],
   "features": [
    {
     "id": "f-bay",
     "name": "Open bay",
-    "wall": "back",
+    "wall": 0,
     "kind": "recess",
     "a": [
      1905,
@@ -42,7 +54,7 @@
    {
     "id": "f-window",
     "name": "Window to the kitchen",
-    "wall": "right",
+    "wall": 1,
     "kind": "window",
     "a": [
      120,
@@ -64,7 +76,7 @@
    {
     "id": "f-under",
     "name": "Kitchen wall under the ledge",
-    "wall": "right",
+    "wall": 1,
     "kind": "recess",
     "a": [
      120,

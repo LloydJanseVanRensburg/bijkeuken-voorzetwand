@@ -8,10 +8,10 @@
 // Every hole and fitting has a `stage` (drill, plate, door, fit, legs): a rule's `steps: { stage: "<step id>" }`
 // says which build step each stage happens in on the 3D page (`step` covers the rest).
 
-import { sizeOf } from "./to-project.js";
+import { sizeOf, boundsOf, r1 } from "./geom.js";
 
 const AX = "xyz";
-export const boundsOf = it => { const s = sizeOf(it); return [0, 1, 2].map(a => [it.pos[a], it.pos[a] + s[a]]); };
+export { boundsOf };
 const mid = r => (r[0] + r[1]) / 2;
 const dirS = (a, s) => (s > 0 ? "+" : "-") + AX[a];
 const pt = (a, v, rest) => { const p = rest.slice(); p[a] = v; return p; };
@@ -310,7 +310,6 @@ export function localOf(piece, h) {
 }
 // a drilling list for one board, same-kind holes folded into rows: "22.5 from the left · 100, 736, 1372 from the bottom"
 export function drillList(piece, holes) {
-  const r1 = v => Math.round(v * 10) / 10;
   const groups = new Map();
   holes.forEach(h => {
     const s = surfaceOf(piece, h), L = localOf(piece, h);

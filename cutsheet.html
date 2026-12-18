@@ -106,31 +106,20 @@ ol.saw b { font-family: var(--f-mono); }
 <script type="module">
 import { packSheets, packBars, cutOrder, cutSize } from "./workshop/cutting.js";
 import { DESIGNS } from "./designs/index.js";
+import { openDesign } from "./workshop/store.js";
+import { esc, r1 } from "./workshop/geom.js";
 
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const r1 = v => Math.round(v * 10) / 10;
 const sz = a => `${r1(a[0])} × ${r1(a[1])}`;
 
 // which design: ?d=<id> is a site design (your newer copy from the Workshop wins, as everywhere else),
 // ?w=<id> is one that only lives in this browser
 const params = new URLSearchParams(location.search);
-const mine = (() => { try { return JSON.parse(localStorage.getItem("workshop:designs") || "{}"); } catch (e) { return {}; } })();
 let D, src;
 try {
-  const w = params.get("w");
-  if (w) {
-    D = mine[w]; if (!D) throw new Error("that design isn't in this browser");
-    src = "your design in this browser";
-  } else {
-    const id = params.get("d") || DESIGNS[0].id;
-    const res = await fetch(`designs/${encodeURIComponent(id)}.workshop.json`, { cache: "no-cache" });
-    if (!res.ok) throw new Error(`designs/${id}.workshop.json: ${res.status}`);
-    const file = await res.json();
-    const yours = mine[id] && mine[id].updated > (file.updated || 0);
-    D = yours ? mine[id] : file;
-    src = yours ? "your copy from the Workshop (newer than the site's)" : "the design on the site";
-  }
+  const w = params.get("w"), got = await openDesign(w ? { w } : { d: params.get("d") || DESIGNS[0].id });
+  D = got.D;
+  src = w ? "your design in this browser" : got.yours ? "your copy from the Workshop (newer than the site's)" : "the design on the site";
 } catch (e) {
   $("#c-doc").outerHTML = `<p class="fail">Couldn't load the design: ${esc(e.message)}</p>`;
   throw e;

@@ -2,21 +2,17 @@
 // ?w=<design in this browser>). Optional `play` fields in the design add what only the walkthrough needs:
 // camera views, the carcass lying down or tilting up, dimension lines, notes (see workshop/API.md).
 
-export const sizeOf = it => {
-  if (it.kind === "piece") { const s = [0, 0, 0]; it.axes.forEach((a, i) => { s[a] = it.dims[i]; }); return s; }
-  if (it.kind === "pipe") { const s = [it.dia, it.dia, it.dia]; s[it.axis] = it.len; return s; }
-  return it.size.slice();
-};
-const boxOf = it => { const s = sizeOf(it); return [it.pos[0], it.pos[0] + s[0], it.pos[1], it.pos[1] + s[1], it.pos[2], it.pos[2] + s[2]]; };
+import { sizeOf, boxOf, esc, r1 } from "./geom.js";
+export { sizeOf };
 import { hardwareOf, tapeFace } from "./hardware.js";
-import { roomShell, ceilingAt } from "./room.js";
+import { normalizeRoom, ceilingPolys, planPoints, wallSolids } from "./room.js";
+import { houseShells, roomsOf, isHouse, wallThickness, roofFaces, levelsOf } from "./house.js";
+import { furnitureParts, COLOURS as FCOL } from "./furniture.js";
 
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const r1 = v => Math.round(v * 10) / 10;
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "design";
 
 export function toProject(D) {
-  const R = D.room, pieces = D.items.filter(i => i.kind === "piece");
+  const R = normalizeRoom(D.room), pieces = D.items.filter(i => i.kind === "piece");
   const stock = id => (D.stock || []).find(s => s.id === id);
   // part ids are the piece names, made unique
   const taken = new Set(), idOf = new Map();
@@ -62,12 +58,20 @@ export function toProject(D) {
     do: steps.length ? ["These pieces aren't in a step yet: give them one on the Workshop's Steps tab."] : [],
     parts: rest.map(chip), build: rest.map(it => idOf.get(it.id))
   });
+  // nothing to build (a house with only furniture in it): one step to walk round it
+  if (!steps.length) steps.push({ phase: "A", title: "Look around", sub: "nothing to build yet", do: ["Turn the view to walk round. Cut pieces in the Workshop to make this a build."], parts: [], build: [] });
 
-  // the room: walls (with their windows, doors, recesses and build-outs) and a ceiling that may slope
-  const h = (x, z) => ceilingAt(R, x, z);
-  const { w, d } = R;
-  const P3 = (x, y, z) => [x, y, z];
-  const walls = roomShell(R).faces.filter(f => f.c !== "floor").map(f => Object.assign({ name: f.name, c: f.c, inward: f.inward, quad: f.quad }, f.glass ? { glass: true } : {}));
+  // the room (or every room of a house): walls with their windows, doors, recesses and build-outs, and a ceiling
+  // that may slope. Floors only for a house: a single room stands on the page's own floor.
+  const { w, d } = R, shells = houseShells(D);
+  const walls = shells.flatMap(e => e.shell.faces).filter(f => f.c !== "floor").map(f => Object.assign({ name: f.name, c: f.c, inward: f.inward, quad: f.quad }, f.glass ? { glass: true } : {}));
+  const floors = shells.length > 1 ? shells.filter(e => !e.R.void).map(e => ({ name: e.R.name || "floor", poly: planPoints(e.R).map(([x, z]) => [x, e.base, z]) })) : [];
+  // a house: thick walls (outside in brick, caps and reveals in plaster) and the roof
+  if (isHouse(D)) {
+    const col = { outside: "brick", cut: "plaster" };
+    shells.forEach(e => { const t = wallThickness(D, e.R); wallSolids(e.Ro, t, e.base).forEach(f => walls.push({ name: f.name, c: f.c === "outside" ? (t.outside[f.wall] ? "brick" : e.shell.walls[f.wall].c) : col[f.c] || f.c, inward: f.inward, quad: f.quad })); });
+    levelsOf(D).forEach(l => roofFaces(D, l).forEach(f => walls.push({ name: f.name, c: f.c === "outside" ? "brick" : f.c, inward: f.inward, quad: f.quad, both: true })));
+  }
   // hardware: fittings and holes, on the part they belong to, from the step that part goes in
   const stepOf = new Map();
   steps.forEach((s, i) => (s.build || []).forEach(id => { if (!stepOf.has(id)) stepOf.set(id, i + 1); }));
@@ -88,7 +92,12 @@ export function toProject(D) {
     const on = idOf.get(h.on); if (on) hwItems.push({ type: "hole", on, step: when(h.rule, on, h.stage), at: h.at, dir: h.dir, d: h.d, depth: h.depth, tip: `${h.what}, Ø${h.d}` });
   });
   const hs = R.slope === "none" ? `${R.h}` : `${R.h} → ${R.h1}`;
-  const context = D.items.filter(i => i.kind !== "piece").map(it => Object.assign({ name: it.name, box: boxOf(it) }, it.kind === "pipe" ? { pipe: it.axis } : {}, it.from && wsStep.get(it.from) ? { step: wsStep.get(it.from) } : {}));
+  const context = D.items.filter(i => i.kind !== "piece").flatMap(it => {
+    const step = it.from && wsStep.get(it.from) ? { step: wsStep.get(it.from) } : {};
+    // furniture comes as its parts, in their own colours; the first carries the name
+    if (it.kind === "furniture") return furnitureParts(it).map((p, k) => Object.assign({ name: it.name, box: p.box, color: FCOL[p.c] }, k ? { part: true } : {}, p.axis != null ? { pipe: p.axis } : {}, p.mesh ? { mesh: p.mesh } : {}, step));
+    return [Object.assign({ name: it.name, box: boxOf(it) }, it.kind === "pipe" ? { pipe: it.axis } : {}, step)];
+  });
   const G = D.play || {};
 
   const P = {
@@ -100,7 +109,7 @@ export function toProject(D) {
     layout: G.layout || { origin: [w + 600, 600], width: 3600, gap: 120 },
     person: G.person || [Math.min(350, w / 2), Math.max(d - 350, d / 2)],
     parts, items: hwItems,
-    room: { walls: G.walls || walls, ceiling: G.ceiling || { quad: [P3(0, h(0, 0), 0), P3(w, h(w, 0), 0), P3(w, h(w, d), d), P3(0, h(0, d), d)], label: `ceiling ${hs}` }, context },
+    room: { walls: G.walls || walls, ceiling: G.ceiling || { polys: ceilingPolys(R), label: `ceiling ${hs}` }, floors, context },
     poses: G.poses || { pivot: [0, 0, 0], final: { rot: 0, at: [0, 0, 0] } },
     phases: G.phases || { A: "Build" },
     steps: G.phases ? steps : steps.map((s, i) => Object.assign({ view: [0.55, 0.5, 1] }, i === 0 ? { pose: "final" } : {}, s))

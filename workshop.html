@@ -92,6 +92,23 @@ button, input, select { font: inherit; color: inherit; }
 .w-read:not(:empty) { padding: 6px 8px; border: 1px solid var(--line); }
 .w-read b { color: var(--marker); margin-right: 4px; } .w-read em { color: var(--fix); font-style: normal; }
 .w-hint { position: absolute; left: 10px; bottom: 8px; right: 10px; font: 500 .68rem/1.3 var(--f-mono); color: var(--ink-soft); pointer-events: none; }
+#w-walk { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: center; max-width: calc(100% - 20px); background: color-mix(in srgb, var(--sheet) 94%, transparent); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font: 500 .78rem/1.3 var(--f-mono); color: var(--ink); }
+#w-walk[hidden] { display: none; }
+#w-walk b { color: var(--marker); }
+#w-walk .keys { color: var(--ink-soft); font-size: .7rem; flex-basis: 100%; text-align: center; }
+#w-walk button { font: 600 .74rem/1 var(--f-mono); padding: 7px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); cursor: pointer; }
+.walking .w-tools, .walking .w-hint, .walking .w-read, .walking .w-labels { display: none !important; }
+/* walking: the view fills the browser window; the mouse looks round (pointer lock) until Esc frees it */
+.walking .w-view { position: fixed; inset: 0; z-index: 200; border: 0; border-radius: 0; }
+.walking .w-stage { cursor: pointer; }
+.walking.looking .w-stage { cursor: none; }
+#w-aim { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.45); pointer-events: none; display: none; }
+.walking.looking #w-aim { display: block; }
+#w-paused { position: absolute; inset: 0; display: none; place-items: center; pointer-events: none; }
+.walking:not(.looking):not(.nolock) #w-paused { display: grid; }
+#w-paused span { background: color-mix(in srgb, var(--sheet) 92%, transparent); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; font: 600 .9rem/1.3 var(--f-mono); color: var(--ink); }
+.walking.looking #w-walk { opacity: .55; }
+.w-tools .walk-btn { color: var(--marker); border-color: var(--marker); }
 #w-toast { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); background: var(--ink); color: var(--paper); font: 600 .8rem/1.3 var(--f-mono); padding: 8px 12px; border-radius: 6px; max-width: 90%; }
 
 .w-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0; }
@@ -113,14 +130,93 @@ fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 8px; marg
 legend { font: 600 .7rem/1.2 var(--f-mono); color: var(--ink-soft); padding: 0 4px; }
 .walls { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .walls label { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; }
-.surf { grid-template-columns: repeat(4, minmax(0, 1fr)); } .surf label { font-size: .75rem; }
+/* the floor plan on the Room tab: to scale, corners to drag, walls to pick */
+.plan-box { border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); overflow: hidden; }
+svg.plan { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; touch-action: none; user-select: none; }
+svg.plan .g1 { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .5; fill: none; }
+svg.plan .g2 { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
+svg.plan .floor { fill: var(--wall3); stroke: none; }
+svg.plan .space { fill: var(--wall3); stroke: var(--ink-soft); stroke-dasharray: 4 3; stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg.plan .solid { fill: var(--wall2); stroke: var(--ink-soft); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg.plan .it { fill: var(--timber-edge); fill-opacity: .35; stroke: var(--timber); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg.plan .swing { fill: none; stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+svg.plan .it.box, svg.plan .it.pipe { fill: var(--steel); }
+svg.plan .it.stairs { fill-opacity: .12; }
+svg.plan .tread { fill: none; stroke: var(--timber); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+svg.plan .wline { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
+svg.plan .warrow { fill: var(--ink); pointer-events: none; }
+svg.plan .it.on { stroke: var(--marker); stroke-width: 2; }
+svg.plan .wall { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; cursor: pointer; }
+svg.plan .wall.open { stroke: var(--ink-soft); stroke-dasharray: 6 5; stroke-width: 2; }
+svg.plan .wall.sel { stroke: var(--marker); }
+svg.plan text { font-family: var(--f-mono); fill: var(--ink); text-anchor: middle; pointer-events: none; }
+svg.plan .len.sel { fill: var(--marker); font-weight: 700; }
+svg.plan .num { fill: var(--ink-soft); }
+svg.plan .read { fill: var(--marker); text-anchor: start; }
+svg.plan .corner { fill: var(--sheet); stroke: var(--marker); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab; }
+svg.plan .corner.on, svg.plan .corner:hover { fill: var(--marker); }
+.presets { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: .78rem; color: var(--ink-soft); }
+.presets button { font-size: .75rem; padding: 4px 8px; }
+table.walls-t { width: 100%; border-collapse: collapse; font-size: .78rem; }
+table.walls-t th { text-align: left; font: 600 .66rem var(--f-mono); text-transform: uppercase; color: var(--ink-soft); padding: 2px 3px; }
+table.walls-t td { padding: 2px 3px; }
+table.walls-t td.n { font: 600 .75rem var(--f-mono); color: var(--ink-soft); cursor: pointer; }
+table.walls-t tr.sel td.n { color: var(--marker); }
+table.walls-t tr.sel input:not([type=checkbox]), table.walls-t tr.sel select { border-color: var(--marker); }
+.pane table.walls-t input:not([type=checkbox]), .pane table.walls-t select { min-width: 0; font-size: .78rem; padding: 4px 5px; }
+table.walls-t input[readonly] { opacity: .6; }
+.levels { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.levels button, .rooms button { font-size: .78rem; padding: 5px 9px; border-radius: 6px; }
+.levels button[aria-selected="true"] { background: var(--marker); color: var(--paper); border-color: var(--marker); }
+.rooms { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.rooms button { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.rooms button small { font: 500 .66rem var(--f-mono); color: var(--ink-soft); }
+.rooms button.on { border-color: var(--marker); box-shadow: inset 0 0 0 1px var(--marker); }
+.furn { display: flex; gap: 6px; } .furn select { flex: 1; min-width: 0; }
+svg.plan .other { fill: var(--wall3); fill-opacity: .55; stroke: var(--ink-soft); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer; }
+svg.plan .other:hover { fill-opacity: .9; stroke: var(--marker); }
+svg.plan .below { fill: none; stroke: var(--ink-soft); stroke-dasharray: 5 4; stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .7; pointer-events: none; }
+svg.plan .rname { fill: var(--ink-soft); font-weight: 600; }
+svg.plan .hit { stroke: transparent; stroke-width: 18; vector-effect: non-scaling-stroke; cursor: copy; }
+svg.plan .hit:hover { stroke: var(--marker); stroke-opacity: .25; }
+table.walls-t td.cb { white-space: nowrap; }
+.pane table.walls-t td.cb button { width: 22px; height: 22px; padding: 0; font: 600 .85rem/1 var(--f-mono); margin-left: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+table.walls-t tr[data-w] td:nth-child(3) { width: 24%; } table.walls-t tr[data-w] td:nth-child(4) { width: 12%; text-align: center; }
 .feats { display: grid; gap: 6px; }
+.feats:empty { display: none; }
+.sync { display: grid; gap: 8px; }
+.sync .bad { color: var(--fix); }
+.sync label .btns { margin-top: 3px; }
+/* the Room tab: levels, the plan, the rooms, then the room you picked in parts that fold open */
+.pane[data-pane="room"] .plan-box { min-height: 260px; }
+.hint.tip { font-size: .74rem; cursor: help; }
+.rooms button.add, .levels button[data-act2] { border-style: dashed; color: var(--ink-soft); }
+.room-card { border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); overflow: hidden; }
+.room-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 10px 12px; }
+.room-h b { font-size: 1rem; }
+.room-h small { font: 500 .72rem var(--f-mono); color: var(--ink-soft); }
+details.sec { border-top: 1px solid var(--line); }
+details.sec > summary { list-style: none; display: flex; align-items: baseline; gap: 8px; padding: 9px 12px; cursor: pointer; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary::before { content: "▸"; color: var(--ink-soft); font-size: .8rem; transition: transform .15s; }
+details.sec[open] > summary::before { transform: rotate(90deg); }
+details.sec > summary span { font-weight: 600; }
+details.sec > summary small { margin-left: auto; font: 500 .72rem var(--f-mono); color: var(--ink-soft); }
+details.sec > summary:hover span { color: var(--marker); }
+.sec-b { display: grid; gap: 8px; padding: 2px 12px 12px; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.room-card .del { color: var(--fix); }
+table.walls-t tr.wdet td { padding: 2px 3px 8px; }
+table.walls-t .cb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.pane table.walls-t .cb button { font: 600 .72rem/1 var(--f-mono); padding: 6px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; white-space: nowrap; }
+.addf { display: flex; flex-wrap: wrap; gap: 4px; }
 details.feat { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; display: grid; gap: 6px; }
 details.feat summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; color: var(--ink); }
 details.feat summary small { font: 500 .72rem var(--f-mono); color: var(--ink-soft); width: 100%; }
 details.feat[open] { gap: 8px; }
 details.feat .tag { font: 600 .62rem var(--f-mono); text-transform: uppercase; color: var(--paper); background: var(--marker); border-radius: 3px; padding: 1px 5px; }
-.addf button { font-size: .75rem; padding: 6px 4px; }
+.addf button { font-size: .75rem; padding: 6px 8px; }
 .hint, .gaps { margin: 0; font-size: .8rem; color: var(--ink-soft); line-height: 1.4; }
 .pbtn, .btns button { font: 600 .78rem/1 var(--f-mono); padding: 9px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; }
 .pbtn.go { background: var(--marker); border-color: var(--marker); color: var(--sheet); }
@@ -306,6 +402,7 @@ svg.cs { display: block; width: 100%; height: auto; }
         <button type="button" data-t="ceiling" aria-pressed="true">Ceiling</button>
         <button type="button" data-t="hardware" aria-pressed="true" title="Hinges, screws, handles and holes">Hardware</button>
         <button type="button" data-t="person" aria-pressed="true" title="A 1.80 m person for scale">Person</button>
+        <button type="button" data-act="walk" class="walk-btn" title="Be the person and walk through the house (W)">Walk</button>
         <span class="sep"></span>
         <button type="button" data-view="3d">3D</button><button type="button" data-view="front">Front</button><button type="button" data-view="top">Top</button><button type="button" data-view="side">Side</button>
         <span class="sep"></span>
@@ -315,6 +412,9 @@ svg.cs { display: block; width: 100%; height: auto; }
       <div class="w-read" id="w-read" aria-live="polite"></div>
       <div class="w-hint">Drag a piece to slide it · Shift-drag to lift it · arrows nudge 10 (Shift 100, Alt 1) · R T Y turn · D drop · F focus · M measure</div>
       <div id="w-toast" role="status" hidden></div>
+      <div id="w-walk" hidden><b>Walking</b> <span class="where"></span><span class="keys">Move the mouse to look · W A S D or the arrows to walk · Shift to run · Esc frees the mouse · Q stops walking</span><button type="button" data-act="walk-stop">Stop walking</button></div>
+      <div id="w-aim"></div>
+      <div id="w-paused"><span>Click to look round again</span></div>
       <div id="w-big" hidden><div class="bar"><b>Cut sheets</b><span>click a piece to find it in the room</span><button type="button" class="pbtn" data-act="print">Print</button><button type="button" class="pbtn" data-act="close-big" aria-label="Close">✕</button></div><div class="sheets"></div></div>
     </div>
     <aside class="w-panel">
@@ -328,10 +428,10 @@ svg.cs { display: block; width: 100%; height: auto; }
       </div>
 
       <div class="pane" data-pane="room">
-        <section><h2>The room</h2><form id="w-room" autocomplete="off"></form></section>
-        <section><h3>Things in the way</h3>
-          <p class="hint">A boiler, a pipe, a window sill, a socket box: put them in so you can build around them. They're grey, and anything that runs into them turns red.</p>
-          <div class="btns"><button type="button" class="pbtn" data-act="add-box">+ Block</button><button type="button" class="pbtn" data-act="add-pipe">+ Pipe</button></div>
+        <section><form id="w-room" autocomplete="off"></form></section>
+        <section class="inroom"><h3>In the room</h3>
+          <div class="furn"><select id="w-furn" aria-label="Furniture"></select><button type="button" class="pbtn" data-act="add-furn" title="Real-size furniture, placed in the middle of the room you picked: drag it into place, R turns it">+ Place</button></div>
+          <div class="btns"><button type="button" class="pbtn" data-act="add-box" title="Something in the way: a boiler, a sill, a socket box. Anything that runs into it turns red.">+ Block</button><button type="button" class="pbtn" data-act="add-pipe">+ Pipe</button></div>
           <ul class="list" id="w-obst"></ul></section>
       </div>
 
@@ -392,7 +492,8 @@ svg.cs { display: block; width: 100%; height: auto; }
         <section><h2>Design</h2>
           <label>Name<input id="w-dname"></label>
           <label>Open another<select id="w-designs"></select></label>
-          <div class="btns"><button type="button" class="pbtn" data-act="new">New</button><button type="button" class="pbtn" data-act="copy-design">Copy</button><button type="button" class="pbtn del" data-act="del-design">Delete</button></div></section>
+          <div class="btns"><button type="button" class="pbtn" data-act="new">New</button><button type="button" class="pbtn" data-act="new-house" title="Three levels with rooms to change to yours">New house</button><button type="button" class="pbtn" data-act="plan-pdf" title="Every level to scale: walls, doors, windows, furniture, room areas">Floor plans (PDF)</button><button type="button" class="pbtn" data-act="copy-design">Copy</button><button type="button" class="pbtn del" data-act="del-design">Delete</button></div></section>
+        <section><h3>Sync</h3><div id="w-sync" class="sync"></div></section>
         <section><h3>Files</h3>
           <p class="hint">Designs live in this browser. Export one to keep it safe, move it to another computer, or put it in the project folder so Claude can read it.</p>
           <div class="btns"><button type="button" class="pbtn" data-act="save-folder" hidden>Save to a folder…</button><button type="button" class="pbtn" data-act="export">Export .json</button><button type="button" class="pbtn" data-act="import">Open a file…</button></div>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js"></script>
+<title>Floor plans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap">
+<style>
+/* Floor plans: every level of a Workshop design drawn to scale, walls to their thickness, with doors and their
+   swing, windows, stairs, furniture, room names and areas, and each room's wall lengths. One level a page. */
+:root {
+  --paper: #eef1f4; --sheet: #ffffff; --ink: #1b2430; --ink-soft: #566273; --line: #cfd6de; --marker: #1f56c9;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 var(--f-body);
+  padding: 28px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; line-height: 1.1; }
+.doc { max-width: 820px; margin: 0 auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 28px 32px; display: grid; gap: 22px; }
+.tools { max-width: 820px; margin: 0 auto 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tools p { margin: 0 auto 0 0; color: var(--ink-soft); font-size: .9rem; }
+.btn { font: 600 .9rem var(--f-body); padding: 9px 16px; border-radius: 6px; border: 1px solid var(--marker); background: var(--marker); color: #fff; cursor: pointer; text-decoration: none; }
+.btn.ghost { background: none; color: var(--marker); }
+.fail { max-width: 820px; margin: 0 auto; color: #a33; }
+
+header.top { display: grid; gap: 6px; border-bottom: 2px solid var(--ink); padding-bottom: 14px; }
+header.top h1 { font-size: 2rem; }
+header.top .sub { font: 600 .8rem var(--f-mono); color: var(--ink-soft); letter-spacing: .04em; }
+section.lvl { display: grid; gap: 10px; break-inside: avoid; page-break-inside: avoid; }
+section.lvl + section.lvl { break-before: page; page-break-before: always; }
+section.lvl > h2 { font-size: 1.6rem; border-bottom: 1px solid var(--ink); padding-bottom: 4px; display: flex; gap: 12px; align-items: baseline; }
+section.lvl > h2 small { font: 600 .8rem var(--f-mono); color: var(--ink-soft); }
+svg.fp { width: 100%; height: auto; max-height: 82vh; display: block; }
+.fp .wall { fill: #1b1b1b; }
+.fp .room { fill: #fff; }
+.fp .fence { fill: #6b6b6b; }
+.fp .garden { fill: #f1f4ec; }
+.fp .garden.grass { fill: #e3efd9; }
+.fp .void { fill: #fff; stroke: #888; stroke-width: 8; stroke-dasharray: 60 40; }
+.fp .gap { fill: #fff; }
+.fp .win { stroke: #1b1b1b; stroke-width: 8; }
+.fp .swing { fill: none; stroke: #555; stroke-width: 8; }
+.fp .tread { fill: #fff; stroke: #555; stroke-width: 7; }
+.fp .tread.cutl { stroke-dasharray: 50 40; fill: none; }
+.fp .wl { fill: none; stroke: #222; stroke-width: 8; }
+.fp .wl0 { fill: #222; } .fp .wla { fill: #222; }
+.fp .part { fill: #f1f1f1; stroke: #777; stroke-width: 6; }
+.fp .nm { font-family: var(--f-body); font-weight: 600; text-anchor: middle; fill: #000; }
+.fp .ar { font-family: var(--f-mono); text-anchor: middle; fill: #444; }
+.fp .len { font-family: var(--f-mono); text-anchor: middle; fill: #444; }
+.fp .fn { font-family: var(--f-body); text-anchor: middle; fill: #777; }
+.fp .bar { fill: #000; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+th { font: 600 .72rem var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+td.n { font-family: var(--f-mono); white-space: nowrap; }
+.note { font-size: .85rem; color: var(--ink-soft); margin: 0; }
+.fail { max-width: 820px; margin: 0 auto; color: #a33; }
+/*nav*/
+.site-nav { position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: 1px solid var(--line);
+  margin: -28px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 28px calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+.sn-in { max-width: 1040px; margin: 0 auto; }
+.sn-top { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; padding: 12px 0 10px; }
+.sn-brand { font: 700 1.35rem/1 var(--f-display); color: var(--ink); text-decoration: none; letter-spacing: .01em; display: inline-flex; align-items: baseline; gap: 8px; }
+.sn-brand small { font: 600 .68rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.sn-parts { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+.sn-parts::-webkit-scrollbar { display: none; }
+.sn-parts a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; text-decoration: none;
+  font: 600 .9rem/1 var(--f-body); color: var(--ink-soft); border: 1px solid transparent; }
+.sn-parts a:hover { color: var(--ink); background: var(--sheet); }
+.sn-parts a[aria-current] { color: var(--ink); background: var(--sheet); border-color: var(--line); }
+@media (max-width: 560px) { .sn-parts { margin-left: 0; width: 100%; } .sn-brand small { display: none; } .doc { padding: 18px 16px; } }
+.sn-theme { flex: 0 0 auto; display: inline-grid; place-content: center; width: 34px; height: 34px; padding: 0; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink-soft); cursor: pointer; }
+.sn-theme:hover { color: var(--ink); }
+.sn-theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sn-theme .sun { display: none; }
+:root[data-theme="dark"] .sn-theme .sun { display: block; } :root[data-theme="dark"] .sn-theme .moon { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sn-theme .sun { display: block; } :root:not([data-theme="light"]) .sn-theme .moon { display: none; } }
+@media (max-width: 560px) { .sn-theme { margin-left: auto; } .sn-parts { order: 1; } }
+.sn-theme { display: none; }   /* the cut sheet is always paper-white, as printed */
+
+@page { size: A4; margin: 12mm; }
+@media print {
+  :root { --ink: #000; --ink-soft: #444; --line: #bbb; }
+  body { background: #fff; padding: 0; font-size: 9.5pt; }
+  .site-nav, .tools { display: none !important; }
+  .doc { border: 0; padding: 0; max-width: none; gap: 10px; }
+  svg.fp { max-height: 205mm; }
+  table { font-size: 8.5pt; } th, td { padding: 1px 6px; }
+}
+</style>
+</head>
+<body>
+<!--nav--><nav class="site-nav" aria-label="Site"><div class="sn-in"><div class="sn-top"><a class="sn-brand" href="./">Klusboek<small>home projects</small></a><div class="sn-parts"><a href="./">Projects</a><a href="workshop.html" aria-current="page">Workshop</a><a href="builder.html">3D build</a></div><button type="button" class="sn-theme" aria-label="Light or dark mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div></div></nav><!--/nav-->
+<div class="tools"><p id="c-src">Loading…</p><a class="btn ghost" id="c-back" href="workshop.html">Back to the Workshop</a><button type="button" class="btn" id="c-print">Print or save as PDF</button></div>
+<main class="doc" id="c-doc" aria-live="polite"></main>
+<script type="module">
+import { DESIGNS } from "./designs/index.js";
+import { openDesign } from "./workshop/store.js";
+import { esc, r1 } from "./workshop/geom.js";
+import { wallsOf, planPoints, areaOf, openSpot, doorSwings, swingPath, onWall, wallAngle } from "./workshop/room.js";
+import { levelsOf, roomsOn, roomName, levelAt, wallThickness, outlineOf, isHouse } from "./workshop/house.js";
+import { furnitureParts, stairOnPlan } from "./workshop/furniture.js";
+const $ = s => document.querySelector(s);
+// which design: ?d=<id> a site design (your newer copy wins), ?w=<id> one that only lives in this browser
+const params = new URLSearchParams(location.search);
+let D, src;
+try {
+  const w = params.get("w"), got = await openDesign(w ? { w } : { d: params.get("d") || DESIGNS[0].id });
+  D = got.D; src = w ? "your design in this browser" : got.yours ? "your copy from the Workshop" : "the design on the site";
+} catch (e) { $("#c-doc").outerHTML = `<p class="fail">Couldn't load the design: ${esc(e.message)}</p>`; throw e; }
+$("#c-src").textContent = `${D.name}: ${src}.`;
+$("#c-back").href = params.get("w") ? "workshop.html" : `workshop.html?d=${encodeURIComponent(D.id)}`;
+document.title = `Floor plans · ${D.name}`;
+$("#c-print").addEventListener("click", () => print());
+
+const pts = P => P.map(p => p.join(",")).join(" ");
+function levelSvg(lv) {
+  const rooms = roomsOn(D, lv.id), house = isHouse(D);
+  const T = new Map(rooms.map(R => [R, house ? wallThickness(D, R) : wallsOf(R).map(() => 100)]));
+  const outl = R => outlineOf(D, R, T.get(R));
+  const all = rooms.flatMap(R => outl(R)), xs = all.map(p => p[0]), zs = all.map(p => p[1]);
+  const m = 700, vb = [Math.min(...xs) - m, Math.min(...zs) - m, Math.max(...xs) - Math.min(...xs) + 2 * m, Math.max(...zs) - Math.min(...zs) + 2 * m + 500];
+  const u = Math.max(vb[2], vb[3]) / 100;
+  let s = "";
+  // walls: every room's outline in black, then the rooms themselves in white on top, so what's left is wall
+  // gardens first (fences in grey), so the house's walls are drawn over them
+  rooms.filter(R => R.outdoor).forEach(R => { s += `<polygon class="fence" points="${pts(outl(R))}"/><polygon class="garden ${R.ground || ""}" points="${pts(planPoints(R))}"/>`; });
+  rooms.filter(R => !R.outdoor).forEach(R => { s += `<polygon class="wall" points="${pts(outl(R))}"/>`; });
+  rooms.filter(R => !R.outdoor).forEach(R => { s += `<polygon class="${R.void ? "void" : "room"}" points="${pts(planPoints(R))}"/>`; });
+  rooms.forEach(R => {
+    const W = wallsOf(R), t = T.get(R);
+    // openings through the wall: doors (white right through) and windows (white, with the glass as a line)
+    (R.features || []).filter(f => (f.kind === "door" || f.kind === "window") && W[f.wall]).forEach(f => {
+      const w = W[f.wall], a0 = Math.min(...f.a), a1 = Math.max(...f.a), d = Math.max(t[w.i], f.depth || 0) + 2;
+      const q = (a, o) => { const p = onWall(w, a, 0, o); return [p[0], p[2]]; };
+      s += `<polygon class="gap" points="${pts([q(a0, 2), q(a1, 2), q(a1, -d), q(a0, -d)])}"/>`;
+      if (f.kind === "window") { const g = -t[w.i] / 2, A = q(a0, g), B = q(a1, g); s += `<line class="win" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`; }
+    });
+    doorSwings(R).forEach(d => { s += `<path class="swing" d="${swingPath(d)}"/>`; });
+  });
+  // furniture and stairs from above: each part's outline (stairs show their treads)
+  // stairs: up to the cut on the floor they start from (walking line from a dot at the bottom step), the rest on
+  // the floor above, seen down the stairwell (walking line on to an arrow at the top)
+  D.items.filter(it => it.kind === "furniture" && it.type.startsWith("stairs")).forEach(it => {
+    const S = stairOnPlan(it), from = levelAt(D, it.pos[1]).id === lv.id, to = !from && levelAt(D, S.y1 + 1).id === lv.id;
+    if (!from && !to) return;
+    const line = from ? S.line.slice(0, S.cut + 1) : S.line.slice(Math.max(0, S.cut - 1));
+    (from ? S.low : S.high).forEach(P => { s += `<polygon class="tread" points="${pts(P)}"/>`; });
+    if (from && S.high[0]) s += `<polygon class="tread cutl" points="${pts(S.high[0])}"/>`;
+    s += `<polyline class="wl" points="${pts(line)}"/>`;
+    if (from) s += `<circle class="wl0" cx="${line[0][0]}" cy="${line[0][1]}" r="45"/>`;
+    else { const a = line[line.length - 2], b = line[line.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L;
+      s += `<polygon class="wla" points="${pts([[b[0] + ux * 90, b[1] + uz * 90], [b[0] - uz * 70, b[1] + ux * 70], [b[0] + uz * 70, b[1] - ux * 70]])}"/>`; }
+  });
+  D.items.filter(it => it.kind === "furniture" && !it.type.startsWith("stairs") && levelAt(D, it.pos[1]).id === lv.id).forEach(it => {
+    furnitureParts(it).forEach(p => {
+      if (p.outline) { s += `<polygon class="part" points="${pts(p.outline)}"/>`; return; }
+      const [x0, x1, , , z0, z1] = p.box; s += `<rect class="part" x="${x0}" y="${z0}" width="${x1 - x0}" height="${z1 - z0}"/>`;
+    });
+  });
+  // names, areas and the wall lengths inside each room
+  rooms.filter(R => !R.void).forEach(R => {
+    wallsOf(R).forEach(w => {
+      if (w.len < 400 || areaOf(R) < 2) return;          // small rooms: just the name, or it gets crowded
+      let ang = wallAngle(w); if (ang > 90 && ang <= 270) ang -= 180;
+      const at = [(w.p0[0] + w.p1[0]) / 2 + w.n[0] * u * 1.8, (w.p0[1] + w.p1[1]) / 2 + w.n[1] * u * 1.8];
+      s += `<text class="len" x="${at[0]}" y="${at[1]}" transform="rotate(${ang} ${at[0]} ${at[1]})" style="font-size:${u * 1.7}px" dominant-baseline="middle">${r1(w.len)}</text>`;
+    });
+    const c = openSpot(R);
+    s += `<text class="nm" x="${c[0]}" y="${c[1]}" style="font-size:${u * 2.4}px">${esc(roomName(D, R))}</text>`;
+    s += `<text class="ar" x="${c[0]}" y="${c[1] + u * 2.8}" style="font-size:${u * 1.8}px">${areaOf(R).toFixed(1)} m²</text>`;
+  });
+  // a 1 m scale bar under the plan
+  const bx = vb[0] + m, by = vb[1] + vb[3] - 450;
+  s += `<rect class="bar" x="${bx}" y="${by}" width="1000" height="${u * 0.6}"/><text class="ar" x="${bx + 500}" y="${by - u}" style="font-size:${u * 1.6}px">1 m</text>`;
+  return `<svg class="fp" viewBox="${vb.join(" ")}" role="img" aria-label="Floor plan of ${esc(lv.name)}">${s}</svg>`;
+}
+const total = levelsOf(D).reduce((t, lv) => t + roomsOn(D, lv.id).filter(R => !R.void && !R.outdoor).reduce((a, R) => a + areaOf(R), 0), 0);
+$("#c-doc").innerHTML = `<header class="top"><h1>${esc(D.name)}: floor plans</h1><div class="sub">IN MM · FLOOR AREAS INSIDE THE WALLS · ${total.toFixed(1)} M² IN ALL</div></header>` +
+  levelsOf(D).map(lv => {
+    const rooms = roomsOn(D, lv.id).filter(R => !R.void), a = rooms.filter(R => !R.outdoor).reduce((t, R) => t + areaOf(R), 0);
+    return `<section class="lvl"><h2>${esc(lv.name)}<small>floor at ${r1(lv.y)} · ${a.toFixed(1)} m²</small></h2>${levelSvg(lv)}
+      <table><thead><tr><th>Room</th><th>Floor area</th><th>Ceiling</th></tr></thead><tbody>${rooms.map(R => `<tr><td>${esc(roomName(D, R))}</td><td class="n">${areaOf(R).toFixed(1)} m²</td><td class="n">${R.outdoor ? "outside" : R.slope === "none" ? r1(R.h) : `${r1(R.h)} → ${r1(R.h1)}`}</td></tr>`).join("")}</tbody></table></section>`;
+  }).join("") + `<p class="note">Wall lengths are inside the room. Sizes marked as a guess in the Workshop are still a guess here.</p>`;
+</script>
+</body>
+</html>

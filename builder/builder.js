@@ -5,7 +5,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { DESIGNS } from "../designs/index.js";
 import { toProject } from "../workshop/to-project.js";
+import { openDesign, browserDesigns } from "../workshop/store.js";
 import { isDark, recolour, onTheme } from "../workshop/theme3d.js";
+import { bake, tipOf, srcOf } from "../workshop/merge.js";
 
 const root = document.getElementById("builder");
 const stage = root.querySelector(".b-stage");
@@ -14,24 +16,17 @@ const $ = s => root.querySelector(s);
 
 // ---------------- load the project ----------------
 const params = new URLSearchParams(location.search);
-// Workshop designs live in this browser; ?w=<design id> turns one into a project on the fly.
-const wsDesigns = (() => { try { return JSON.parse(localStorage.getItem("workshop:designs") || "{}"); } catch (e) { return {}; } })();
+// Workshop designs: ?d=<id> a site design (your newer copy from the Workshop wins), ?w=<id> one only in this browser
+const wsDesigns = browserDesigns();
 const wsId = params.get("w");
 let entry, P, yours = false;
 try {
-  if (wsId) {
-    if (!wsDesigns[wsId]) throw new Error("that Workshop design isn't in this browser");
-    P = toProject(wsDesigns[wsId]);
-    entry = { id: wsId, title: P.title };
-  } else {
-    // ?p= is the old address of the same thing
-    entry = DESIGNS.find(d => d.id === (params.get("d") || params.get("p"))) || DESIGNS[0];
-    const res = await fetch(`designs/${entry.id}.workshop.json`, { cache: "no-cache" });
-    if (!res.ok) throw new Error(`designs/${entry.id}.workshop.json: ${res.status}`);
-    const file = await res.json(), mine = wsDesigns[entry.id];
-    yours = !!(mine && mine.updated > file.updated);           // your newer copy from the Workshop wins, as it does there
-    P = toProject(yours ? mine : file);
-  }
+  // ?p= is the old address of the same thing
+  const want = params.get("d") || params.get("p");
+  entry = wsId ? { id: wsId } : DESIGNS.find(d => d.id === want) || (want?.startsWith("private/") ? { id: want, name: want } : DESIGNS[0]);
+  const got = await openDesign(wsId ? { w: wsId } : { d: entry.id });
+  P = toProject(got.D);
+  yours = got.yours && !wsId;
 } catch (e) {
   root.classList.add("b-fail");
   $(".b-fail-msg").textContent = `Couldn't load the project: ${e.message}`;
@@ -44,8 +39,9 @@ const sel = $("#b-proj");
 const site = new Set(DESIGNS.map(d => d.id));
 const g1 = document.createElement("optgroup"); g1.label = "Projects";
 DESIGNS.forEach(d => g1.appendChild(new Option(d.name, "d:" + d.id, false, !wsId && d.id === entry.id)));
+if (!wsId && !site.has(entry.id)) g1.appendChild(new Option(P.title || entry.id, "d:" + entry.id, false, true));   // a private design (this computer only)
 sel.appendChild(g1);
-const wsList = Object.values(wsDesigns).filter(d => !site.has(d.id) && (d.items || []).some(i => i.kind === "piece")).sort((a, b) => b.updated - a.updated);
+const wsList = Object.values(wsDesigns).filter(d => !site.has(d.id) && (d.items || []).length).sort((a, b) => b.updated - a.updated);
 if (wsList.length) {
   const g = document.createElement("optgroup"); g.label = "Your designs (this browser)";
   wsList.forEach(d => g.appendChild(new Option(d.name, "w:" + d.id, false, d.id === wsId)));
@@ -69,7 +65,7 @@ const fmt = v => String(Math.round(v * 10) / 10);          // 2613, 22.5: writte
 // ---------------- renderer, camera, light ----------------
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer = new THREE.WebGLRenderer({ antialias: devicePixelRatio < 1.5, alpha: true, powerPreference: "high-performance" });      // (a sharp screen smooths edges by itself)
 } catch (e) {
   root.classList.add("b-fail");
   throw e;
@@ -77,14 +73,20 @@ try {
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+// Draw only when something changes or moves (a step playing, the view turning, the mouse or keys in use); shadows
+// only when the model changes. redraw(true) asks for both.
+let needDraw = 2, shadowsDirty = true, lastDraw = 0;
+const redraw = (shadows = false) => { needDraw = 2; if (shadows) shadowsDirty = true; };
+["pointerdown", "pointermove", "pointerup", "wheel", "keydown", "keyup", "input", "change", "click"].forEach(t => addEventListener(t, () => redraw(), { capture: true, passive: true }));
 stage.appendChild(renderer.domElement);
 
 // colours for light and dark (theme.js and the switch in the menu say which); COL is the one in use
 const PAL = {
   dark: { hemiG: 0x40382f, gridA: 0x5a554d, gridB: 0x4a463f, board: 0xd8d7d2, boardNew: 0x6f95f0, edge: 0x2a3038, tape: 0x5b8cff, steel: 0xaab3bd, dark: 0x30353c, timber: 0xc49a5c, fix: 0xff6a3d, white: 0xffffff,
-      hole: 0x111418, pencil: 0x4a4f57, osb: 0x8d8a83, brick: 0x8a6a5e, plaster: 0x6f6c66, wood: 0x8a7a62, glass: 0x9cc6e8, context: 0x7c8590, floor: 0x3c3934, ceiling: 0x7f9cc4, person: 0x8fa3bd, ink: 0xe6ebf1, ghost: 0x7da6ff },
+      hole: 0x111418, pencil: 0x4a4f57, osb: 0x8d8a83, brick: 0x8a6a5e, plaster: 0x6f6c66, wood: 0x8a7a62, roof: 0x4a4442, glass: 0x9cc6e8, context: 0x7c8590, floor: 0x3c3934, ceiling: 0x7f9cc4, person: 0x8fa3bd, ink: 0xe6ebf1, ghost: 0x7da6ff },
   light: { hemiG: 0x9a8f80, gridA: 0xa69c8d, gridB: 0xb9b0a2, board: 0xf5f4f0, boardNew: 0x8fb0ff, edge: 0x4c5664, tape: 0x1f56c9, steel: 0x98a2ad, dark: 0x3a4049, timber: 0xd8b47a, fix: 0xe0552a, white: 0xffffff,
-      hole: 0x15181c, pencil: 0x5a5f66, osb: 0xefebe3, brick: 0xcaa596, plaster: 0xf0ece4, wood: 0xd9c7a6, glass: 0xa9d2f2, context: 0xdfe4ea, floor: 0xcdc4b6, ceiling: 0xa9c1e2, person: 0x9fb3cc, ink: 0x1b2430, ghost: 0x1f56c9 }
+      hole: 0x15181c, pencil: 0x5a5f66, osb: 0xefebe3, brick: 0xcaa596, plaster: 0xf0ece4, wood: 0xd9c7a6, roof: 0x6d635e, glass: 0xa9d2f2, context: 0xdfe4ea, floor: 0xcdc4b6, ceiling: 0xa9c1e2, person: 0x9fb3cc, ink: 0x1b2430, ghost: 0x1f56c9 }
 };
 let dark = isDark();
 const COL = Object.assign({}, dark ? PAL.dark : PAL.light);
@@ -149,13 +151,26 @@ function quadMesh(pts, inward, mat) {
   return new THREE.Mesh(g, mat);
 }
 const wallMats = {};
+// a flat face on any polygon (corners in order), showing only from the side `inward` points to
+function polyMesh(pts, inward, mat) {
+  if (pts.length === 4) return quadMesh(pts, inward, mat);
+  const tri = THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[2])), []);
+  const g = new THREE.BufferGeometry().setFromPoints(tri.flat().map(i => V3(...pts[i])));
+  g.computeVertexNormals();
+  if (V3().fromBufferAttribute(g.attributes.normal, 0).dot(V3(...inward)) < 0) { g.setFromPoints(tri.flatMap(([a, b, c]) => [a, c, b]).map(i => V3(...pts[i]))); g.computeVertexNormals(); }
+  return new THREE.Mesh(g, mat);
+}
+// the room's walls and floors never move: they're baked into a few objects (merge.js) once they're all made
+const roomStatic = new THREE.Group(), staticPick = [];
+scene.add(roomStatic);
 (P.room?.walls || []).forEach(w => {
   if (w.quad) {
     const mat = w.glass ? std(COL.glass, { transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, roughness: 0.1 })
+      : w.both ? (wallMats[w.c + "2"] || (wallMats[w.c + "2"] = std(COL[w.c] ?? COL.osb, { side: THREE.DoubleSide })))
       : (wallMats[w.c] || (wallMats[w.c] = std(COL[w.c] ?? COL.osb)));
     const m = quadMesh(w.quad, w.inward, mat);
     m.receiveShadow = true; m.castShadow = !w.glass; m.userData.tip = w.name.replace(/ \((side|top|bottom|back)\)$/, "");
-    scene.add(m); if (!w.glass) pickables.push(m);
+    roomStatic.add(m); if (!w.glass) staticPick.push(m);
     return;
   }
   const [a0, a1, y0, y1] = w.span;
@@ -164,15 +179,25 @@ const wallMats = {};
   else { m.rotation.y = Math.PI / 2; m.position.set(w.at, (y0 + y1) / 2, (a0 + a1) / 2); }
   m.receiveShadow = true;
   m.userData.tip = w.name;
-  scene.add(m); pickables.push(m);
+  roomStatic.add(m); staticPick.push(m);
 });
+// a house: each room's floor at its level (the page's own floor is the ground)
+(P.room?.floors || []).forEach(f => {
+  const m = polyMesh(f.poly, [0, 1, 0], std(COL.floor, { roughness: 0.95, side: THREE.DoubleSide }));
+  m.position.y += 0.5; m.receiveShadow = true; m.userData.tip = f.name; roomStatic.add(m);
+});
+bake(roomStatic, staticPick); pickables.push(...staticPick);
 let ceiling = null;
-if (P.room?.ceiling?.quad) {
-  const c = P.room.ceiling;
+if (P.room?.ceiling?.quad || P.room?.ceiling?.poly || P.room?.ceiling?.polys) {
+  // the ceiling over the floor plan (any shape), at the height the slope gives each corner; a pitched roof comes
+  // as two pieces folded along the ridge
+  const c = P.room.ceiling, list = c.polys || [c.poly || c.quad], mat = std(COL.ceiling, { transparent: true, opacity: 0.3, depthWrite: false });
   ceiling = new THREE.Group();
-  ceiling.add(quadMesh(c.quad, [0, -1, 0], std(COL.ceiling, { transparent: true, opacity: 0.3, depthWrite: false })));
-  ceiling.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...c.quad, c.quad[0]].map(a => V3(...a))), new THREE.LineBasicMaterial({ color: COL.ceiling })));
-  ceiling.userData.label = { text: c.label, at: V3(...c.quad[0]).add(V3(150, 0, 150)) };
+  list.forEach(pts => {
+    ceiling.add(polyMesh(pts, [0, -1, 0], mat));
+    ceiling.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...pts, pts[0]].map(a => V3(...a))), new THREE.LineBasicMaterial({ color: COL.ceiling })));
+  });
+  ceiling.userData.label = { text: c.label, at: V3(...list[0][0]).add(V3(150, 0, 150)) };
   scene.add(ceiling);
 } else if (P.room?.ceiling) {
   const c = P.room.ceiling, [x0, x1, z0, z1] = c.span;
@@ -186,6 +211,8 @@ if (P.room?.ceiling?.quad) {
   ceiling.userData.label = { text: c.label, at: V3(x0 + 150, c.y, z1 - 150) };
   scene.add(ceiling);
 }
+const ctxMats = {}, ctxMat = (c, two) => ctxMats[c + (two ? "2" : "")] || (ctxMats[c + (two ? "2" : "")] = std(c, Object.assign({ roughness: 0.8 }, two ? { side: THREE.DoubleSide } : {})));
+const ctxSteps = new Map();      // step → the group of things that show from that step on (baked below)
 const context = (P.room?.context || []).map(c => {
   const sz = boxSize(c.box);
   let geo = new THREE.BoxGeometry(sz.x, sz.y, sz.z);
@@ -194,15 +221,21 @@ const context = (P.room?.context || []).map(c => {
     if (c.pipe === 0) geo.rotateZ(Math.PI / 2); if (c.pipe === 2) geo.rotateX(Math.PI / 2);
     geo.scale(sz.x, sz.y, sz.z);
   }
-  const m = new THREE.Mesh(geo, M.context);
+  if (c.mesh) {                    // a shape that isn't a box (stair winders, a tree): its own triangles, in place
+    geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(c.mesh, 3)); geo.computeVertexNormals();
+    geo.translate(...boxMid(c.box).negate().toArray());
+  }
+  const m = new THREE.Mesh(geo, c.color != null ? ctxMat(c.color, !!c.mesh) : M.context);
   m.position.copy(boxMid(c.box));
   m.castShadow = m.receiveShadow = true;
   m.userData.tip = c.name;
-  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), edgeMat));
-  scene.add(m); pickables.push(m);
+  if (c.color == null) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), edgeMat));
+  const k = c.step || 0; if (!ctxSteps.has(k)) ctxSteps.set(k, { g: new THREE.Group(), pick: [] });
+  ctxSteps.get(k).g.add(m); ctxSteps.get(k).pick.push(m);
   snapBoxes.push({ obj: m, box: c.box, mid: boxMid(c.box) });
   return { c, m };
 });
+ctxSteps.forEach(({ g, pick }) => { scene.add(g); bake(g, pick); pickables.push(...pick); });
 
 // ---------------- reference person, 1.80 m ----------------
 const person = new THREE.Group();
@@ -382,13 +415,13 @@ const dropLabel = L => { L.el.remove(); labels.splice(labels.indexOf(L), 1); };
 const tmpV = V3();
 function placeLabels() {
   const w = stage.clientWidth, h = stage.clientHeight;
+  const set = (L, d, t) => { if (L.d !== d) L.el.style.display = L.d = d; if (t && L.t !== t) L.el.style.transform = L.t = t; };      // (only touch what changed)
   labels.forEach(L => {
-    if (!L.show()) { L.el.style.display = "none"; return; }
+    if (!L.show()) return set(L, "none");
     L.getPos(tmpV);
     tmpV.project(camera);
-    if (tmpV.z > 1 || Math.abs(tmpV.x) > 1.2 || Math.abs(tmpV.y) > 1.2) { L.el.style.display = "none"; return; }
-    L.el.style.display = "";
-    L.el.style.transform = `translate(${(tmpV.x + 1) / 2 * w}px, ${(1 - tmpV.y) / 2 * h}px) translate(-50%, -50%)`;
+    if (tmpV.z > 1 || Math.abs(tmpV.x) > 1.2 || Math.abs(tmpV.y) > 1.2) return set(L, "none");
+    set(L, "", `translate(${Math.round((tmpV.x + 1) / 2 * w)}px, ${Math.round((1 - tmpV.y) / 2 * h)}px) translate(-50%, -50%)`);
   });
 }
 const ui = { labels: true, dims: true, measure: false, xray: false, ghost: false, person: true, ceiling: false };
@@ -396,7 +429,7 @@ const escH = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;"
 parts.forEach(st => label(escH(st.p.id), "part", v => v.setFromMatrixPosition(st.g.matrix), () => ui.labels, st.mesh.userData.tip));
 if (ceiling) label(ceiling.userData.label.text, "note", v => v.copy(ceiling.userData.label.at), () => ui.ceiling);
 label("1.80 m", "note", v => v.set(person.position.x, 1880, person.position.z), () => ui.person);
-context.forEach(({ c, m }) => label(escH(c.name), "ctx", v => v.copy(m.position).setY(Math.min(m.position.y * 2 - 80, 900)), () => ui.labels && m.visible));
+context.filter(({ c }) => !c.part).forEach(({ c, m }) => label(escH(c.name), "ctx", v => v.copy(m.position).setY(Math.min(m.position.y * 2 - 80, 900)), () => ui.labels && m.visible));
 
 // ---------------- per-step extras: dimensions, notes, arcs ----------------
 let extras = [], extraLabels = [];
@@ -444,7 +477,7 @@ function buildExtras(s) {
 }
 
 // ---------------- step state ----------------
-const stepPose = n => { let p = null; for (let i = 0; i < n; i++) if (P.steps[i].pose) p = P.steps[i].pose; return p || "final"; };
+const stepPose = n => { let p = null; for (let i = 0; i < n; i++) if (P.steps[i]?.pose) p = P.steps[i].pose; return p || "final"; };
 let cur = 0;
 let rig = poseOf(stepPose(1)), rigTw = null;
 const rigM = new THREE.Matrix4();
@@ -457,6 +490,7 @@ function targetMatrix(st, n, rigMat, out) {
 }
 
 function applyStep(n, animate) {
+  redraw(true);
   const s = P.steps[n - 1], prev = cur;
   cur = n;
   const now = performance.now(), dur = animate ? (s.duration || 1000) : 0;
@@ -492,6 +526,7 @@ function applyStep(n, animate) {
     if (I.mark) I.mark.traverse(o => { if (o.isMesh) o.material = it.mark === n ? M.fix : M.pencil; });
   });
   context.forEach(({ c, m }) => { m.visible = (c.step || 0) <= n; });
+  ctxSteps.forEach(({ g }, k) => { g.visible = k <= n; });
   if (s.ceiling) setToggle("ceiling", true);
   buildExtras(s);
   frameCamera(s, n, finalRig, animate && prev);
@@ -501,6 +536,7 @@ function applyStep(n, animate) {
 }
 
 function syncNow() {
+  redraw(true);
   rigMatrix(rig.rot, rig.at, rigM);
   rigG.matrix.copy(rigM);
   parts.forEach(st => { if (!st.tw) targetMatrix(st, cur, rigM, st.g.matrix); });
@@ -520,6 +556,8 @@ function frameCamera(s, n, finalRig, animate) {
     const hb = st.size.clone().multiplyScalar(0.5);
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) box.expandByPoint(V3(sx * hb.x, sy * hb.y, sz * hb.z).applyMatrix4(m));
   });
+  // nothing to build (a house with only furniture): frame the whole house instead
+  if (box.isEmpty()) (P.room?.walls || []).forEach(w => (w.quad || []).forEach(q => box.expandByPoint(V3(...q))));
   const ctr = box.getCenter(V3()), r = Math.max(450, box.getSize(V3()).length() / 2);
   const vf = camera.fov * DEG / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
   const dist = r / Math.sin(Math.min(vf, hf)) * 1.15;
@@ -536,6 +574,17 @@ controls.addEventListener("start", () => { camTw = null; });
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const pA = V3(), qA = new THREE.Quaternion(), sA = V3();
 function tick(now) {
+  let moving = !!(rigTw || camTw); parts.forEach(st => { if (st.tw) moving = true; });
+  if (camTw) {
+    const t = Math.min(1, (now - camTw.start) / camTw.dur), e = ease(t);
+    camera.position.lerpVectors(camTw.p0, camTw.p1, e);
+    controls.target.lerpVectors(camTw.t0p, camTw.t1, e);
+    if (t >= 1) camTw = null;
+  }
+  const moved = controls.update();
+  if (!(moving || moved || needDraw > 0 || now - lastDraw > 1000)) { requestAnimationFrame(tick); return; }
+  if (needDraw > 0) needDraw--;
+  if (moving) shadowsDirty = true;
   if (rigTw) {
     const t = Math.min(1, (now - rigTw.t0) / rigTw.dur), e = ease(t);
     rig = { rot: rigTw.from.rot + (rigTw.to.rot - rigTw.from.rot) * e, at: rigTw.from.at.clone().lerp(rigTw.to.at, e) };
@@ -554,15 +603,9 @@ function tick(now) {
       if (t >= 1) st.tw = null;
     }
   });
-  if (camTw) {
-    const t = Math.min(1, (now - camTw.start) / camTw.dur), e = ease(t);
-    camera.position.lerpVectors(camTw.p0, camTw.p1, e);
-    controls.target.lerpVectors(camTw.t0p, camTw.t1, e);
-    if (t >= 1) camTw = null;
-  }
-  controls.update();
   scene.updateMatrixWorld();
-  renderer.render(scene, camera);
+  if (shadowsDirty) { renderer.shadowMap.needsUpdate = true; shadowsDirty = false; }
+  renderer.render(scene, camera); lastDraw = now;
   placeLabels();
   updateMeasure();
   requestAnimationFrame(tick);
@@ -574,6 +617,7 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  redraw();
 }
 new ResizeObserver(resize).observe(stage);
 resize();
@@ -612,15 +656,15 @@ function snap(hit, ev) {
   if (!hit) return null;
   // 2. corners and edges of the box under the pointer
   const mmPerPx = 2 * hit.distance * Math.tan(camera.fov * DEG / 2) / r.height, tol = 12 * mmPerPx;
-  const sb = snapBoxes.find(b => { let o = hit.object; while (o) { if (o === b.obj) return true; o = o.parent; } return false; });
-  if (!sb) return { p: hit.point.clone(), what: hit.object.userData.tip || "" };
+  const src = srcOf(hit), sb = snapBoxes.find(b => { let o = src; while (o) { if (o === b.obj) return true; o = o.parent; } return false; });
+  if (!sb) return { p: hit.point.clone(), what: tipOf(hit) };
   const inv = new THREE.Matrix4().copy(sb.obj.matrixWorld).invert();
   const local = hit.point.clone().applyMatrix4(inv).add(sb.part ? sb.mid : V3());
   if (!sb.part) local.copy(hit.point);
   const b = sb.box;
   ["x", "y", "z"].forEach((a, i) => { [b[2 * i], b[2 * i + 1]].forEach(e => { if (Math.abs(local[a] - e) < tol) local[a] = e; }); });
   const world = sb.part ? local.clone().sub(sb.mid).applyMatrix4(sb.obj.matrixWorld) : local;
-  return { p: world, what: hit.object.userData.tip || "" };
+  return { p: world, what: tipOf(hit) };
 }
 const meas = { pts: [], line: null, dots: [], lbl: null, hover: null };
 const hoverDot = label("", "mdot hover", v => v.copy(meas.hover || V3()), () => ui.measure && !!meas.hover);
@@ -659,14 +703,14 @@ renderer.domElement.addEventListener("pointermove", e => {
     hoverReq = null;
     const h = pick(e);
     if (ui.measure) { const s = snap(h, e); meas.hover = s ? s.p : null; return; }
-    read.textContent = h ? (h.object.userData.tip || "") : "";
+    read.textContent = h ? tipOf(h) : "";
   });
 });
 renderer.domElement.addEventListener("pointerleave", () => { meas.hover = null; if (!ui.measure) read.textContent = ""; });
 
 // ---------------- toolbar ----------------
 function setToggle(k, v) {
-  ui[k] = v;
+  ui[k] = v; redraw(true);
   const b = root.querySelector(`[data-t="${k}"]`);
   if (b) b.setAttribute("aria-pressed", String(v));
   if (k === "xray") parts.forEach(st => { st.mat.transparent = v; st.mat.opacity = v ? 0.28 : 1; st.mat.depthWrite = !v; st.mat.needsUpdate = true; });
@@ -740,6 +784,7 @@ window.builder = { P, parts, items, camera, controls, scene, go, get step() { re
 // the sun/moon switch in the menu (or the computer) changed light/dark: recolour the scene in place
 onTheme(d => {
   if (d === dark) return;
+  redraw(true);
   const from = Object.assign({}, COL);
   dark = d; Object.assign(COL, d ? PAL.dark : PAL.light);
   recolour(scene, from, COL, [...Object.values(M), edgeMat, inkLine, fixLine]);
