@@ -1,0 +1,768 @@
+// Workshop: set up a room at real size and design with boards (1 unit = 1 mm).
+// Room coordinates as everywhere on the site: x along the back wall from the left wall,
+// y up from the floor, z out from the back wall. Every board is an axis-aligned box.
+// Designs are saved in this browser (localStorage) and can be exported as .json files.
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/OrbitControls.js";
+
+const root = document.getElementById("workshop");
+const $ = s => root.querySelector(s);
+const stage = $(".w-stage"), labelLayer = $(".w-labels");
+const DEG = Math.PI / 180, AX = ["x", "y", "z"];
+const V3 = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
+const r1 = v => Math.round(v * 10) / 10;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+// ---------------- the wood list ----------------
+const STOCK = [
+  { id: "spaan-wit-18", name: "Spaanplaat wit 18", kind: "sheet", t: 18, w: 1250, l: 2500, color: "#f2f1ec", note: "as bought for the fridge cupboard" },
+  { id: "osb3-18", name: "OSB/3 18", kind: "sheet", t: 18, w: 1250, l: 2500, color: "#d9b26e", note: "as bought for the stud wall" },
+  { id: "multiplex-18", name: "Multiplex berken 18", kind: "sheet", t: 18, w: 1220, l: 2500, color: "#e4cb9c", note: "typical size: check on the shelf" },
+  { id: "mdf-18", name: "MDF 18", kind: "sheet", t: 18, w: 1220, l: 2440, color: "#b89d79", note: "typical size: check on the shelf" },
+  { id: "vuren-44x94", name: "Vuren 44 × 94", kind: "timber", t: 44, w: 94, l: 3000, color: "#e9d2a0", note: "as bought for the stud wall" },
+  { id: "vuren-44x69", name: "Vuren 44 × 69", kind: "timber", t: 44, w: 69, l: 3000, color: "#ebd5a6", note: "typical size: check on the shelf" },
+  { id: "lat-22x44", name: "Vuren lat 22 × 44", kind: "timber", t: 22, w: 44, l: 2400, color: "#eed9ad", note: "typical size: check on the shelf" }
+];
+const newDesign = name => ({
+  format: "workshop/1", id: uid(), name, updated: Date.now(),
+  room: { w: 3000, d: 2500, h: 2500, slope: "none", h1: 2500, walls: { back: true, left: true, right: true, front: false } },
+  stock: STOCK.map(s => ({ ...s })),
+  items: []
+});
+
+// ---------------- saving in the browser ----------------
+const LS = {
+  all() { try { return JSON.parse(localStorage.getItem("workshop:designs") || "{}"); } catch (e) { return {}; } },
+  put(d) { const a = LS.all(); a[d.id] = d; try { localStorage.setItem("workshop:designs", JSON.stringify(a)); localStorage.setItem("workshop:current", d.id); } catch (e) { toast("Couldn't save in this browser: " + e.message); } },
+  drop(id) { const a = LS.all(); delete a[id]; localStorage.setItem("workshop:designs", JSON.stringify(a)); },
+  current() { return localStorage.getItem("workshop:current"); }
+};
+let D = LS.all()[LS.current()] || Object.values(LS.all()).sort((a, b) => b.updated - a.updated)[0] || newDesign("My first room");
+
+// ---------------- sizes of things ----------------
+const stockOf = it => D.stock.find(s => s.id === it.stock);
+function sizeOf(it) {
+  if (it.kind === "piece") { const s = [0, 0, 0]; it.axes.forEach((a, i) => { s[a] = it.dims[i]; }); return s; }
+  if (it.kind === "pipe") { const s = [it.dia, it.dia, it.dia]; s[it.axis] = it.len; return s; }
+  return it.size.slice();
+}
+const boundsOf = it => { const s = sizeOf(it); return [0, 1, 2].map(a => [it.pos[a], it.pos[a] + s[a]]); };
+const hAt = (x, z) => {
+  const R = D.room;
+  if (R.slope === "x") return R.h + (R.h1 - R.h) * Math.min(1, Math.max(0, x / R.w));
+  if (R.slope === "z") return R.h + (R.h1 - R.h) * Math.min(1, Math.max(0, z / R.d));
+  return R.h;
+};
+const fmtDims = it => it.kind === "pipe" ? `Ø${r1(it.dia)} × ${r1(it.len)}` : (it.kind === "piece" ? it.dims : sizeOf(it)).map(r1).join(" × ");
+
+// ---------------- renderer ----------------
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+catch (e) { root.classList.add("w-fail"); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+const COL = dark
+  ? { floor: 0x3a3732, wall: 0x6f6c66, grid: 0x58534b, grid1: 0x6e685e, ceil: 0x7f9cc4, edge: 0x22282f, sel: 0x3b6fff, bad: 0xff5a2a, ink: 0xe6ebf1, obst: 0x7d8792, pipe: 0xb07a52 }
+  : { floor: 0xd4ccbf, wall: 0xf0ece4, grid: 0xc2b9ab, grid1: 0xa39887, ceil: 0xa9c1e2, edge: 0x4c5664, sel: 0x1f56c9, bad: 0xe0552a, ink: 0x1b2430, obst: 0xa9b2bc, pipe: 0xc4875a };
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 20, 80000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.minDistance = 150; controls.maxDistance = 30000;
+controls.maxPolarAngle = Math.PI * 0.62;
+controls.screenSpacePanning = true;
+scene.add(new THREE.HemisphereLight(0xffffff, dark ? 0x40382f : 0x9a8f80, dark ? 1.4 : 1.6));
+const sun = new THREE.DirectionalLight(0xfff6ea, dark ? 1.2 : 1.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 4;
+scene.add(sun, sun.target);
+const std = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85 }, o));
+const edgeMat = new THREE.LineBasicMaterial({ color: COL.edge, transparent: true, opacity: 0.6 });
+const inkLine = new THREE.LineBasicMaterial({ color: COL.ink, depthTest: false, transparent: true });
+const fixLine = new THREE.LineBasicMaterial({ color: COL.bad, depthTest: false, transparent: true });
+const lineObj = (pts, m) => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), m); l.renderOrder = 10; return l; };
+
+// ---------------- labels over the canvas ----------------
+const labels = new Set();
+function label(html, cls, getPos, show = () => true) {
+  const el = document.createElement("div");
+  el.className = "lbl " + cls; el.innerHTML = html;
+  labelLayer.appendChild(el);
+  const L = { el, getPos, show }; labels.add(L); return L;
+}
+const dropLabel = L => { if (L) { L.el.remove(); labels.delete(L); } };
+const tv = V3();
+function placeLabels() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  labels.forEach(L => {
+    if (!L.show()) { L.el.style.display = "none"; return; }
+    L.getPos(tv); tv.project(camera);
+    if (tv.z > 1 || Math.abs(tv.x) > 1.2 || Math.abs(tv.y) > 1.2) { L.el.style.display = "none"; return; }
+    L.el.style.display = "";
+    L.el.style.transform = `translate(${(tv.x + 1) / 2 * w}px, ${(1 - tv.y) / 2 * h}px) translate(-50%, -50%)`;
+  });
+}
+const ui = { labels: true, ceiling: true, person: true, measure: false, grid: 10 };
+
+// ---------------- the room ----------------
+const roomG = new THREE.Group(); scene.add(roomG);
+let roomLabels = [];
+function quad(p, inward, mat) {
+  // p: 4 corners in order; flips the winding so the face shows from inside the room only
+  const g = new THREE.BufferGeometry().setFromPoints([p[0], p[1], p[2], p[0], p[2], p[3]]);
+  g.computeVertexNormals();
+  const n = V3().fromBufferAttribute(g.attributes.normal, 0);
+  if (n.dot(inward) < 0) { g.setFromPoints([p[0], p[2], p[1], p[0], p[3], p[2]]); g.computeVertexNormals(); }
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m;
+}
+const wallMeshes = [];
+let ceilMesh = null;
+function buildRoom() {
+  roomG.clear(); wallMeshes.length = 0;
+  roomLabels.forEach(dropLabel); roomLabels = [];
+  const { w, d } = D.room;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), std(COL.floor, { roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(w / 2, 0, d / 2); floor.receiveShadow = true;
+  floor.userData.tip = "floor"; roomG.add(floor); wallMeshes.push(floor);
+  // grid: 100 mm faint, 1 m stronger
+  const fine = [], bold = [];
+  for (let x = 0; x <= w; x += 100) (x % 1000 ? fine : bold).push(x, 0.6, 0, x, 0.6, d);
+  for (let z = 0; z <= d; z += 100) (z % 1000 ? fine : bold).push(0, 0.6, z, w, 0.6, z);
+  [[fine, COL.grid, 0.35], [bold, COL.grid1, 0.7]].forEach(([a, c, o]) => {
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(a, 3));
+    roomG.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o })));
+  });
+  const wm = std(COL.wall, { roughness: 0.95 });
+  const W = D.room.walls, P = (x, y, z) => V3(x, y, z);
+  const walls = [
+    ["back", [P(0, 0, 0), P(w, 0, 0), P(w, hAt(w, 0), 0), P(0, hAt(0, 0), 0)], V3(0, 0, 1), "back wall"],
+    ["left", [P(0, 0, 0), P(0, 0, d), P(0, hAt(0, d), d), P(0, hAt(0, 0), 0)], V3(1, 0, 0), "left wall"],
+    ["right", [P(w, 0, 0), P(w, 0, d), P(w, hAt(w, d), d), P(w, hAt(w, 0), 0)], V3(-1, 0, 0), "right wall"],
+    ["front", [P(0, 0, d), P(w, 0, d), P(w, hAt(w, d), d), P(0, hAt(0, d), d)], V3(0, 0, -1), "front wall"]
+  ];
+  walls.forEach(([k, p, n, tip]) => {
+    const outline = lineObj([...p, p[0]], new THREE.LineBasicMaterial({ color: COL.grid1, transparent: true, opacity: 0.6 }));
+    outline.renderOrder = 0; roomG.add(outline);
+    if (!W[k]) return;
+    const m = quad(p, n, wm); m.userData.tip = tip; roomG.add(m); wallMeshes.push(m);
+  });
+  ceilMesh = quad([P(0, hAt(0, 0), 0), P(w, hAt(w, 0), 0), P(w, hAt(w, d), d), P(0, hAt(0, d), d)], V3(0, -1, 0),
+    std(COL.ceil, { transparent: true, opacity: 0.28, depthWrite: false }));
+  ceilMesh.userData.tip = "ceiling"; ceilMesh.visible = ui.ceiling; roomG.add(ceilMesh);
+  // room sizes along the floor edges
+  roomLabels.push(label(`${w}`, "rdim", v => v.set(w / 2, 0, d + 60)), label(`${d}`, "rdim", v => v.set(w + 60, 0, d / 2)));
+  const hs = D.room.slope === "none" ? `${D.room.h}` : `${D.room.h} → ${D.room.h1}`;
+  roomLabels.push(label(`ceiling ${hs}`, "rdim", v => v.set(0, hAt(0, 0), 0), () => ui.ceiling));
+  sun.position.set(w * 0.8 + 2500, 7000, d + 5000);
+  sun.target.position.set(w / 2, 0, d / 2);
+  const s = Math.max(w, d) * 0.9 + 1500;
+  Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 500, far: 30000 });
+  sun.shadow.camera.updateProjectionMatrix();
+  person.position.set(Math.min(350, w / 2), 0, Math.max(d - 350, d / 2));   // front-left corner, out of the way
+}
+
+// ---------------- reference person, 1.80 m ----------------
+const person = new THREE.Group();
+{
+  const m = std(dark ? 0x8fa3bd : 0x9fb3cc, { roughness: 0.7 });
+  const add = (geo, x, y) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, 0); o.castShadow = true; o.userData.tip = "reference person, 1.80 m"; person.add(o); };
+  add(new THREE.CylinderGeometry(65, 55, 860, 16), -100, 430); add(new THREE.CylinderGeometry(65, 55, 860, 16), 100, 430);
+  add(new THREE.BoxGeometry(400, 600, 230), 0, 1160);
+  add(new THREE.CylinderGeometry(50, 45, 640, 12), -250, 1140); add(new THREE.CylinderGeometry(50, 45, 640, 12), 250, 1140);
+  add(new THREE.CylinderGeometry(45, 45, 90, 12), 0, 1500);
+  add(new THREE.SphereGeometry(105, 20, 14), 0, 1695);
+  person.rotation.y = -0.6;
+  scene.add(person);
+}
+label("1.80 m", "rdim", v => v.set(person.position.x, 1890, person.position.z), () => ui.person && person.visible);
+
+// ---------------- the things in the room ----------------
+const unitBox = new THREE.BoxGeometry(1, 1, 1), unitEdges = new THREE.EdgesGeometry(unitBox);
+const unitCyl = [0, 1, 2].map(a => {
+  const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 24);
+  if (a === 0) g.rotateZ(Math.PI / 2); if (a === 2) g.rotateX(Math.PI / 2);
+  return g;
+});
+const objs = new Map();      // id → { mesh, mat, lbl }
+function makeObj(it) {
+  const color = it.kind === "piece" ? (stockOf(it)?.color || "#cccccc") : (it.kind === "pipe" ? COL.pipe : COL.obst);
+  const mat = std(color, it.kind === "box" ? { transparent: true, opacity: 0.82 } : (it.kind === "pipe" ? { roughness: 0.4, metalness: 0.4 } : {}));
+  const geo = it.kind === "pipe" ? unitCyl[it.axis] : unitBox;
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.userData.id = it.id;
+  if (it.kind !== "pipe") mesh.add(new THREE.LineSegments(unitEdges, edgeMat));
+  scene.add(mesh);
+  const o = { mesh, mat, kind: it.kind, axis: it.axis };
+  o.lbl = label("", "name", v => v.copy(o.mesh.position).setY(o.mesh.position.y + o.mesh.scale.y / 2 + 40), () => ui.labels && D.items.some(i => i.id === it.id));
+  objs.set(it.id, o);
+  return o;
+}
+function syncAll() {
+  // make, update and remove meshes so they match D.items
+  const ids = new Set(D.items.map(i => i.id));
+  objs.forEach((o, id) => { if (!ids.has(id)) { scene.remove(o.mesh); o.mat.dispose(); dropLabel(o.lbl); objs.delete(id); } });
+  D.items.forEach(it => {
+    let o = objs.get(it.id);
+    if (o && (o.kind !== it.kind || o.axis !== it.axis)) { scene.remove(o.mesh); dropLabel(o.lbl); objs.delete(it.id); o = null; }
+    if (!o) o = makeObj(it);
+    const s = sizeOf(it);
+    o.mesh.scale.set(...s);
+    o.mesh.position.set(it.pos[0] + s[0] / 2, it.pos[1] + s[1] / 2, it.pos[2] + s[2] / 2);
+    if (it.kind === "piece") o.mat.color.set(stockOf(it)?.color || "#cccccc");
+    o.lbl.el.textContent = it.name;
+  });
+  checkIssues();
+  paintSelection();
+  buildSelDims();
+}
+
+// ---------------- problems: overlaps, through a wall or the ceiling, longer than the stock ----------------
+let issues = new Map();
+function checkIssues() {
+  issues = new Map();
+  const add = (id, msg) => { if (!issues.has(id)) issues.set(id, []); issues.get(id).push(msg); };
+  const B = D.items.map(it => [it, boundsOf(it)]);
+  for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+    const [a, ba] = B[i], [b, bb] = B[j];
+    if ([0, 1, 2].every(k => ba[k][0] < bb[k][1] - 0.5 && bb[k][0] < ba[k][1] - 0.5)) { add(a.id, `overlaps ${b.name}`); add(b.id, `overlaps ${a.name}`); }
+  }
+  const R = D.room;
+  B.forEach(([it, b]) => {
+    if (b[0][0] < -0.5 || b[0][1] > R.w + 0.5 || b[2][0] < -0.5 || b[2][1] > R.d + 0.5) add(it.id, "sticks out through a wall");
+    if (b[1][0] < -0.5) add(it.id, "goes below the floor");
+    const top = Math.min(...[b[0][0], b[0][1]].flatMap(x => [b[2][0], b[2][1]].map(z => hAt(x, z))));
+    if (b[1][1] > top + 0.5) add(it.id, "pokes through the ceiling");
+    if (it.kind === "piece") {
+      const s = stockOf(it);
+      if (s && it.dims[0] > s.l) add(it.id, `longer than the stock (${s.l})`);
+      if (s && s.kind === "sheet" && it.dims[1] > s.w) add(it.id, `wider than the sheet (${s.w})`);
+    }
+  });
+}
+
+// ---------------- selection ----------------
+let selId = null;
+const selItem = () => D.items.find(i => i.id === selId);
+function paintSelection() {
+  objs.forEach((o, id) => {
+    const bad = issues.has(id), sel = id === selId;
+    o.mat.emissive.setHex(sel ? COL.sel : bad ? COL.bad : 0x000000);
+    o.mat.emissiveIntensity = sel ? (bad ? 0.55 : 0.35) : bad ? 0.45 : 0;
+    o.lbl.el.classList.toggle("sel", sel);
+    o.lbl.el.classList.toggle("bad", bad);
+  });
+}
+function select(id, showTab = true) {
+  selId = id;
+  paintSelection(); buildSelDims(); renderInspector();
+  if (showTab && id) setTab("piece");
+  renderLists();
+}
+// size lines on the selected thing
+let selDims = new THREE.Group(); scene.add(selDims);
+let selLabels = [];
+function buildSelDims() {
+  selDims.clear(); selLabels.forEach(dropLabel); selLabels = [];
+  const it = selItem(); if (!it) return;
+  const b = boundsOf(it), o = 70;
+  const [x0, x1] = b[0], [y0, y1] = b[1], [z0, z1] = b[2];
+  const seg = (a, c, txt, at) => { selDims.add(lineObj([a, c], inkLine)); selLabels.push(label(txt, "dim", v => v.copy(at))); };
+  seg(V3(x0, y0, z1 + o), V3(x1, y0, z1 + o), r1(x1 - x0), V3((x0 + x1) / 2, y0, z1 + o));
+  seg(V3(x0 - o, y0, z1), V3(x0 - o, y1, z1), r1(y1 - y0), V3(x0 - o, (y0 + y1) / 2, z1));
+  seg(V3(x1 + o, y0, z0), V3(x1 + o, y0, z1), r1(z1 - z0), V3(x1 + o, y0, (z0 + z1) / 2));
+  [[V3(x0, y0, z1), V3(x0, y0, z1 + o + 20)], [V3(x1, y0, z1), V3(x1, y0, z1 + o + 20)], [V3(x0, y0, z1), V3(x0 - o - 20, y0, z1)], [V3(x0, y1, z1), V3(x0 - o - 20, y1, z1)],
+   [V3(x1, y0, z0), V3(x1 + o + 20, y0, z0)], [V3(x1, y0, z1), V3(x1 + o + 20, y0, z1)]].forEach(([a, c]) => selDims.add(lineObj([a, c], inkLine)));
+}
+
+// ---------------- undo, redo, autosave ----------------
+let hist = [JSON.stringify(D)], hi = 0;
+function commit() {
+  D.updated = Date.now();
+  const s = JSON.stringify(D);
+  if (s === hist[hi]) return;
+  hist = hist.slice(0, hi + 1); hist.push(s); if (hist.length > 200) hist.shift(); hi = hist.length - 1;
+  LS.put(D);
+  $("#w-saved").textContent = "saved in this browser";
+}
+function restore(s) {
+  const keep = selId;
+  D = JSON.parse(s);
+  LS.put(D);
+  buildRoom(); syncAll();
+  select(D.items.some(i => i.id === keep) ? keep : null, false);
+  renderAll();
+}
+const undo = () => { if (hi > 0) restore(hist[--hi]); };
+const redo = () => { if (hi < hist.length - 1) restore(hist[++hi]); };
+function loadDesign(d) {
+  D = d; selId = null;
+  hist = [JSON.stringify(D)]; hi = 0;
+  LS.put(D);
+  buildRoom(); syncAll(); renderAll(); view("3d");
+}
+
+// ---------------- placing things ----------------
+function dropY(it, b = boundsOf(it)) {
+  // the highest top under this thing's footprint, or the floor
+  let y = 0;
+  D.items.forEach(o => {
+    if (o.id === it.id) return;
+    const c = boundsOf(o);
+    if (b[0][0] < c[0][1] - 0.5 && c[0][0] < b[0][1] - 0.5 && b[2][0] < c[2][1] - 0.5 && c[2][0] < b[2][1] - 0.5 && c[1][1] <= b[1][0] + 0.5) y = Math.max(y, c[1][1]);
+  });
+  return y;
+}
+function placeNew(it) {
+  const s = sizeOf(it), R = D.room;
+  it.pos = [Math.max(0, Math.round((R.w - s[0]) / 2)), 0, Math.max(0, Math.round(Math.min(R.d - s[2], R.d / 2 - s[2] / 2)))];
+  // stack on whatever is already there
+  let y = 0;
+  D.items.forEach(o => { const c = boundsOf(o), b = boundsOf(it); if (b[0][0] < c[0][1] && c[0][0] < b[0][1] && b[2][0] < c[2][1] && c[2][0] < b[2][1]) y = Math.max(y, c[1][1]); });
+  it.pos[1] = y;
+  D.items.push(it);
+  syncAll(); select(it.id); commit();
+}
+function cutPiece(stockId, L, W, name) {
+  const s = D.stock.find(x => x.id === stockId); if (!s) return;
+  const dims = s.kind === "sheet" ? [L, W, s.t] : [L, s.w, s.t];
+  // lies flat: length along the wall, width out from it, thickness up
+  placeNew({ id: uid(), kind: "piece", name: name || nextName(), stock: s.id, dims, axes: [0, 2, 1], pos: [0, 0, 0] });
+}
+const nextName = (base = "Piece") => { let n = 1; while (D.items.some(i => i.name === `${base} ${n}`)) n++; return `${base} ${n}`; };
+function turn(it, axis) {
+  // quarter turn around axis 0/1/2, keeping the centre where it is
+  const s0 = sizeOf(it), c = [0, 1, 2].map(a => it.pos[a] + s0[a] / 2);
+  const [a, b] = [0, 1, 2].filter(k => k !== axis);
+  if (it.kind === "piece") it.axes = it.axes.map(k => k === a ? b : k === b ? a : k);
+  else if (it.kind === "box") [it.size[a], it.size[b]] = [it.size[b], it.size[a]];
+  else if (it.axis !== axis) it.axis = it.axis === a ? b : a;
+  const s1 = sizeOf(it);
+  it.pos = [0, 1, 2].map(k => Math.round(c[k] - s1[k] / 2));
+  if (it.pos[1] < 0) it.pos[1] = 0;
+  // turning next to a wall shouldn't push it through: slide it back in if it fits
+  [[0, D.room.w], [2, D.room.d]].forEach(([a, lim]) => { if (s1[a] <= lim) it.pos[a] = Math.min(Math.max(it.pos[a], 0), lim - s1[a]); });
+}
+
+// ---------------- picking, dragging and snapping ----------------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function rayAt(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  return r;
+}
+const pickObj = e => { rayAt(e); return ray.intersectObjects([...objs.values()].map(o => o.mesh), false)[0] || null; };
+const pickAny = e => { rayAt(e); return ray.intersectObjects([...[...objs.values()].map(o => o.mesh), ...wallMeshes, person], true).filter(h => h.object.visible)[0] || null; };
+const mmPerPx = dist => 2 * dist * Math.tan(camera.fov * DEG / 2) / renderer.domElement.clientHeight;
+
+function snapMove(it, pos, moving) {
+  // round to the grid, then pull a face onto any nearby face (walls, floor, other things) within ~10 px
+  const s = sizeOf(it), R = D.room;
+  const dist = camera.position.distanceTo(V3(pos[0] + s[0] / 2, pos[1] + s[1] / 2, pos[2] + s[2] / 2));
+  const tol = 10 * mmPerPx(dist);
+  const out = pos.slice();
+  moving.forEach(a => {
+    if (ui.grid > 0) out[a] = Math.round(out[a] / ui.grid) * ui.grid;
+    const targets = a === 0 ? [0, R.w] : a === 1 ? [0] : [0, R.d];
+    D.items.forEach(o => { if (o.id !== it.id) { const b = boundsOf(o)[a]; targets.push(b[0], b[1]); } });
+    let best = null, bd = tol;
+    targets.forEach(t => {
+      const raw = pos[a];
+      [[raw, t], [raw + s[a], t - s[a]]].forEach(([edge, p]) => { const dd = Math.abs(edge - t); if (dd < bd) { bd = dd; best = p; } });
+    });
+    if (best !== null) out[a] = best;
+  });
+  // dragging stops at the walls (typed positions can still go anywhere, and get flagged)
+  [[0, R.w], [2, R.d]].forEach(([a, lim]) => { if (moving.includes(a) && s[a] <= lim) out[a] = Math.min(Math.max(out[a], 0), lim - s[a]); });
+  if (out[1] < 0) out[1] = 0;
+  return out.map(v => Math.round(v * 10) / 10);
+}
+
+let drag = null, downAt = null;
+renderer.domElement.addEventListener("pointerdown", e => {
+  downAt = [e.clientX, e.clientY];
+  if (ui.measure || e.button !== 0) return;
+  const h = pickObj(e);
+  if (!h) return;
+  const it = D.items.find(i => i.id === h.object.userData.id);
+  if (!it) return;
+  if (selId !== it.id) select(it.id);
+  const vertical = e.shiftKey || e.altKey;
+  const n = vertical ? V3().subVectors(camera.position, h.point).setY(0).normalize() : V3(0, 1, 0);
+  drag = { it, start: it.pos.slice(), p0: h.point.clone(), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(n, h.point), vertical, moved: false };
+  controls.enabled = false;
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener("pointermove", e => {
+  if (drag) {
+    rayAt(e);
+    const p = ray.ray.intersectPlane(drag.plane, V3());
+    if (!p) return;
+    const dv = p.sub(drag.p0);
+    const raw = drag.vertical ? [drag.start[0], drag.start[1] + dv.y, drag.start[2]] : [drag.start[0] + dv.x, drag.start[1], drag.start[2] + dv.z];
+    drag.it.pos = snapMove(drag.it, raw, drag.vertical ? [1] : [0, 2]);
+    drag.moved = true;
+    syncAll(); renderInspector(true);
+    return;
+  }
+  if (e.buttons) return;
+  hover(e);
+});
+renderer.domElement.addEventListener("pointerup", e => {
+  const click = downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5;
+  if (drag) { controls.enabled = true; if (drag.moved) commit(); drag = null; return; }
+  if (!click) return;
+  if (ui.measure) { const s = measureSnap(e); if (s) addMeasurePoint(s); return; }
+  if (!pickObj(e)) select(null);
+});
+const read = $("#w-read");
+let hoverReq = null;
+function hover(e) {
+  if (hoverReq) return;
+  hoverReq = requestAnimationFrame(() => {
+    hoverReq = null;
+    if (ui.measure) { meas.hover = measureSnap(e)?.p || null; return; }
+    const h = pickAny(e);
+    if (!h) { read.textContent = ""; return; }
+    const it = D.items.find(i => i.id === h.object.userData.id);
+    read.innerHTML = it ? `<b>${esc(it.name)}</b> ${esc(fmtDims(it))}${it.kind === "piece" ? " · " + esc(stockOf(it)?.name || "") : ""}${issues.has(it.id) ? ` · <em>${esc(issues.get(it.id).join(", "))}</em>` : ""}`
+      : esc(h.object.userData.tip || "");
+  });
+}
+
+// ---------------- tape measure ----------------
+const toScreen = v => { const p = v.clone().project(camera), r = renderer.domElement.getBoundingClientRect(); return [(p.x + 1) / 2 * r.width, (1 - p.y) / 2 * r.height]; };
+function measureSnap(e) {
+  const r = rayAt(e), mx = e.clientX - r.left, my = e.clientY - r.top;
+  let best = null, bd = 10;
+  const tryPt = (p, what) => { const [sx, sy] = toScreen(p), d = Math.hypot(sx - mx, sy - my); if (d < bd) { bd = d; best = { p, what }; } };
+  D.items.forEach(it => { const b = boundsOf(it); for (const x of b[0]) for (const y of b[1]) for (const z of b[2]) tryPt(V3(x, y, z), it.name); });
+  const R = D.room;
+  for (const x of [0, R.w]) for (const z of [0, R.d]) { tryPt(V3(x, 0, z), "room corner"); tryPt(V3(x, hAt(x, z), z), "ceiling corner"); }
+  if (best) return best;
+  const h = pickAny(e); if (!h) return null;
+  const p = h.point.clone(), tol = 10 * mmPerPx(h.distance);
+  const it = D.items.find(i => i.id === h.object.userData.id);
+  if (it) boundsOf(it).forEach((b, a) => b.forEach(t => { if (Math.abs(p.getComponent(a) - t) < tol) p.setComponent(a, t); }));
+  else { [[0, 0], [0, R.w], [1, 0], [2, 0], [2, R.d]].forEach(([a, t]) => { if (Math.abs(p.getComponent(a) - t) < tol) p.setComponent(a, t); }); }
+  return { p, what: it ? it.name : (h.object.userData.tip || "") };
+}
+const meas = { pts: [], what: [], dots: [], line: null, lbl: null, hover: null };
+label("", "mdot hover", v => v.copy(meas.hover || V3()), () => ui.measure && !!meas.hover);
+function clearMeasure() {
+  meas.pts = []; meas.what = []; meas.dots.forEach(dropLabel); meas.dots = [];
+  if (meas.line) { scene.remove(meas.line); meas.line = null; }
+  dropLabel(meas.lbl); meas.lbl = null;
+  read.innerHTML = ui.measure ? "<b>Tape measure</b> Click a first point. Corners and edges snap." : "";
+}
+function addMeasurePoint({ p, what }) {
+  if (meas.pts.length === 2) clearMeasure();
+  meas.pts.push(p.clone()); meas.what.push(what);
+  const q = p.clone();
+  meas.dots.push(label("", "mdot", v => v.copy(q), () => ui.measure));
+  if (meas.pts.length < 2) { read.innerHTML = "<b>Tape measure</b> Now click the second point."; return; }
+  const [a, b] = meas.pts, d = a.distanceTo(b), mid = a.clone().add(b).multiplyScalar(0.5);
+  meas.line = lineObj([a, b], fixLine); scene.add(meas.line);
+  meas.lbl = label(`${r1(d)} mm`, "dim meas", v => v.copy(mid), () => ui.measure);
+  read.innerHTML = `<b>${r1(d)} mm</b> ${esc(meas.what.filter(Boolean).join(" → "))} · along the wall ${r1(Math.abs(b.x - a.x))} · up ${r1(Math.abs(b.y - a.y))} · out ${r1(Math.abs(b.z - a.z))}`;
+}
+
+// ---------------- camera ----------------
+let camTw = null;
+function view(kind) {
+  const R = D.room, it = kind === "sel" ? selItem() : null;
+  let ctr, rad;
+  if (it) { const b = boundsOf(it); ctr = V3(...b.map(x => (x[0] + x[1]) / 2)); rad = Math.max(300, Math.hypot(...b.map(x => x[1] - x[0])) / 2); }
+  else { ctr = V3(R.w / 2, Math.max(R.h, R.h1) / 2.4, R.d / 2); rad = Math.hypot(R.w, R.d, Math.max(R.h, R.h1)) / 2; }
+  const dir = { "3d": V3(0.55, 0.55, 1), front: V3(0, 0.08, 1), top: V3(0, 1, 0.02), side: V3(1, 0.08, 0), sel: camera.position.clone().sub(controls.target) }[kind].normalize();
+  const vf = camera.fov * DEG / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
+  const pos = ctr.clone().addScaledVector(dir, rad / Math.sin(Math.min(vf, hf)) * 1.08);
+  camTw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: ctr, start: performance.now(), dur: 600 };
+}
+controls.addEventListener("start", () => { camTw = null; });
+
+// ---------------- panel: tabs ----------------
+function setTab(t) {
+  root.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  root.querySelectorAll("[data-pane]").forEach(p => { p.hidden = p.dataset.pane !== t; });
+}
+root.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+const num = (v, min = 0) => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? Math.max(min, Math.round(n * 10) / 10) : null; };
+
+// ---------------- panel: room ----------------
+function renderRoom() {
+  const R = D.room;
+  const f = $("#w-room");
+  f.innerHTML = `
+    <div class="row3"><label>Along the back wall<input name="w" inputmode="decimal" value="${R.w}"></label>
+    <label>Out from it<input name="d" inputmode="decimal" value="${R.d}"></label>
+    <label>Ceiling height<input name="h" inputmode="decimal" value="${R.h}"></label></div>
+    <label>Ceiling<select name="slope"><option value="none">flat</option><option value="x">slopes along the back wall (left → right)</option><option value="z">slopes out from the back wall</option></select></label>
+    <label class="h1" ${R.slope === "none" ? "hidden" : ""}>Height at the ${R.slope === "x" ? "right" : "front"} end<input name="h1" inputmode="decimal" value="${R.h1}"></label>
+    <fieldset class="walls"><legend>Walls shown</legend>${["back", "left", "right", "front"].map(k => `<label><input type="checkbox" name="wall-${k}" ${R.walls[k] ? "checked" : ""}>${k}</label>`).join("")}</fieldset>
+    <p class="hint">The left wall is x = 0 and the back wall z = 0. Positions on the Piece tab are measured from those two and the floor.</p>`;
+  f.slope.value = R.slope;
+}
+$("#w-room").addEventListener("change", e => {
+  const f = e.currentTarget, R = D.room, n = e.target.name;
+  if (["w", "d", "h", "h1"].includes(n)) { const v = num(f[n].value, 100); if (v) R[n] = v; if (n === "h" && R.slope === "none") R.h1 = R.h; }
+  else if (n === "slope") { R.slope = f.slope.value; if (R.slope === "none") R.h1 = R.h; }
+  else if (n.startsWith("wall-")) R.walls[n.slice(5)] = e.target.checked;
+  buildRoom(); syncAll(); renderRoom(); commit();
+});
+$("[data-act=add-box]").addEventListener("click", () => placeNew({ id: uid(), kind: "box", name: nextName("Obstacle"), size: [600, 600, 600], pos: [0, 0, 0] }));
+$("[data-act=add-pipe]").addEventListener("click", () => placeNew({ id: uid(), kind: "pipe", name: nextName("Pipe"), axis: 1, dia: 22, len: 1500, pos: [0, 0, 0] }));
+
+// ---------------- panel: wood ----------------
+function renderWood() {
+  const sel = $("#w-cut [name=stock]"), keep = sel.value;
+  sel.innerHTML = D.stock.map(s => `<option value="${s.id}">${esc(s.name)} · ${s.kind === "sheet" ? `${s.l} × ${s.w}` : `${s.l} long`}</option>`).join("");
+  if (D.stock.some(s => s.id === keep)) sel.value = keep;
+  cutFields();
+  $("#w-stock").innerHTML = D.stock.map(s => {
+    const used = D.items.filter(i => i.stock === s.id).length;
+    return `<li><i style="background:${esc(s.color)}"></i><div><b>${esc(s.name)}</b><small>${s.kind === "sheet" ? `sheet ${s.l} × ${s.w}, ${s.t} thick` : `${s.t} × ${s.w}, ${s.l} long`}${s.note ? ` · ${esc(s.note)}` : ""}${used ? ` · ${used} cut` : ""}</small></div>${used ? "" : `<button type="button" data-del-stock="${s.id}" aria-label="Remove ${esc(s.name)}">×</button>`}</li>`;
+  }).join("");
+}
+function cutFields() {
+  const s = D.stock.find(x => x.id === $("#w-cut [name=stock]").value);
+  const f = $("#w-cut");
+  f.querySelector(".wfield").hidden = !s || s.kind !== "sheet";
+  f.querySelector(".tinfo").textContent = s ? (s.kind === "sheet" ? `${s.t} thick` : `section ${s.t} × ${s.w}`) : "";
+}
+$("#w-cut [name=stock]").addEventListener("change", cutFields);
+$("#w-cut").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.currentTarget, s = D.stock.find(x => x.id === f.stock.value);
+  const L = num(f.l.value, 1), W = s.kind === "sheet" ? num(f.w.value, 1) : s.w;
+  if (!L || !W) { toast("Type a length" + (s.kind === "sheet" ? " and a width" : "") + " in mm."); return; }
+  cutPiece(s.id, L, W, f.name.value.trim() || undefined);
+  f.name.value = "";
+});
+$("#w-stock").addEventListener("click", e => {
+  const b = e.target.closest("[data-del-stock]"); if (!b) return;
+  D.stock = D.stock.filter(s => s.id !== b.dataset.delStock); renderWood(); commit();
+});
+$("#w-newstock").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.currentTarget, kind = f.kind.value;
+  const t = num(f.t.value, 1), w = num(f.w.value, 1), l = num(f.l.value, 1);
+  if (!f.sname.value.trim() || !t || !w || !l) { toast("Fill in a name and all three sizes."); return; }
+  D.stock.push({ id: uid(), name: f.sname.value.trim(), kind, t, w, l, color: f.color.value, note: "" });
+  f.reset(); renderWood(); commit(); toast("Added to the wood list.");
+});
+$("#w-newstock [name=kind]").addEventListener("change", e => {
+  const sheet = e.target.value === "sheet";
+  $("#w-newstock .lw").textContent = sheet ? "Sheet width" : "Section width";
+});
+
+// ---------------- panel: lists ----------------
+function renderLists() {
+  const row = it => `<li data-sel="${it.id}" class="${it.id === selId ? "on" : ""} ${issues.has(it.id) ? "bad" : ""}"><b>${esc(it.name)}</b><small>${esc(fmtDims(it))}${it.kind === "piece" ? " · " + esc(stockOf(it)?.name || "?") : ""}</small></li>`;
+  const pieces = D.items.filter(i => i.kind === "piece"), obst = D.items.filter(i => i.kind !== "piece");
+  $("#w-pieces").innerHTML = pieces.length ? pieces.map(row).join("") : `<li class="empty">Nothing cut yet.</li>`;
+  $("#w-obst").innerHTML = obst.length ? obst.map(row).join("") : `<li class="empty">No obstacles yet: add the things in the way, like a boiler, a pipe or a window sill.</li>`;
+  $("#w-count").textContent = `${pieces.length} piece${pieces.length === 1 ? "" : "s"}`;
+}
+root.addEventListener("click", e => { const li = e.target.closest("[data-sel]"); if (li) { select(li.dataset.sel); view("sel"); } });
+
+// ---------------- panel: piece (inspector) ----------------
+function renderInspector(positionsOnly = false) {
+  const it = selItem(), box = $("#w-insp");
+  if (!it) { box.innerHTML = `<p class="hint">Click a piece in the view or in a list to change it. Cut a new one on the Wood tab.</p>`; return; }
+  if (positionsOnly) { ["px", "py", "pz"].forEach((k, a) => { const el = box.querySelector(`[name=${k}]`); if (el && document.activeElement !== el) el.value = r1(it.pos[a]); }); renderGaps(it); renderIssues(it); return; }
+  const s = it.kind === "piece" ? stockOf(it) : null;
+  let size = "";
+  if (it.kind === "piece") size = `<div class="row3"><label>Length<input name="L" inputmode="decimal" value="${r1(it.dims[0])}"></label>
+      ${s && s.kind === "sheet" ? `<label>Width<input name="W" inputmode="decimal" value="${r1(it.dims[1])}"></label>` : `<label>Width<input value="${r1(it.dims[1])}" disabled></label>`}
+      <label>Thickness<input value="${r1(it.dims[2])}" disabled></label></div>
+      <label>Wood<select name="stock">${D.stock.map(x => `<option value="${x.id}" ${x.id === it.stock ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`;
+  else if (it.kind === "box") size = `<div class="row3">${["Along the wall", "Up", "Out"].map((t, a) => `<label>${t}<input name="s${a}" inputmode="decimal" value="${r1(it.size[a])}"></label>`).join("")}</div>`;
+  else size = `<div class="row3"><label>Diameter<input name="dia" inputmode="decimal" value="${r1(it.dia)}"></label><label>Length<input name="len" inputmode="decimal" value="${r1(it.len)}"></label>
+      <label>Runs<select name="axis"><option value="0">along the wall</option><option value="1">up</option><option value="2">out</option></select></label></div>`;
+  box.innerHTML = `<form id="w-iform" autocomplete="off">
+    <label>Name<input name="name" value="${esc(it.name)}"></label>
+    ${size}
+    <fieldset><legend>Position of its corner nearest the left wall, floor and back wall</legend><div class="row3">
+      <label>From the left wall<input name="px" inputmode="decimal" value="${r1(it.pos[0])}"></label>
+      <label>Off the floor<input name="py" inputmode="decimal" value="${r1(it.pos[1])}"></label>
+      <label>From the back wall<input name="pz" inputmode="decimal" value="${r1(it.pos[2])}"></label></div>
+      <p class="gaps"></p></fieldset>
+    <div class="btns">
+      <button type="button" data-turn="1" title="Quarter turn around the up axis (R)">⟲ Turn</button>
+      <button type="button" data-turn="0" title="Tip it over towards you (T)">⤵ Tip</button>
+      <button type="button" data-turn="2" title="Roll it on its side (Y)">↻ Roll</button>
+      <button type="button" data-do="drop" title="Let it fall onto what's below (D)">↓ Drop</button>
+      <button type="button" data-do="back" title="Push it against the back wall">⇡ To back wall</button>
+      <button type="button" data-do="dup" title="Copy (Ctrl+D)">⧉ Copy</button>
+      <button type="button" data-do="del" class="del" title="Delete (Del)">Delete</button>
+    </div>
+    <ul class="issues"></ul>
+  </form>`;
+  if (it.kind === "pipe") box.querySelector("[name=axis]").value = String(it.axis);
+  renderGaps(it); renderIssues(it);
+}
+function renderGaps(it) {
+  const b = boundsOf(it), R = D.room, el = $("#w-insp .gaps");
+  if (el) el.textContent = `To the right wall ${r1(R.w - b[0][1])} · to the ceiling ${r1(Math.min(...[b[0][0], b[0][1]].flatMap(x => [b[2][0], b[2][1]].map(z => hAt(x, z)))) - b[1][1])} · front edge ${r1(b[2][1])} from the back wall`;
+}
+function renderIssues(it) {
+  const el = $("#w-insp .issues");
+  if (el) el.innerHTML = (issues.get(it.id) || []).map(m => `<li>${esc(m)}</li>`).join("");
+}
+$("#w-insp").addEventListener("change", e => {
+  const it = selItem(); if (!it) return;
+  const n = e.target.name, v = e.target.value;
+  if (n === "name") it.name = v.trim() || it.name;
+  else if (n === "L") { const x = num(v, 1); if (x) it.dims[0] = x; }
+  else if (n === "W") { const x = num(v, 1); if (x) it.dims[1] = x; }
+  else if (n === "stock") { const s = D.stock.find(x => x.id === v); it.stock = v; it.dims[2] = s.t; if (s.kind === "timber") it.dims[1] = s.w; }
+  else if (/^s\d$/.test(n)) { const x = num(v, 1); if (x) it.size[+n[1]] = x; }
+  else if (n === "dia" || n === "len") { const x = num(v, 1); if (x) it[n] = x; }
+  else if (n === "axis") it.axis = +v;
+  else if (["px", "py", "pz"].includes(n)) { const x = num(v, -100000); if (x !== null) it.pos["xyz".indexOf(n[1])] = x; }
+  syncAll(); renderInspector(); renderLists(); commit();
+});
+$("#w-insp").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const it = selItem(); if (!it) return;
+  if (b.dataset.turn) turn(it, +b.dataset.turn);
+  else act(b.dataset.do);
+  syncAll(); renderInspector(); renderLists(); commit();
+});
+function act(what) {
+  const it = selItem(); if (!it) return;
+  if (what === "drop") it.pos[1] = dropY(it);
+  else if (what === "back") it.pos[2] = 0;
+  else if (what === "dup") {
+    const c = JSON.parse(JSON.stringify(it)); c.id = uid(); c.name = nextName(it.name.replace(/ \d+$/, ""));
+    const s = sizeOf(it); c.pos[0] = Math.min(D.room.w - s[0], it.pos[0] + s[0] + 20);
+    if (c.pos[0] < it.pos[0] + s[0]) c.pos[1] = it.pos[1] + s[1];
+    D.items.push(c); selId = c.id;
+  } else if (what === "del") { D.items = D.items.filter(i => i.id !== it.id); selId = null; }
+}
+
+// ---------------- panel: file ----------------
+function renderFile() {
+  const all = LS.all(); all[D.id] = D;
+  $("#w-dname").value = D.name;
+  $("#w-designs").innerHTML = Object.values(all).sort((a, b) => b.updated - a.updated)
+    .map(d => `<option value="${d.id}" ${d.id === D.id ? "selected" : ""}>${esc(d.name)}</option>`).join("");
+  $("[data-act=save-folder]").hidden = !window.showSaveFilePicker;
+}
+$("#w-dname").addEventListener("change", e => { D.name = e.target.value.trim() || D.name; commit(); renderFile(); renderTitle(); });
+$("#w-designs").addEventListener("change", e => { const d = LS.all()[e.target.value]; if (d) loadDesign(d); });
+$("[data-act=new]").addEventListener("click", () => loadDesign(newDesign(prompt("Name for the new design?", "New room") || "New room")));
+$("[data-act=copy-design]").addEventListener("click", () => { const c = JSON.parse(JSON.stringify(D)); c.id = uid(); c.name = D.name + " (copy)"; loadDesign(c); });
+$("[data-act=del-design]").addEventListener("click", () => {
+  if (!confirm(`Delete "${D.name}" from this browser? Export it first if you want to keep it.`)) return;
+  LS.drop(D.id);
+  const rest = Object.values(LS.all()).sort((a, b) => b.updated - a.updated);
+  loadDesign(rest[0] || newDesign("My first room"));
+});
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "design";
+$("[data-act=export]").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], { type: "application/json" }));
+  a.download = `${slug(D.name)}.workshop.json`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+let fileHandle = null;
+$("[data-act=save-folder]").addEventListener("click", async () => {
+  try {
+    if (!fileHandle) fileHandle = await window.showSaveFilePicker({ suggestedName: `${slug(D.name)}.workshop.json`, types: [{ description: "Workshop design", accept: { "application/json": [".json"] } }] });
+    const w = await fileHandle.createWritable(); await w.write(JSON.stringify(D, null, 1)); await w.close();
+    toast(`Saved to ${fileHandle.name}`);
+  } catch (e) { if (e.name !== "AbortError") toast("Couldn't save the file: " + e.message); }
+});
+$("[data-act=import]").addEventListener("click", () => $("#w-file").click());
+$("#w-file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.format !== "workshop/1" || !d.room || !Array.isArray(d.items)) throw new Error("not a workshop design");
+    if (LS.all()[d.id] && !confirm(`"${d.name}" is already in this browser. Replace it with the file?`)) d.id = uid();
+    loadDesign(d); toast(`Opened ${f.name}`);
+  } catch (err) { toast("Couldn't open that file: " + err.message); }
+  e.target.value = "";
+});
+
+// ---------------- toolbar, keys, toast ----------------
+function setToggle(k, v) {
+  ui[k] = v;
+  const b = root.querySelector(`[data-t="${k}"]`); if (b) b.setAttribute("aria-pressed", String(v));
+  if (k === "ceiling" && ceilMesh) ceilMesh.visible = v;
+  if (k === "person") person.visible = v;
+  if (k === "measure") { root.classList.toggle("measuring", v); clearMeasure(); }
+}
+root.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => setToggle(b.dataset.t, !ui[b.dataset.t])));
+root.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => view(b.dataset.view)));
+$("#w-grid").addEventListener("change", e => { ui.grid = +e.target.value; });
+$("[data-act=undo]").addEventListener("click", undo);
+$("[data-act=redo]").addEventListener("click", redo);
+let toastT;
+function toast(msg) { const t = $("#w-toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500); }
+addEventListener("keydown", e => {
+  if (e.target.closest("input, select, textarea")) { if (e.key === "Enter" && e.target.matches("input")) e.target.blur(); return; }
+  const mod = e.metaKey || e.ctrlKey, k = e.key;
+  if (mod && (k === "z" || k === "Z")) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && k === "y") { e.preventDefault(); redo(); return; }
+  if (k === "m" || k === "M") { setToggle("measure", !ui.measure); return; }
+  if (k === "Escape") { if (ui.measure) clearMeasure(); else select(null); return; }
+  const it = selItem(); if (!it) return;
+  const step = e.shiftKey ? 100 : e.altKey ? 1 : 10;
+  const nudge = { ArrowLeft: [0, -step], ArrowRight: [0, step], ArrowUp: [2, -step], ArrowDown: [2, step], PageUp: [1, step], PageDown: [1, -step] }[k];
+  if (nudge) { e.preventDefault(); it.pos[nudge[0]] = Math.max(nudge[0] === 1 ? 0 : -1e6, it.pos[nudge[0]] + nudge[1]); }
+  else if (mod && (k === "d" || k === "D")) { e.preventDefault(); act("dup"); }
+  else if (k === "Delete" || k === "Backspace") { e.preventDefault(); act("del"); }
+  else if (k === "r" || k === "R") turn(it, 1);
+  else if (k === "t" || k === "T") turn(it, 0);
+  else if (k === "y" || k === "Y") turn(it, 2);
+  else if (k === "d" || k === "D") act("drop");
+  else if (k === "f" || k === "F") { view("sel"); return; }
+  else return;
+  syncAll(); renderInspector(); renderLists(); commit();
+});
+
+// ---------------- loop ----------------
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function tick(now) {
+  if (camTw) {
+    const t = Math.min(1, (now - camTw.start) / camTw.dur), e = ease(t);
+    camera.position.lerpVectors(camTw.p0, camTw.p1, e);
+    controls.target.lerpVectors(camTw.t0, camTw.t1, e);
+    if (t >= 1) camTw = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  placeLabels();
+  requestAnimationFrame(tick);
+}
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+function renderTitle() { $("#w-title").textContent = D.name; document.title = `Workshop · ${D.name}`; }
+function renderAll() { renderTitle(); renderRoom(); renderWood(); renderLists(); renderInspector(); renderFile(); }
+buildRoom(); syncAll(); renderAll(); setTab("room");
+Object.keys(ui).forEach(k => { if (typeof ui[k] === "boolean") setToggle(k, ui[k]); });
+{ // first view, no animation
+  view("3d"); camera.position.copy(camTw.p1); controls.target.copy(camTw.t1); camTw = null;
+}
+LS.put(D);
+root.classList.add("w-ready");
+requestAnimationFrame(tick);
+window.workshop = { get D() { return D; }, select, view, cutPiece, syncAll, commit };   // for the browser console
+
+const nav = document.querySelector(".site-nav");
+const setNav = () => document.documentElement.style.setProperty("--nav-h", (nav ? nav.offsetHeight : 0) + "px");
+setNav(); addEventListener("resize", setNav);

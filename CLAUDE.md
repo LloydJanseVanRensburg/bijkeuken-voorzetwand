@@ -17,4 +17,5 @@ A static site (GitHub Pages, repo `bijkeuken-voorzetwand`) documenting a DIY bui
 ## 3D build tool
 - `builder.html` is meant for every future home project, not just the bijkeuken. Each build is a data file in `projects/` (format in `projects/README.md`), registered in `projects/index.js`. Add new builds as project files; don't copy the tool.
 - Project files are 1:1: millimetres, room coordinates (x along the wall, y up, z out from the wall face), every part placed where it ends up when finished. Keep their numbers identical to the written plan and cut list for that project.
+- `workshop.html` is the free-design page (stage 1 of 3: room and boards; next are a cut list with sheet layouts, then build order that exports a `projects/` file for `builder.html`). Its designs are `.workshop.json` files (`format: "workshop/1"`): `room {w, d, h, slope, h1, walls}`, `stock []`, `items []` where a piece is `{kind: "piece", stock, dims: [L, W, T], axes: [axis of L, W, T], pos: [x, y, z]}` (pos = corner nearest the left wall, floor and back wall), and obstacles are `kind: "box"` or `"pipe"`.
 

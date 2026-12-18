@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap">
+<style>
+/* Workshop: set up a room at real size and design with boards. */
+
+/* 3D build tool: a project's build steps at real size. Same workshop look as the other pages. */
+:root {
+  --paper: #eef1f4; --sheet: #ffffff; --ink: #1b2430; --ink-soft: #566273; --line: #cfd6de;
+  --marker: #1f56c9; --timber: #e3c48e; --timber-edge: #a9874d; --brick: #b98a78; --hatch: #f2d9a8;
+  --fix: #c2410c; --done: #2f8a4c;
+  --w1: #ffffff; --w2: #e3e8ee; --w3: #f3f5f8;
+  --n1: #d9e4fb; --n2: #bdd0f6; --n3: #e9effd;
+  --steel: #9aa7b5; --wall1: #e7e2d8; --wall2: #d9d3c6; --wall3: #efebe4;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #12171e; --sheet: #1a212b; --ink: #e6ebf1; --ink-soft: #9aa6b5; --line: #2e3845;
+    --marker: #7da6ff; --timber: #8a6c3f; --timber-edge: #c9a56a; --brick: #7a5446; --hatch: #4a3c22;
+    --fix: #fb923c; --done: #5cc27e;
+    --w1: #2a3340; --w2: #1f2731; --w3: #333d4b;
+    --n1: #22396a; --n2: #1a2e57; --n3: #2b4680;
+    --steel: #6b7887; --wall1: #2b2924; --wall2: #24221e; --wall3: #33302a;
+  }
+}
+
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 24px; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; line-height: 1.1; }
+a { color: var(--marker); }
+button, input, select { font: inherit; color: inherit; }
+.eyebrow { font: 600 .72rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--marker); }
+
+#workshop { max-width: 1700px; margin: 0 auto; display: grid; gap: 12px; }
+.w-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 20px; }
+.w-top .t { display: grid; gap: 6px; }
+.w-top h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 700; }
+.w-top small { color: var(--ink-soft); font: 500 .78rem/1 var(--f-mono); }
+.w-main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 12px;
+  height: calc(100vh - var(--nav-h, 60px) - 130px); height: calc(100dvh - var(--nav-h, 60px) - 130px); min-height: 540px; }
+.w-view { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: radial-gradient(ellipse at 50% 25%, var(--sheet), var(--paper)); min-height: 0; }
+.w-stage { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+.w-stage:active { cursor: grabbing; }
+.measuring .w-stage { cursor: crosshair; }
+.w-stage canvas { display: block; width: 100% !important; height: 100% !important; outline: none; }
+.w-view::after { content: "Loading 3D…"; position: absolute; inset: 0; display: grid; place-content: center; font: 600 .85rem var(--f-mono); color: var(--ink-soft); pointer-events: none; }
+.w-ready .w-view::after, .w-fail .w-view::after { content: none; }
+.w-fail-msg { display: none; position: absolute; inset: 0; place-content: center; padding: 20px; text-align: center; color: var(--ink-soft); }
+.w-fail .w-fail-msg { display: grid; }
+.w-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lbl { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; }
+.lbl.name { font: 600 .72rem/1 var(--f-mono); padding: 3px 5px; border-radius: 4px; background: color-mix(in srgb, var(--sheet) 85%, transparent); color: var(--ink-soft); border: 1px solid var(--line); }
+.lbl.name.sel { color: var(--sheet); background: var(--marker); border-color: var(--marker); }
+.lbl.name.bad { color: var(--fix); border-color: var(--fix); }
+.lbl.name.sel.bad { color: #fff; background: var(--fix); }
+.lbl.dim { font: 700 .8rem/1 var(--f-mono); padding: 3px 5px; border-radius: 4px; background: var(--ink); color: var(--paper); }
+.lbl.dim.meas { background: var(--fix); color: #fff; font-size: .9rem; }
+.lbl.rdim { font: 600 .72rem/1 var(--f-mono); color: var(--ink-soft); padding: 2px 5px; border-radius: 3px; background: color-mix(in srgb, var(--paper) 80%, transparent); }
+.lbl.mdot { width: 10px; height: 10px; border-radius: 50%; background: var(--fix); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--fix); }
+.lbl.mdot.hover { background: transparent; }
+
+.w-tools { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none; }
+.w-tools > * { pointer-events: auto; }
+.w-tools button, .w-tools select { font: 600 .74rem/1 var(--f-mono); padding: 7px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink-soft); cursor: pointer; }
+.w-tools button[aria-pressed="true"] { color: var(--sheet); background: var(--marker); border-color: var(--marker); }
+.w-tools button[data-t="measure"][aria-pressed="true"] { background: var(--fix); border-color: var(--fix); }
+.w-tools button:hover { color: var(--ink); } .w-tools button[aria-pressed="true"]:hover { color: var(--sheet); }
+.w-tools .sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+.w-read { position: absolute; left: 10px; bottom: 34px; max-width: calc(100% - 20px); font: 500 .8rem/1.35 var(--f-mono); color: var(--ink); background: color-mix(in srgb, var(--sheet) 92%, transparent); border-radius: 6px; padding: 0 8px; pointer-events: none; }
+.w-read:not(:empty) { padding: 6px 8px; border: 1px solid var(--line); }
+.w-read b { color: var(--marker); margin-right: 4px; } .w-read em { color: var(--fix); font-style: normal; }
+.w-hint { position: absolute; left: 10px; bottom: 8px; right: 10px; font: 500 .68rem/1.3 var(--f-mono); color: var(--ink-soft); pointer-events: none; }
+#w-toast { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); background: var(--ink); color: var(--paper); font: 600 .8rem/1.3 var(--f-mono); padding: 8px 12px; border-radius: 6px; max-width: 90%; }
+
+.w-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.tabs button { border: 0; background: transparent; padding: 9px 4px; border-radius: 6px; font: 600 .8rem/1 var(--f-mono); color: var(--ink-soft); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--marker); color: var(--sheet); }
+.pane { overflow-y: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 14px; align-content: start; }
+.pane h2 { font-size: 1.25rem; font-weight: 600; }
+.pane h3 { font-size: 1.05rem; font-weight: 600; }
+.pane section { display: grid; gap: 8px; }
+.pane form, #w-insp form { display: grid; gap: 8px; }
+.pane label { display: grid; gap: 3px; font: 600 .72rem/1.2 var(--f-mono); color: var(--ink-soft); }
+.pane input:not([type=checkbox]):not([type=color]), .pane select { width: 100%; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); font: 500 .9rem var(--f-mono); color: var(--ink); min-width: 0; }
+.pane input:disabled { opacity: .6; }
+.pane input[type=color] { width: 100%; height: 34px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 0; display: grid; gap: 6px; min-width: 0; }
+legend { font: 600 .7rem/1.2 var(--f-mono); color: var(--ink-soft); padding: 0 4px; }
+.walls { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.walls label { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; }
+.hint, .gaps { margin: 0; font-size: .8rem; color: var(--ink-soft); line-height: 1.4; }
+.pbtn, .btns button { font: 600 .78rem/1 var(--f-mono); padding: 9px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; }
+.pbtn.go { background: var(--marker); border-color: var(--marker); color: var(--sheet); }
+.pbtn:hover, .btns button:hover { border-color: var(--marker); }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.btns .del { color: var(--fix); margin-left: auto; }
+.issues { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.issues li { font-size: .82rem; color: var(--fix); padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, var(--fix) 12%, transparent); }
+.list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.list li[data-sel] { display: grid; gap: 1px; padding: 7px 9px; border-radius: 6px; border: 1px solid var(--line); cursor: pointer; }
+.list li[data-sel]:hover { border-color: var(--marker); }
+.list li.on { border-color: var(--marker); background: color-mix(in srgb, var(--marker) 12%, transparent); }
+.list li.bad b { color: var(--fix); }
+.list li b { font-size: .88rem; } .list small, .stock small { font: 500 .72rem/1.3 var(--f-mono); color: var(--ink-soft); }
+.list .empty { font-size: .82rem; color: var(--ink-soft); }
+.stock { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.stock li { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; }
+.stock li i { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--line); }
+.stock li div { display: grid; } .stock li b { font-size: .86rem; }
+.stock button { border: 1px solid var(--line); background: var(--paper); border-radius: 6px; width: 26px; height: 26px; cursor: pointer; color: var(--ink-soft); }
+details summary { cursor: pointer; font: 600 .8rem/1.2 var(--f-mono); color: var(--marker); }
+details[open] summary { margin-bottom: 8px; }
+.keys { margin: 0; padding-left: 1.1em; font-size: .8rem; color: var(--ink-soft); display: grid; gap: 2px; }
+kbd { font: 600 .72rem var(--f-mono); padding: 1px 4px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); }
+
+@media (max-width: 960px) {
+  .w-main { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .w-view { height: 60vh; height: 60dvh; min-height: 360px; }
+  .w-hint { display: none; } .w-read { bottom: 8px; }
+  .pane { overflow: visible; }
+}
+
+/*nav*/
+.site-nav { position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: 1px solid var(--line);
+  margin: -28px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 28px calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+.sn-in { max-width: 1040px; margin: 0 auto; }
+.sn-top { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; padding: 12px 0 10px; }
+.sn-brand { font: 700 1.35rem/1 var(--f-display); color: var(--ink); text-decoration: none; letter-spacing: .01em; display: inline-flex; align-items: baseline; gap: 8px; }
+.sn-brand small { font: 600 .68rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.sn-parts { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+.sn-parts::-webkit-scrollbar { display: none; }
+.sn-parts a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; text-decoration: none;
+  font: 600 .9rem/1 var(--f-body); color: var(--ink-soft); border: 1px solid transparent; }
+.sn-parts a:hover { color: var(--ink); background: var(--sheet); }
+.sn-parts a[aria-current] { color: var(--ink); background: var(--sheet); border-color: var(--line); }
+.sn-parts b { display: inline-grid; place-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--line); color: var(--ink); font: 700 .7rem/1 var(--f-mono); }
+.sn-parts a[aria-current] b { background: var(--marker); color: var(--sheet); }
+.sn-sub { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); }
+.sn-sub::-webkit-scrollbar { display: none; }
+.sn-sub a { flex: 0 0 auto; padding: 10px 0 9px; text-decoration: none; font: 600 .78rem/1 var(--f-mono); color: var(--ink-soft); border-bottom: 2px solid transparent; }
+.sn-sub a:hover { color: var(--ink); }
+.sn-sub a[aria-current] { color: var(--marker); border-bottom-color: var(--marker); }
+.sn-sub .sn-lbl { color: var(--ink-soft); opacity: .7; font: 600 .7rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; padding: 11px 0 10px; flex: 0 0 auto; }
+@media (max-width: 560px) { .sn-parts { margin-left: 0; width: 100%; } .sn-brand small { display: none; } }
+@media print { .site-nav { display: none; } }
+/*/nav*/
+</style>
+</head>
+<body>
+<!--nav--><nav class="site-nav" aria-label="Site"><div class="sn-in"><div class="sn-top"><a class="sn-brand" href="./">Bijkeuken<small>build journal</small></a><div class="sn-parts"><a href="./">Journey</a><a href="wall.html"><b>1</b>Stud wall</a><a href="cupboard.html"><b>2</b>Laundry corner</a><a href="builder.html">3D build</a><a href="workshop.html" aria-current="page">Workshop</a></div></div></div></nav><!--/nav-->
+<main id="workshop">
+  <div class="w-top">
+    <div class="t"><span class="eyebrow">Workshop · real size, in mm</span><h1 id="w-title">Workshop</h1><small id="w-saved">designs are kept in this browser</small></div>
+  </div>
+  <div class="w-main">
+    <div class="w-view">
+      <div class="w-stage" aria-label="3D view of the room and the boards in it, at real size"></div>
+      <div class="w-labels"></div>
+      <p class="w-fail-msg">The 3D view needs WebGL, which this browser doesn't offer.</p>
+      <div class="w-tools" role="toolbar" aria-label="View">
+        <button type="button" data-t="measure" aria-pressed="false" title="Tape measure (M)">Measure</button>
+        <button type="button" data-t="labels" aria-pressed="true">Names</button>
+        <button type="button" data-t="ceiling" aria-pressed="true">Ceiling</button>
+        <button type="button" data-t="person" aria-pressed="true" title="A 1.80 m person for scale">Person</button>
+        <span class="sep"></span>
+        <button type="button" data-view="3d">3D</button><button type="button" data-view="front">Front</button><button type="button" data-view="top">Top</button><button type="button" data-view="side">Side</button>
+        <span class="sep"></span>
+        <select id="w-grid" title="What a dragged piece rounds to"><option value="1">snap 1 mm</option><option value="10" selected>snap 10 mm</option><option value="50">snap 50 mm</option><option value="0">no rounding</option></select>
+        <button type="button" data-act="undo" title="Undo (Ctrl/⌘ Z)">↶</button><button type="button" data-act="redo" title="Redo (Ctrl/⌘ Shift Z)">↷</button>
+      </div>
+      <div class="w-read" id="w-read" aria-live="polite"></div>
+      <div class="w-hint">Drag a piece to slide it · Shift-drag to lift it · arrows nudge 10 (Shift 100, Alt 1) · R T Y turn · D drop · F focus · M measure</div>
+      <div id="w-toast" role="status" hidden></div>
+    </div>
+    <aside class="w-panel">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="room">Room</button>
+        <button type="button" role="tab" data-tab="wood">Wood</button>
+        <button type="button" role="tab" data-tab="piece">Piece</button>
+        <button type="button" role="tab" data-tab="file">File</button>
+      </div>
+
+      <div class="pane" data-pane="room">
+        <section><h2>The room</h2><form id="w-room" autocomplete="off"></form></section>
+        <section><h3>Things in the way</h3>
+          <p class="hint">A boiler, a pipe, a window sill, a socket box: put them in so you can build around them. They're grey, and anything that runs into them turns red.</p>
+          <div class="btns"><button type="button" class="pbtn" data-act="add-box">+ Block</button><button type="button" class="pbtn" data-act="add-pipe">+ Pipe</button></div>
+          <ul class="list" id="w-obst"></ul></section>
+      </div>
+
+      <div class="pane" data-pane="wood" hidden>
+        <section><h2>Cut a piece</h2>
+          <form id="w-cut" autocomplete="off">
+            <label>Wood<select name="stock"></select></label>
+            <div class="row3"><label>Length<input name="l" inputmode="decimal" placeholder="mm"></label><label class="wfield">Width<input name="w" inputmode="decimal" placeholder="mm"></label><label>&nbsp;<span class="tinfo"></span></label></div>
+            <label>Name (optional)<input name="name" placeholder="e.g. Side left"></label>
+            <button class="pbtn go" type="submit">Cut and place it</button>
+          </form>
+          <p class="hint">It's put on the floor in the middle of the room, lying flat. Turn it and move it from there.</p></section>
+        <section><h3>Your pieces · <span id="w-count"></span></h3><ul class="list" id="w-pieces"></ul></section>
+        <section><h3>Wood list</h3><ul class="stock" id="w-stock"></ul>
+          <details><summary>+ Add your own wood</summary>
+            <form id="w-newstock" autocomplete="off">
+              <label>Name<input name="sname" placeholder="e.g. Eiken plank 20"></label>
+              <div class="row2"><label>Kind<select name="kind"><option value="sheet">sheet</option><option value="timber">timber (length only)</option></select></label><label>Colour<input type="color" name="color" value="#e2c79a"></label></div>
+              <div class="row3"><label>Thickness<input name="t" inputmode="decimal"></label><label><span class="lw">Sheet width</span><input name="w" inputmode="decimal"></label><label>Length<input name="l" inputmode="decimal"></label></div>
+              <button class="pbtn" type="submit">Add to the list</button>
+            </form></details></section>
+      </div>
+
+      <div class="pane" data-pane="piece" hidden>
+        <section><h2>Piece</h2><div id="w-insp"></div></section>
+        <details><summary>Keys</summary><ul class="keys">
+          <li>drag: slide along the floor plane · <kbd>Shift</kbd>-drag: lift or lower</li>
+          <li><kbd>←</kbd><kbd>→</kbd> along the wall · <kbd>↑</kbd><kbd>↓</kbd> to and from the back wall · <kbd>PgUp</kbd><kbd>PgDn</kbd> up and down: 10 mm, with <kbd>Shift</kbd> 100, with <kbd>Alt</kbd> 1</li>
+          <li><kbd>R</kbd> turn · <kbd>T</kbd> tip · <kbd>Y</kbd> roll · <kbd>D</kbd> drop · <kbd>F</kbd> focus</li>
+          <li><kbd>Ctrl/⌘ D</kbd> copy · <kbd>Del</kbd> delete · <kbd>Ctrl/⌘ Z</kbd> undo · <kbd>Esc</kbd> let go</li>
+        </ul></details>
+      </div>
+
+      <div class="pane" data-pane="file" hidden>
+        <section><h2>Design</h2>
+          <label>Name<input id="w-dname"></label>
+          <label>Open another<select id="w-designs"></select></label>
+          <div class="btns"><button type="button" class="pbtn" data-act="new">New</button><button type="button" class="pbtn" data-act="copy-design">Copy</button><button type="button" class="pbtn del" data-act="del-design">Delete</button></div></section>
+        <section><h3>Files</h3>
+          <p class="hint">Designs live in this browser. Export one to keep it safe, move it to another computer, or put it in the project folder so Claude can read it.</p>
+          <div class="btns"><button type="button" class="pbtn" data-act="save-folder" hidden>Save to a folder…</button><button type="button" class="pbtn" data-act="export">Export .json</button><button type="button" class="pbtn" data-act="import">Open a file…</button></div>
+          <input type="file" id="w-file" accept=".json,application/json" hidden></section>
+      </div>
+    </aside>
+  </div>
+</main>
+<script type="importmap">{"imports": {"three": "./vendor/three.module.min.js", "three/addons/": "./vendor/"}}</script>
+<script type="module" src="workshop/workshop.js"></script>
+</body>
+</html>
