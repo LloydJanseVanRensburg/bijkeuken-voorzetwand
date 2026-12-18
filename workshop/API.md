@@ -54,7 +54,7 @@ Hardware is stored as **rules**. `workshop/hardware.js` works out every hole and
 | Rule | Fields (defaults) | What it makes |
 |---|---|---|
 | `hinge` | `door`, `side`, `count` (0 = by door height: 2 up to 1000, 3 to 1600, 4 to 2200), `ends` 100, `cupIn` 22.5, `plateBack` 37 | Ø35 × 13 cups in the door's back face; 2 pilot holes per plate on the side, 37 back from its front edge, 32 apart; the hinge drawn in 3D |
-| `joint` | `a`, `b` (either order), `count` (0 = by length), `ends` 50, `gap` 300 (at most apart) | Confirmats through the face of one board into the edge of the other: Ø7 through the face, Ø5 × 45 into the edge |
+| `joint` | `a`, `b` (either order), `count` (0 = by length), `ends` 50, `gap` 300 (at most apart), `len` 50 (screw length: 7 × len) | Confirmats through the face of one board into the edge of the other: Ø7 through the face, Ø5 × (len − 5) into the edge |
 | `pins` | `piece`, `face` "+" or "−" (the side of its thickness axis), `from` (first hole from the board's bottom end; 0 = centred), `count` 12, `pitch` 32, `rows` [37] (mm from the front edge), `d` 5, `depth` 10 | Shelf-pin holes |
 | `handle` | `door`, `edge` left/right/top/bottom, `in` 40, `from` (first hole from the door's bottom or left end; 0 = centred), `c2c` 160 | Two Ø5 holes through the door, and the handle |
 | `hole` | `piece`, `off` [x, y, z] from the piece's `pos`, `dir` ("+z" = drilled towards +z), `d`, `depth` | Any single hole |

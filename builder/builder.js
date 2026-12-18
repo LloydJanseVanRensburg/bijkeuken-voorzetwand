@@ -326,14 +326,14 @@ P.items.forEach(it => {
     case "confirmat": {
       const out = it.dir[0] === "+" ? "-" + it.dir[1] : "+" + it.dir[1];
       obj.add(cylMesh(at, out, 5.5, 1.6, M.steel));
-      obj.add(cylMesh(at, it.dir, 3.5, 50, M.steel));
+      obj.add(cylMesh(at, it.dir, 3.5, it.len || 50, M.steel));
       if (it.mark) { mark = crossMark(at, it.dir); mark.userData.tip = "pencil mark: confirmat"; }
       break;
     }
     case "cap": obj.add(cylMesh(at, it.dir, 7, 3, M.white)); break;
     case "pin": obj.add(cylMesh(at, it.dir, 2.5, 16, M.steel, -8)); break;
   }
-  const tip = it.tip || { hole: `hole Ø${it.d}, ${it.depth} deep`, confirmat: "confirmat 7 × 50", cap: "cover cap", pin: "shelf pin" }[it.type] || it.type;
+  const tip = it.tip || { hole: `hole Ø${it.d}, ${it.depth} deep`, confirmat: `confirmat 7 × ${it.len || 50}`, cap: "cover cap", pin: "shelf pin" }[it.type] || it.type;
   obj.traverse(o => { if (o.isMesh) { o.userData.tip = tip; o.userData.base = o.material; o.castShadow = it.type !== "hole"; pickables.push(o); } });
   obj.position.sub(off);
   if (mark) { mark.position.sub(off); (parent ? parent.g : rigG).add(mark); }

@@ -2,7 +2,7 @@
  "format": "workshop/1",
  "id": "fridge-cupboard",
  "name": "Fridge cupboard",
- "updated": 1797608090673,
+ "updated": 1797613190402,
  "room": {
   "w": 2605,
   "d": 3400,
@@ -1364,7 +1364,7 @@
      "BR",
      "TR",
      "AC",
-     "**18×** confirmat 7 × 50",
+     "**18×** confirmat 7 × 40",
      "**4×** clamp",
      "50 spacer"
     ],
@@ -2366,28 +2366,32 @@
    "type": "joint",
    "a": "p-S2",
    "b": "p-BR",
-   "mark": "s-3"
+   "mark": "s-3",
+   "len": 40
   },
   {
    "id": "h-2",
    "type": "joint",
    "a": "p-S2",
    "b": "p-TR",
-   "mark": "s-3"
+   "mark": "s-3",
+   "len": 40
   },
   {
    "id": "h-3",
    "type": "joint",
    "a": "p-S3",
    "b": "p-BR",
-   "mark": "s-3"
+   "mark": "s-3",
+   "len": 40
   },
   {
    "id": "h-4",
    "type": "joint",
    "a": "p-S3",
    "b": "p-TR",
-   "mark": "s-3"
+   "mark": "s-3",
+   "len": 40
   },
   {
    "id": "h-5",
@@ -2395,28 +2399,32 @@
    "a": "p-S2",
    "b": "p-FL",
    "mark": "s-3",
-   "step": "s-8"
+   "step": "s-8",
+   "len": 40
   },
   {
    "id": "h-6",
    "type": "joint",
    "a": "p-S1",
    "b": "p-BL",
-   "mark": "s-3"
+   "mark": "s-3",
+   "len": 40
   },
   {
    "id": "h-7",
    "type": "joint",
    "a": "p-S1",
    "b": "p-FL",
-   "mark": "s-3"
+   "mark": "s-3",
+   "len": 40
   },
   {
    "id": "h-8",
    "type": "joint",
    "a": "p-S1",
    "b": "p-TL",
-   "mark": "s-3"
+   "mark": "s-3",
+   "len": 40
   },
   {
    "id": "h-9",
@@ -2425,7 +2433,8 @@
    "b": "p-AC",
    "ends": 100,
    "count": 3,
-   "mark": "s-3"
+   "mark": "s-3",
+   "len": 40
   },
   {
    "id": "h-10",
@@ -2434,7 +2443,8 @@
    "b": "p-AC",
    "ends": 100,
    "count": 3,
-   "mark": "s-3"
+   "mark": "s-3",
+   "len": 40
   },
   {
    "id": "h-11",

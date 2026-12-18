@@ -28,7 +28,7 @@ export const hingeCount = len => len <= 1000 ? 2 : len <= 1600 ? 3 : len <= 2200
 // defaults per rule type; a rule only stores what differs
 export const DEFAULTS = {
   hinge: { count: 0, ends: 100, cupIn: 22.5, plateBack: 37 },
-  joint: { ends: 50, gap: 300, count: 0 },
+  joint: { ends: 50, gap: 300, count: 0, len: 50 },
   pins: { face: "+", from: 0, count: 12, pitch: 32, rows: [37], d: 5, depth: 10 },
   handle: { edge: "right", in: 40, from: 0, c2c: 160 },
   hole: { off: [0, 0, 0], dir: "+z", d: 5, depth: 10 },
@@ -101,10 +101,10 @@ function joint(r, get) {
     const p = [0, 0, 0]; p[k] = at0; p[tB] = c; p[run] = v;
     out.holes.push({ on: A.id, at: p.slice(), dir, d: 7, depth: t, what: "confirmat: Ø7 through, countersunk", rule: r.id });
     const q = p.slice(); q[k] = at0 + side * t;
-    out.holes.push({ on: Bd.id, at: q, dir, d: 5, depth: 45, what: "confirmat: Ø5 into the edge", rule: r.id });
-    out.fittings.push({ type: "confirmat", on: A.id, at: p, dir });
+    out.holes.push({ on: Bd.id, at: q, dir, d: 5, depth: r.len - 5, what: "confirmat: Ø5 into the edge", rule: r.id });
+    out.fittings.push({ type: "confirmat", on: A.id, at: p, dir, len: r.len });
   });
-  out.parts["Confirmat 7 × 50"] = n;
+  out.parts[`Confirmat 7 × ${r.len}`] = n;
   return out;
 }
 

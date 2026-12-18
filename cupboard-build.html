@@ -620,7 +620,7 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
   }
   function drillTable() {
     const rows = [
-      ["Confirmat (7 × 50)", "S1", "9 · 1487 · 2291", "50 · 305 · 560", "Drill from the outside face, into BL, FL, TL"],
+      ["Confirmat (7 × 40)", "S1", "9 · 1487 · 2291", "50 · 305 · 560", "Drill from the outside face, into BL, FL, TL"],
       ["", "S2", "9 · 2291", "50 · 280 · 510", "From the left face, into BR and TR"],
       ["", "S2", "1596 · 1889 · 2182", "551", "From the left face, into AC"],
       ["", "S2", "1487", "50 · 305 · 560", "From the right face, into FL"],
@@ -654,12 +654,12 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
     b += R(Xs, 0, th, 420, "e-board") + R(Xs + th, Y0, 300, th, "e-board");
     b += T(Xs + th / 2, -22, "side", 30, "t") + T(Xs + th + 160, Y0 - 22, "panel edge", 30, "t");
     const cy = Y0 + th / 2;
-    b += PG([[Xs, cy - 22], [Xs + 14, cy - 15.5], [Xs + th, cy - 15.5], [Xs + th, cy - 11], [Xs + 50 * s, cy - 11], [Xs + 50 * s + 8, cy], [Xs + 50 * s, cy + 11], [Xs + th, cy + 11], [Xs + th, cy + 15.5], [Xs + 14, cy + 15.5], [Xs, cy + 22]], "e-board2");
-    b += PG([[Xs + 1, cy - 20], [Xs + 12, cy - 13], [Xs + 48 * s, cy - 13], [Xs + 48 * s + 10, cy], [Xs + 48 * s, cy + 13], [Xs + 12, cy + 13], [Xs + 1, cy + 20]], "e-steel");
-    for (let x = Xs + th + 6; x < Xs + 46 * s; x += 14) b += L(x, cy - 13, x + 7, cy + 13, "e-ink");
+    b += PG([[Xs, cy - 22], [Xs + 14, cy - 15.5], [Xs + th, cy - 15.5], [Xs + th, cy - 11], [Xs + 40 * s, cy - 11], [Xs + 40 * s + 8, cy], [Xs + 40 * s, cy + 11], [Xs + th, cy + 11], [Xs + th, cy + 15.5], [Xs + 14, cy + 15.5], [Xs, cy + 22]], "e-board2");
+    b += PG([[Xs + 1, cy - 20], [Xs + 12, cy - 13], [Xs + 38 * s, cy - 13], [Xs + 38 * s + 10, cy], [Xs + 38 * s, cy + 13], [Xs + 12, cy + 13], [Xs + 1, cy + 20]], "e-steel");
+    for (let x = Xs + th + 6; x < Xs + 36 * s; x += 14) b += L(x, cy - 13, x + 7, cy + 13, "e-ink");
     b += arw(Xs - 100, cy, Xs - 8, cy, 22, "e-red", "e-redf") + T(Xs - 60, cy - 30, "drill", 28, "tr");
-    b += dimH(Xs, Xs + 50 * s, cy + 110, "7 × 50", 28, true) + T(Xs + 25 * s, cy + 190, "Ø7 + countersink in the side", 24, "ts") + T(Xs + 25 * s, cy + 225, "Ø5 pilot in the panel edge", 24, "ts");
-    b += dimV(Y0, Y0 + th, Xs + 50 * s + 60, "18", 26, true);
+    b += dimH(Xs, Xs + 40 * s, cy + 110, "7 × 40", 28, true) + T(Xs + 20 * s, cy + 190, "Ø7 + countersink in the side", 24, "ts") + T(Xs + 20 * s, cy + 225, "Ø5 pilot in the panel edge", 24, "ts");
+    b += dimV(Y0, Y0 + th, Xs + 40 * s + 60, "18", 26, true);
     return svg([0, -60, 560, 450], b, "Section through a confirmat joint");
   }
 
@@ -1068,7 +1068,7 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
   ].join("");
 
   document.getElementById("hardware").innerHTML = [
-    kit(hw.confirmat, "Confirmat 7 × 50", "30×", "joins sides to panels"),
+    kit(hw.confirmat, "Confirmat 7 × 40", "30×", "joins sides to panels"),
     kit(hw.caps, "Cover caps, white", "~15×", "on the heads you can see"),
     kit(hw.s16, "Screw 4 × 16", "~90×", "into the face of the 18 mm board"),
     kit(hw.s30, "Screw 4 × 30", "~20×", "into the OSB, into V, temporary braces"),
@@ -1161,7 +1161,7 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
         "Put S3 on the other ends of BR, TR and AC and screw from its outside face: 3 into each.",
         "Drive each confirmat with the clutch low and do the last turn by hand: stop as soon as the head is flush."
       ],
-      parts: ["S2", "S3", "BR", "TR", "AC", "<b>18×</b> confirmat 7 × 50", "<b>4×</b> clamp", "50 spacer"],
+      parts: ["S2", "S3", "BR", "TR", "AC", "<b>18×</b> confirmat 7 × 40", "<b>4×</b> clamp", "50 spacer"],
       warn: "Run a finger over each joint before drilling: the front edges must be dead flush. A step there shows behind every door gap." },
 
     { ph: "B", t: "Fix the shelf FL to S2", sub: "screwed from the fridge side",

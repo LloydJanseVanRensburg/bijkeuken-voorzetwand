@@ -247,7 +247,7 @@ function drawHardware() {
     else if (f.type === "cyl") hwGroup.add(hwCyl(f.at, f.dir, f.r, f.len, hwMat[f.c] || hwMat.steel));
     else if (f.type === "cap") hwGroup.add(hwCyl(f.at, f.dir, 7, 3, hwMat.white || hwMat.steel));
     else if (f.type === "pin") hwGroup.add(hwCyl(f.at, f.dir, 2.5, 16, hwMat.steel));
-    else if (f.type === "confirmat") { const out = (f.dir[0] === "+" ? "-" : "+") + f.dir[1]; hwGroup.add(hwCyl(f.at, out, 5.5, 1.6, hwMat.steel), hwCyl(f.at, f.dir, 3.5, 50, hwMat.steel)); }
+    else if (f.type === "confirmat") { const out = (f.dir[0] === "+" ? "-" : "+") + f.dir[1]; hwGroup.add(hwCyl(f.at, out, 5.5, 1.6, hwMat.steel), hwCyl(f.at, f.dir, 3.5, f.len || 50, hwMat.steel)); }
   });
   HW.holes.forEach(h => { if (!h.what.startsWith("confirmat") && !h.what.startsWith("hinge cup")) hwGroup.add(hwCyl(h.at, h.dir, h.d / 2, 0.8, hwMat.hole, -0.5)); });
   // edge tape: a thin blue strip over each taped edge
@@ -281,7 +281,7 @@ function ruleTitle(r) {
 }
 const RULE_FIELDS = {
   hinge: [["side", "Hangs on", "piece"], ["count", "Hinges (0 = by door height)"], ["ends", "First and last from the door ends"], ["cupIn", "Cup centre from the door edge"], ["plateBack", "Plate holes from the front edge"]],
-  joint: [["count", "How many (0 = by length)"], ["ends", "First and last from the ends"], ["gap", "At most apart"]],
+  joint: [["count", "How many (0 = by length)"], ["ends", "First and last from the ends"], ["gap", "At most apart"], ["len", "Screw length (7 × …)"]],
   pins: [["face", "On the", "face"], ["from", "First hole from the board's end (0 = centred)"], ["count", "Holes per row"], ["pitch", "Every"], ["rows", "Rows, from the front edge (comma between)", "list"], ["d", "Ø"], ["depth", "Depth"]],
   handle: [["edge", "Near the", "edge"], ["in", "Holes in from that edge"], ["from", "First hole from the door's bottom or left end (0 = centred)"], ["c2c", "Hole spacing (c/c)"]],
   hole: [["d", "Ø"], ["depth", "Depth"]],

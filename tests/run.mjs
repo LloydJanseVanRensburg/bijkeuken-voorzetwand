@@ -205,7 +205,7 @@ proj.parts.forEach(p => {
 const H = hardwareOf(D);
 check(!H.problems.length, "no hardware problems: " + H.problems.join("; "));
 const parts = H.parts;
-check(parts["Confirmat 7 × 50"] === 30, "30 confirmats");
+check(parts["Confirmat 7 × 40"] === 30, "30 confirmats, 7 × 40");
 check(parts["Hinge, cup Ø35, with mounting plate"] === 10, "10 hinges");
 check(parts["Adjustable cabinet leg, 100 mm"] === 6, "6 legs (cupboard.html: 6 used)");
 check(parts["Plinth clip"] === 3, "3 plinth clips");
