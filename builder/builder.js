@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { PROJECTS } from "../projects/index.js";
+import { toProject } from "../workshop/to-project.js";
 
 const root = document.getElementById("builder");
 const stage = root.querySelector(".b-stage");
@@ -11,21 +12,40 @@ const $ = s => root.querySelector(s);
 
 // ---------------- load the project ----------------
 const params = new URLSearchParams(location.search);
-const entry = PROJECTS.find(p => p.id === params.get("p")) || PROJECTS[0];
-let P;
+// Workshop designs live in this browser; ?w=<design id> turns one into a project on the fly.
+const wsDesigns = (() => { try { return JSON.parse(localStorage.getItem("workshop:designs") || "{}"); } catch (e) { return {}; } })();
+const wsId = params.get("w");
+let entry, P;
 try {
-  P = (await import(`../projects/${entry.id}.js`)).default;
+  if (wsId) {
+    if (!wsDesigns[wsId]) throw new Error("that Workshop design isn't in this browser");
+    P = toProject(wsDesigns[wsId]);
+    entry = { id: P.id, title: P.title };
+  } else {
+    entry = PROJECTS.find(p => p.id === params.get("p")) || PROJECTS[0];
+    P = (await import(`../projects/${entry.id}.js`)).default;
+  }
 } catch (e) {
   root.classList.add("b-fail");
-  $(".b-fail-msg").textContent = `Couldn't load the project "${entry.id}": ${e.message}`;
+  $(".b-fail-msg").textContent = `Couldn't load the project: ${e.message}`;
   throw e;
 }
 document.title = `3D build · ${P.title}`;
 $("#b-title").textContent = P.title;
 $("#b-place").textContent = P.place || "";
 const sel = $("#b-proj");
-PROJECTS.forEach(p => sel.add(new Option(p.title, p.id, false, p.id === entry.id)));
-sel.addEventListener("change", () => { location.href = `?p=${sel.value}`; });
+PROJECTS.forEach(p => sel.add(new Option(p.title, "p:" + p.id, false, !wsId && p.id === entry.id)));
+const wsList = Object.values(wsDesigns).filter(d => (d.items || []).some(i => i.kind === "piece")).sort((a, b) => b.updated - a.updated);
+if (wsList.length) {
+  const g = document.createElement("optgroup"); g.label = "Workshop designs";
+  wsList.forEach(d => g.appendChild(new Option(d.name, "w:" + d.id, false, d.id === wsId)));
+  sel.appendChild(g);
+}
+sel.addEventListener("change", () => { const [k, id] = [sel.value.slice(0, 1), sel.value.slice(2)]; location.href = k === "w" ? `?w=${encodeURIComponent(id)}` : `?p=${id}`; });
+if (wsId) {
+  $("#b-links").insertAdjacentHTML("beforeend", `<a href="workshop.html">Edit in the Workshop</a>`);
+  document.querySelectorAll(".sn-sub a[aria-current]").forEach(a => a.removeAttribute("aria-current"));   // not the fridge cupboard
+}
 const links = $("#b-links");
 if (P.guide) links.insertAdjacentHTML("beforeend", `<a href="${P.guide}">Written guide</a>`);
 if (P.plan) links.insertAdjacentHTML("beforeend", `<a href="${P.plan}">Plan & cut list</a>`);
@@ -104,7 +124,21 @@ scene.add(grid);
 
 const pickables = [floor];
 const snapBoxes = [];          // {obj, box} model boxes you can snap the tape measure to
+// a flat four-cornered face that shows only from the side `inward` points to
+function quadMesh(pts, inward, mat) {
+  const p = pts.map(a => V3(...a));
+  const g = new THREE.BufferGeometry().setFromPoints([p[0], p[1], p[2], p[0], p[2], p[3]]);
+  g.computeVertexNormals();
+  if (V3().fromBufferAttribute(g.attributes.normal, 0).dot(V3(...inward)) < 0) { g.setFromPoints([p[0], p[2], p[1], p[0], p[3], p[2]]); g.computeVertexNormals(); }
+  return new THREE.Mesh(g, mat);
+}
 (P.room?.walls || []).forEach(w => {
+  if (w.quad) {
+    const m = quadMesh(w.quad, w.inward, std(COL[w.c] || COL.osb));
+    m.receiveShadow = true; m.userData.tip = w.name;
+    scene.add(m); pickables.push(m);
+    return;
+  }
   const [a0, a1, y0, y1] = w.span;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(a1 - a0, y1 - y0), std(COL[w.c] || COL.osb, { side: THREE.FrontSide }));
   if (w.plane === "z") m.position.set((a0 + a1) / 2, (y0 + y1) / 2, w.at);
@@ -114,7 +148,14 @@ const snapBoxes = [];          // {obj, box} model boxes you can snap the tape m
   scene.add(m); pickables.push(m);
 });
 let ceiling = null;
-if (P.room?.ceiling) {
+if (P.room?.ceiling?.quad) {
+  const c = P.room.ceiling;
+  ceiling = new THREE.Group();
+  ceiling.add(quadMesh(c.quad, [0, -1, 0], std(COL.ceiling, { transparent: true, opacity: 0.3, depthWrite: false })));
+  ceiling.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...c.quad, c.quad[0]].map(a => V3(...a))), new THREE.LineBasicMaterial({ color: COL.ceiling })));
+  ceiling.userData.label = { text: c.label, at: V3(...c.quad[0]).add(V3(150, 0, 150)) };
+  scene.add(ceiling);
+} else if (P.room?.ceiling) {
   const c = P.room.ceiling, [x0, x1, z0, z1] = c.span;
   ceiling = new THREE.Group();
   const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), std(COL.ceiling, { transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }));
@@ -127,7 +168,14 @@ if (P.room?.ceiling) {
   scene.add(ceiling);
 }
 const context = (P.room?.context || []).map(c => {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(...boxSize(c.box).toArray()), M.context);
+  const sz = boxSize(c.box);
+  let geo = new THREE.BoxGeometry(sz.x, sz.y, sz.z);
+  if (c.pipe != null) {            // a pipe along axis c.pipe (0 x, 1 y, 2 z), filling its box
+    geo = new THREE.CylinderGeometry(0.5, 0.5, 1, 24);
+    if (c.pipe === 0) geo.rotateZ(Math.PI / 2); if (c.pipe === 2) geo.rotateX(Math.PI / 2);
+    geo.scale(sz.x, sz.y, sz.z);
+  }
+  const m = new THREE.Mesh(geo, M.context);
   m.position.copy(boxMid(c.box));
   m.castShadow = m.receiveShadow = true;
   m.userData.tip = c.name;
@@ -325,10 +373,11 @@ function placeLabels() {
   });
 }
 const ui = { labels: true, dims: true, measure: false, xray: false, ghost: false, person: true, ceiling: false };
-parts.forEach(st => label(st.p.id, "part", v => v.setFromMatrixPosition(st.g.matrix), () => ui.labels, st.mesh.userData.tip));
+const escH = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+parts.forEach(st => label(escH(st.p.id), "part", v => v.setFromMatrixPosition(st.g.matrix), () => ui.labels, st.mesh.userData.tip));
 if (ceiling) label(ceiling.userData.label.text, "note", v => v.copy(ceiling.userData.label.at), () => ui.ceiling);
 label("1.80 m", "note", v => v.set(person.position.x, 1880, person.position.z), () => ui.person);
-context.forEach(({ c, m }) => label(c.name, "ctx", v => v.copy(m.position).setY(Math.min(m.position.y * 2 - 80, 900)), () => ui.labels && m.visible));
+context.forEach(({ c, m }) => label(escH(c.name), "ctx", v => v.copy(m.position).setY(Math.min(m.position.y * 2 - 80, 900)), () => ui.labels && m.visible));
 
 // ---------------- per-step extras: dimensions, notes, arcs ----------------
 let extras = [], extraLabels = [];
@@ -429,7 +478,7 @@ function applyStep(n, animate) {
   frameCamera(s, n, finalRig, animate && prev);
   syncNow();
   renderPanel();
-  history.replaceState(null, "", `?p=${entry.id}#${n}`);
+  history.replaceState(null, "", `${wsId ? `?w=${encodeURIComponent(wsId)}` : `?p=${entry.id}`}#${n}`);
 }
 
 function syncNow() {

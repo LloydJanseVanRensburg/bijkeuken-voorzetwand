@@ -85,7 +85,7 @@ button, input, select { font: inherit; color: inherit; }
 #w-toast { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); background: var(--ink); color: var(--paper); font: 600 .8rem/1.3 var(--f-mono); padding: 8px 12px; border-radius: 6px; max-width: 90%; }
 
 .w-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0; }
-.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
 .tabs button { border: 0; background: transparent; padding: 9px 4px; border-radius: 6px; font: 600 .8rem/1 var(--f-mono); color: var(--ink-soft); cursor: pointer; }
 .tabs button[aria-selected="true"] { background: var(--marker); color: var(--sheet); }
 .pane { overflow-y: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 14px; align-content: start; }
@@ -127,6 +127,34 @@ details summary { cursor: pointer; font: 600 .8rem/1.2 var(--f-mono); color: var
 details[open] summary { margin-bottom: 8px; }
 .keys { margin: 0; padding-left: 1.1em; font-size: .8rem; color: var(--ink-soft); display: grid; gap: 2px; }
 kbd { font: 600 .72rem var(--f-mono); padding: 1px 4px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); }
+
+/* file tab */
+.site { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.site li { display: flex; align-items: baseline; gap: 8px; }
+.site small { font-size: .74rem; color: var(--ink-soft); }
+.linkish { border: 0; background: none; padding: 0; color: var(--marker); font: 600 .88rem var(--f-body); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+#w-text { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 400 .72rem/1.4 var(--f-mono); resize: vertical; }
+
+/* steps */
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.steps .empty { font-size: .82rem; color: var(--ink-soft); }
+.stp { border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: grid; gap: 6px; cursor: pointer; }
+.stp.on { border-color: var(--marker); background: color-mix(in srgb, var(--marker) 9%, transparent); }
+.stp .sh { display: grid; grid-template-columns: 26px 1fr repeat(3, 26px); gap: 4px; align-items: center; }
+.stp .no { display: grid; place-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--line); font: 700 .75rem var(--f-mono); }
+.stp.on .no { background: var(--marker); color: var(--sheet); }
+.stp .sh input { padding: 5px 7px !important; font-weight: 600 !important; }
+.stp .sh button { height: 26px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); cursor: pointer; color: var(--ink-soft); padding: 0; }
+.stp .sh button:disabled { opacity: .3; cursor: default; }
+.stp textarea { width: 100%; resize: vertical; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); font: 400 .85rem/1.4 var(--f-body); color: var(--ink); }
+.stp:not(.on) textarea:placeholder-shown { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips small { font-size: .78rem; color: var(--ink-soft); }
+.chip { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); overflow: hidden; }
+.chip button { border: 0; background: none; font: 600 .74rem/1 var(--f-mono); padding: 5px 7px; cursor: pointer; color: var(--ink); }
+.chip button + button { border-left: 1px solid var(--line); color: var(--ink-soft); padding: 5px 6px; }
+.chip button:hover { color: var(--marker); }
+code { font: 500 .8em var(--f-mono); }
 
 /* cut list */
 .buy, .cl { width: 100%; border-collapse: collapse; font-size: .82rem; }
@@ -239,6 +267,7 @@ svg.cs { display: block; width: 100%; height: auto; }
         <button type="button" role="tab" data-tab="wood">Wood</button>
         <button type="button" role="tab" data-tab="piece">Piece</button>
         <button type="button" role="tab" data-tab="cuts">Cuts</button>
+        <button type="button" role="tab" data-tab="steps">Steps</button>
         <button type="button" role="tab" data-tab="file">File</button>
       </div>
 
@@ -292,6 +321,17 @@ svg.cs { display: block; width: 100%; height: auto; }
         <div id="w-cuts"></div>
       </div>
 
+      <div class="pane" data-pane="steps" hidden>
+        <section><h2>Build order</h2>
+          <p class="hint">Click a step, then click pieces in the view to put them in it (click again to take one out). The view shows the build up to that step: done in white, this step in blue, the rest faint.</p>
+          <div class="btns"><button type="button" class="pbtn" data-act="add-step">+ Step</button><button type="button" class="pbtn" data-act="suggest" title="Puts the pieces not in a step yet into steps, from the floor up">Suggest an order</button></div>
+          <ol class="steps" id="w-steps"></ol></section>
+        <section><h3>Not in a step yet · <span id="w-loose-n"></span></h3><div class="chips" id="w-loose"></div></section>
+        <section><h3>Play it</h3>
+          <div class="btns"><button type="button" class="pbtn go" data-act="open-build">Open in 3D build ↗</button><button type="button" class="pbtn" data-act="export-project">Export project file</button></div>
+          <p class="hint">3D build plays the steps with the pieces flying in from the floor, the tape measure and Mark done. The project file is for keeping a finished build on the site: put it in <code>projects/</code> (or ask Claude to).</p></section>
+      </div>
+
       <div class="pane" data-pane="file" hidden>
         <section><h2>Design</h2>
           <label>Name<input id="w-dname"></label>
@@ -301,6 +341,15 @@ svg.cs { display: block; width: 100%; height: auto; }
           <p class="hint">Designs live in this browser. Export one to keep it safe, move it to another computer, or put it in the project folder so Claude can read it.</p>
           <div class="btns"><button type="button" class="pbtn" data-act="save-folder" hidden>Save to a folder…</button><button type="button" class="pbtn" data-act="export">Export .json</button><button type="button" class="pbtn" data-act="import">Open a file…</button></div>
           <input type="file" id="w-file" accept=".json,application/json" hidden></section>
+        <section><h3>On the site</h3>
+          <p class="hint">Designs kept in the project's <code>designs/</code> folder. If Claude changed the file it opens the new version; if you changed it here, your copy wins until you load the site version.</p>
+          <ul class="site" id="w-site"></ul>
+          <div class="btns"><button type="button" class="pbtn" data-act="site-reload" hidden>Load the site version</button></div></section>
+        <section><h3>As text, for Claude</h3>
+          <p class="hint">Copy the design as text to paste into a chat. When an answer comes back with a changed design, paste it here and apply it.</p>
+          <div class="btns"><button type="button" class="pbtn go" data-act="text-copy">Copy for Claude</button><button type="button" class="pbtn" data-act="text-show">Paste or edit the text…</button></div>
+          <div id="w-textbox" hidden><textarea id="w-text" rows="10" spellcheck="false"></textarea>
+            <div class="btns"><button type="button" class="pbtn go" data-act="text-apply">Apply</button><button type="button" class="pbtn" data-act="text-close">Close</button></div></div></section>
       </div>
     </aside>
   </div>

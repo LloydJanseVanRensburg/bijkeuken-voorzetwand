@@ -1,0 +1,680 @@
+{
+ "format": "workshop/1",
+ "id": "fridge-cupboard",
+ "name": "Fridge cupboard",
+ "updated": 1797605798909,
+ "room": {
+  "w": 2605,
+  "d": 3400,
+  "h": 2450,
+  "slope": "none",
+  "h1": 2450,
+  "walls": {
+   "back": true,
+   "left": true,
+   "right": false,
+   "front": false
+  }
+ },
+ "stock": [
+  {
+   "id": "spaan-wit-18",
+   "name": "Spaanplaat wit 18",
+   "kind": "sheet",
+   "t": 18,
+   "w": 1250,
+   "l": 2500,
+   "color": "#f2f1ec",
+   "note": "as bought: 4 sheets"
+  },
+  {
+   "id": "meubelpaneel-wit-18",
+   "name": "Meubelpaneel wit 18",
+   "kind": "sheet",
+   "t": 18,
+   "w": 300,
+   "l": 2500,
+   "color": "#f6f5f1",
+   "note": "as bought: 1 board, for P and V"
+  },
+  {
+   "id": "vuren-44x94",
+   "name": "Vuren 44 × 94",
+   "kind": "timber",
+   "t": 44,
+   "w": 94,
+   "l": 3000,
+   "color": "#e9d2a0",
+   "note": "as bought for the stud wall"
+  },
+  {
+   "id": "lat-22x44",
+   "name": "Vuren lat 22 × 44",
+   "kind": "timber",
+   "t": 22,
+   "w": 44,
+   "l": 2400,
+   "color": "#eed9ad",
+   "note": "typical size: check on the shelf"
+  }
+ ],
+ "items": [
+  {
+   "id": "p-S1",
+   "kind": "piece",
+   "name": "S1",
+   "note": "Side · exterior-wall side",
+   "stock": "spaan-wit-18",
+   "dims": [
+    2300,
+    610,
+    18
+   ],
+   "axes": [
+    1,
+    2,
+    0
+   ],
+   "pos": [
+    50,
+    100,
+    0
+   ]
+  },
+  {
+   "id": "p-S2",
+   "kind": "piece",
+   "name": "S2",
+   "note": "Middle side",
+   "stock": "spaan-wit-18",
+   "dims": [
+    2300,
+    610,
+    18
+   ],
+   "axes": [
+    1,
+    2,
+    0
+   ],
+   "pos": [
+    644,
+    100,
+    0
+   ]
+  },
+  {
+   "id": "p-S3",
+   "kind": "piece",
+   "name": "S3",
+   "note": "Side · dryer side",
+   "stock": "spaan-wit-18",
+   "dims": [
+    2300,
+    610,
+    18
+   ],
+   "axes": [
+    1,
+    2,
+    0
+   ],
+   "pos": [
+    1272,
+    100,
+    0
+   ]
+  },
+  {
+   "id": "p-BL",
+   "kind": "piece",
+   "name": "BL",
+   "note": "Bottom · storage column",
+   "stock": "spaan-wit-18",
+   "dims": [
+    610,
+    576,
+    18
+   ],
+   "axes": [
+    2,
+    0,
+    1
+   ],
+   "pos": [
+    68,
+    100,
+    0
+   ]
+  },
+  {
+   "id": "p-FL",
+   "kind": "piece",
+   "name": "FL",
+   "note": "Fixed shelf · storage column",
+   "stock": "spaan-wit-18",
+   "dims": [
+    610,
+    576,
+    18
+   ],
+   "axes": [
+    2,
+    0,
+    1
+   ],
+   "pos": [
+    68,
+    1578,
+    0
+   ]
+  },
+  {
+   "id": "p-TL",
+   "kind": "piece",
+   "name": "TL",
+   "note": "Top · storage column",
+   "stock": "spaan-wit-18",
+   "dims": [
+    610,
+    576,
+    18
+   ],
+   "axes": [
+    2,
+    0,
+    1
+   ],
+   "pos": [
+    68,
+    2382,
+    0
+   ]
+  },
+  {
+   "id": "p-BR",
+   "kind": "piece",
+   "name": "BR",
+   "note": "Bottom · fridge column",
+   "stock": "spaan-wit-18",
+   "dims": [
+    610,
+    560,
+    18
+   ],
+   "axes": [
+    0,
+    2,
+    1
+   ],
+   "pos": [
+    662,
+    100,
+    50
+   ]
+  },
+  {
+   "id": "p-FR",
+   "kind": "piece",
+   "name": "FR",
+   "note": "Fridge shelf",
+   "stock": "spaan-wit-18",
+   "dims": [
+    610,
+    560,
+    18
+   ],
+   "axes": [
+    0,
+    2,
+    1
+   ],
+   "pos": [
+    662,
+    1578,
+    50
+   ]
+  },
+  {
+   "id": "p-TR",
+   "kind": "piece",
+   "name": "TR",
+   "note": "Top · fridge column",
+   "stock": "spaan-wit-18",
+   "dims": [
+    610,
+    560,
+    18
+   ],
+   "axes": [
+    0,
+    2,
+    1
+   ],
+   "pos": [
+    662,
+    2382,
+    50
+   ]
+  },
+  {
+   "id": "p-AC",
+   "kind": "piece",
+   "name": "AC",
+   "note": "Air channel panel (behind the top cupboard)",
+   "stock": "spaan-wit-18",
+   "dims": [
+    786,
+    610,
+    18
+   ],
+   "axes": [
+    1,
+    0,
+    2
+   ],
+   "pos": [
+    662,
+    1596,
+    50
+   ]
+  },
+  {
+   "id": "p-L1",
+   "kind": "piece",
+   "name": "L1",
+   "note": "Loose shelf · left",
+   "stock": "spaan-wit-18",
+   "dims": [
+    590,
+    574,
+    18
+   ],
+   "axes": [
+    2,
+    0,
+    1
+   ],
+   "pos": [
+    69,
+    1988,
+    10
+   ]
+  },
+  {
+   "id": "p-L2",
+   "kind": "piece",
+   "name": "L2",
+   "note": "Loose shelf · right",
+   "stock": "spaan-wit-18",
+   "dims": [
+    608,
+    520,
+    18
+   ],
+   "axes": [
+    0,
+    2,
+    1
+   ],
+   "pos": [
+    663,
+    2004,
+    80
+   ]
+  },
+  {
+   "id": "p-D1",
+   "kind": "piece",
+   "name": "D1",
+   "note": "Door · storage, lower",
+   "stock": "spaan-wit-18",
+   "dims": [
+    1472,
+    597,
+    18
+   ],
+   "axes": [
+    1,
+    0,
+    2
+   ],
+   "pos": [
+    53,
+    103,
+    610
+   ]
+  },
+  {
+   "id": "p-D2",
+   "kind": "piece",
+   "name": "D2",
+   "note": "Door · fridge",
+   "stock": "spaan-wit-18",
+   "dims": [
+    1472,
+    631,
+    18
+   ],
+   "axes": [
+    1,
+    0,
+    2
+   ],
+   "pos": [
+    656,
+    103,
+    610
+   ]
+  },
+  {
+   "id": "p-D3",
+   "kind": "piece",
+   "name": "D3",
+   "note": "Door · top left",
+   "stock": "spaan-wit-18",
+   "dims": [
+    816,
+    597,
+    18
+   ],
+   "axes": [
+    1,
+    0,
+    2
+   ],
+   "pos": [
+    53,
+    1581,
+    610
+   ]
+  },
+  {
+   "id": "p-D4",
+   "kind": "piece",
+   "name": "D4",
+   "note": "Door · top right",
+   "stock": "spaan-wit-18",
+   "dims": [
+    816,
+    631,
+    18
+   ],
+   "axes": [
+    1,
+    0,
+    2
+   ],
+   "pos": [
+    656,
+    1581,
+    610
+   ]
+  },
+  {
+   "id": "p-F",
+   "kind": "piece",
+   "name": "F",
+   "note": "Filler strip (to the exterior wall)",
+   "stock": "spaan-wit-18",
+   "dims": [
+    2445,
+    50,
+    18
+   ],
+   "axes": [
+    1,
+    0,
+    2
+   ],
+   "pos": [
+    0,
+    0,
+    610
+   ]
+  },
+  {
+   "id": "p-P",
+   "kind": "piece",
+   "name": "P",
+   "note": "Plinth",
+   "stock": "meubelpaneel-wit-18",
+   "dims": [
+    1240,
+    100,
+    18
+   ],
+   "axes": [
+    0,
+    1,
+    2
+   ],
+   "pos": [
+    50,
+    0,
+    560
+   ]
+  },
+  {
+   "id": "p-V",
+   "kind": "piece",
+   "name": "V",
+   "note": "Vent strip (to the ceiling)",
+   "stock": "meubelpaneel-wit-18",
+   "dims": [
+    1240,
+    50,
+    18
+   ],
+   "axes": [
+    0,
+    1,
+    2
+   ],
+   "pos": [
+    50,
+    2400,
+    592
+   ]
+  },
+  {
+   "id": "c-0",
+   "kind": "box",
+   "name": "Dryer",
+   "size": [
+    600,
+    850,
+    600
+   ],
+   "pos": [
+    1300,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "c-1",
+   "kind": "box",
+   "name": "Washer",
+   "size": [
+    600,
+    850,
+    600
+   ],
+   "pos": [
+    1905,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "c-2",
+   "kind": "box",
+   "name": "Fridge",
+   "size": [
+    550,
+    1450,
+    560
+   ],
+   "pos": [
+    692,
+    118,
+    40
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "s-1",
+   "title": "Sort and label every piece",
+   "text": "Lay all the pieces out on cardboard, grouped as shown. Measure each against the cut list: within 1 is fine.\nPut masking tape on each piece and write its code. Sides: S1 (exterior-wall side), S2 (middle), S3 (dryer side), with an arrow to the top end.\nMark the front edge of every carcass piece: the one that faces the room. On BR, FR and TR it's a 610 edge; their missing 50 goes at the back, for air.\nOn the back of each door, mark the hinge edge: D1 and D3 on the exterior-wall side, D2 and D4 on the dryer side.\nCheck: Nothing missing: 3 S, 3 L-panels, 3 R-panels, AC, L1, L2, 4 doors, F, P, V. (H, the hatch, belongs to the worktop job.)",
+   "pieces": []
+  },
+  {
+   "id": "s-2",
+   "title": "Iron on the edge tape",
+   "text": "Lightly sand each edge so it's flat and clean.\nLay the tape on glue side down, overhanging both faces. Iron slowly (cotton, no steam), keeping the iron moving.\nPress it down with a wood block while it cools: a few seconds per stretch.\nTrim both faces flush with the trimmer, cut the ends with a sharp knife, and take the sharp corner off with fine paper at an angle.\nDo the hatch H too while the iron is hot.",
+   "pieces": []
+  },
+  {
+   "id": "s-3",
+   "title": "Mark the three sides",
+   "text": "Lay the sides flat. Draw the panel lines first, measured from the bottom edge, with a square off the front edge.\nMark the confirmat centres on the face you'll drill from: S1 and S3 on their outside faces, S2 mostly on its left face (only the FL screws go in from its right face).\nMark the hinge-plate lines on the inside faces of S1 and S3 only. The middle side gets no hinges: both doors close onto it with their handles.\nDon't drill the confirmats yet: they're drilled with each panel clamped in place, in steps 7 to 9.\nCheck: Lay S1 and S3 side by side, inside faces up: the hinge lines must match, or the doors won't line up.",
+   "pieces": []
+  },
+  {
+   "id": "s-4",
+   "title": "Shelf-pin holes and hinge plates",
+   "text": "Set the depth stop on the 5 mm bit: 10 mm into the board, plus the jig's thickness.\nDrill the shelf-pin rows in the top-cupboard zone: 12 holes per row, every 32, two rows per face (see the table in the written guide, step 3).\nOn S2's right face and S3, start 16 higher than on S1 and S2's left face.\nScrew the hinge mounting plates onto S1 and S3's inside faces, centred on the hinge lines, their holes 37 from the front edge. Use the screws from the hinge box, or 4 × 16.",
+   "pieces": []
+  },
+  {
+   "id": "s-5",
+   "title": "Drill the hinge cups in the doors",
+   "text": "Practise one cup on an offcut first and clip a hinge into it.\nLay each door face down on a blanket, hinge edge towards you.\nDrill the cups with the jig clamped to the door, slowly, letting the bit cut. Stop at the depth stop.\nPress each hinge into its cup with the arm square to the edge, and screw it down (2 screws).",
+   "pieces": []
+  },
+  {
+   "id": "s-6",
+   "title": "Drill the handle holes",
+   "text": "Make a template from an offcut: two 5 mm holes at the handle spacing (320 and 160), 40 from one edge.\nClamp a scrap block behind the door where the drill comes out, so the back face doesn't splinter.\nDrill straight through from the front. Don't fit the handles yet.\nCheck: D1's handle stays slim (under 35 deep): it has to clear the exterior wall when the door opens.",
+   "pieces": []
+  },
+  {
+   "id": "s-7",
+   "title": "Build the fridge column",
+   "text": "Work on blankets with the carcass lying on its back (front edges up). Put its top end towards the wall where it will stand: then it faces the room when you stand it up.\nStand S2 on its back edge. Clamp BR to it, flush at the bottom and the front. Drill the 3 confirmats from S2's left face, drive them, then do TR the same way.\nClamp AC between BR and TR, 50 in from the back edge (cut a 50 spacer block). Drill and screw from S2's left face, 3×.\nPut S3 on the other ends of BR, TR and AC and screw from its outside face: 3 into each.\nDrive each confirmat with the clutch low and do the last turn by hand: stop as soon as the head is flush.",
+   "pieces": [
+    "p-S2",
+    "p-S3",
+    "p-BR",
+    "p-TR",
+    "p-AC"
+   ]
+  },
+  {
+   "id": "s-8",
+   "title": "Fix the shelf FL to S2",
+   "text": "Clamp FL to S2's left face on its band (top at 1596 from the floor, so 1496 up from S2's bottom edge), flush at the front.\nDrill and screw from inside the fridge column through S2 into FL's edge: 3 confirmats.\nProp FL's free end level while you work.",
+   "pieces": [
+    "p-FL"
+   ]
+  },
+  {
+   "id": "s-9",
+   "title": "Close the storage column",
+   "text": "Put BL against S2's left face, flush at the bottom and front. Fix it to S2 with 2 brackets on top of BL, 100 and 500 back from the front.\nTL the same way, with 2 brackets under it.\nLay S1 on the free ends of BL, FL and TL. Clamp, then drill and screw from S1's outside face: 3 into each.",
+   "pieces": [
+    "p-BL",
+    "p-TL",
+    "p-S1"
+   ]
+  },
+  {
+   "id": "s-10",
+   "title": "Square it and brace the back",
+   "text": "Measure both diagonals across the front corners. They should both be 2613. If one is longer, push that corner in until they match.\nScrew 4 offcut plates across the back edges (two per column, near the top and bottom) with 4 × 30. Pre-drill so the edges don't split.\nThese stay on until the carcass is about to go against the wall in step 14.\nCheck: Diagonals within 2. There's no back panel, so these plates are what keeps it square while you lift it.",
+   "pieces": []
+  },
+  {
+   "id": "s-11",
+   "title": "Screw on the leg plates",
+   "text": "Screw the leg mounting plates to the underside, on the positions shown: 4 screws each.\nDon't push the legs in yet: with legs on, the carcass won't tilt up under the ceiling.",
+   "pieces": []
+  },
+  {
+   "id": "s-12",
+   "title": "Stand it up",
+   "text": "One person stands on the bottom end so it can't slide. The other lifts the top end and walks it up hand over hand.\nKeep the bottom end on the floor the whole way: it pivots on its back bottom edge.\nOnce it's upright, turn it to face the room if it isn't already.",
+   "pieces": []
+  },
+  {
+   "id": "s-13",
+   "title": "Legs in and level",
+   "text": "Tip the carcass a few degrees to one side (it only rises about 90, still clear of the ceiling) and push the legs into the plates on the other side. Then the same the other way.\nTurn each leg until the underside is 100 off the floor.\nLevel it side to side on the bottoms and the top, and front to back on the sides. Adjust the legs, not by pushing on the carcass.",
+   "pieces": []
+  },
+  {
+   "id": "s-14",
+   "title": "Fit the filler and slide it in",
+   "text": "With the carcass still out in the room, screw 2 brackets to S1's outside face at the front edge, 400 and 2000 from the floor.\nHold F against them, its back face flush with the carcass front (lay a straight offcut across both), standing on the floor. Screw through the brackets into F's back with 4 × 16.\nTake the 4 bracing plates off the back. Check the diagonals once more.\nSlide the carcass back until it meets the OSB and F touches the exterior wall. Check it's plumb on the front and side; adjust the legs.\nCheck: F should clear the ceiling by about 5. If the ceiling is lower there, trim F's top before fitting it.",
+   "pieces": [
+    "p-F"
+   ]
+  },
+  {
+   "id": "s-15",
+   "title": "Fix it to the wall",
+   "text": "Screw each bracket to the side with 4 × 16, then into the OSB with 4 × 30.\nS1 and S2: inside the storage column at 1190, and inside the top cupboard at 1820, tight in the back corner.\nS3: inside the fridge column at 300 and 1190, in the back corner. Do these now: the fridge covers them later.\nIf a side doesn't touch the OSB, pack the gap before screwing, so the bracket doesn't pull the carcass out of plumb.",
+   "pieces": []
+  },
+  {
+   "id": "s-16",
+   "title": "Shelves",
+   "text": "Screw 2 brackets to S2's right face and 2 to S3's inside face, their tops at 1578 from the floor, 60 and 500 back from the front edge.\nLay FR on them, flush at the front, so its back stays 50 off the wall. Screw up through the brackets into FR (4 × 16) so it can't slide.\nPut shelf pins in the 6th hole of each row and lay L1 (left) and L2 (right) on them.\nCheck: For a taller fridge later: unscrew FR, move the brackets up, cut two new right-hand doors.",
+   "pieces": [
+    "p-FR",
+    "p-L1",
+    "p-L2"
+   ]
+  },
+  {
+   "id": "s-17",
+   "title": "Hang the doors",
+   "text": "Screw the handles on while the doors are on the bench.\nHold each door up to the carcass and clip its hinges onto the plates: hook the front, push the back until it clicks.\nAdjust: height first so the top and bottom gaps are 3; then side, so there's 6 between the doors and 3 at the filler; then depth, so the door faces are flush.\nOpen each door fully. D1 must clear the exterior wall; D2 must clear the dryer (check it opens past 90°).",
+   "pieces": [
+    "p-D1",
+    "p-D2",
+    "p-D3",
+    "p-D4"
+   ]
+  },
+  {
+   "id": "s-18",
+   "title": "Plinth with its grille",
+   "text": "Hold the grille against P, centred 917 from P's left end (seen from the room), and trace it. Cut inside the line with the jigsaw; check the fit.\nScrew the 3 clips to the back of P at 30, 603 and 1210 from the left end.\nPress P onto the front legs so its face is 50 behind the door faces. Fit the grille.",
+   "pieces": [
+    "p-P"
+   ]
+  },
+  {
+   "id": "s-19",
+   "title": "Vent strip at the ceiling",
+   "text": "Measure the gap from the carcass top to the ceiling at both ends (about 50 at the wall, 70 at the dryer side). Mark those on V and join them; cut with the jigsaw, a little proud, and plane or sand to fit.\nCut the grille hole centred 917 from V's left end, at most 40 high.\nStand V on top of the carcass, flush with its front edge. Pre-drill 3 mm up through TL and TR and screw up into V's bottom edge with 4 × 30, at 150, 560 and 1190 from the left.\nFit the grille.",
+   "pieces": [
+    "p-V"
+   ]
+  },
+  {
+   "id": "s-20",
+   "title": "Fridge in, and finish",
+   "text": "Check the fridge's plug reaches a socket, then slide it in on BR until it's 40 off the wall (a 40 block on the wall as a stop). Level its feet.\nLook up behind it with a torch: nothing should block the gap behind FR, AC and TR.\nPress white caps onto every confirmat head you can see.\nFit the broom clips and hooks in the storage column.\nOpen all doors together: everything stays inside the 1300 free-floor line.\nCheck: Done. Take a photo for the journal.",
+   "pieces": []
+  }
+ ],
+ "cut": {
+  "kerf": 4,
+  "trim": 0,
+  "rotate": false
+ }
+}

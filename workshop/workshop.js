@@ -4,11 +4,14 @@
 // Designs are saved in this browser (localStorage) and can be exported as .json files.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
+import { toProjectFile } from "./to-project.js";
+import { DESIGNS } from "../designs/index.js";
 
 const root = document.getElementById("workshop");
 const $ = s => root.querySelector(s);
 const stage = $(".w-stage"), labelLayer = $(".w-labels");
 const DEG = Math.PI / 180, AX = ["x", "y", "z"];
+let tab = "room", activeStep = 0;       // which panel tab is open; the step shown while it is "steps"
 const V3 = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
 const r1 = v => Math.round(v * 10) / 10;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -28,7 +31,8 @@ const newDesign = name => ({
   format: "workshop/1", id: uid(), name, updated: Date.now(),
   room: { w: 3000, d: 2500, h: 2500, slope: "none", h1: 2500, walls: { back: true, left: true, right: true, front: false } },
   stock: STOCK.map(s => ({ ...s })),
-  items: []
+  items: [],
+  steps: []
 });
 
 // ---------------- saving in the browser ----------------
@@ -250,8 +254,15 @@ function checkIssues() {
 let selId = null;
 const selItem = () => D.items.find(i => i.id === selId);
 function paintSelection() {
+  const preview = tab === "steps" && (D.steps || []).length;
   objs.forEach((o, id) => {
-    const bad = issues.has(id), sel = id === selId;
+    let bad = issues.has(id), sel = id === selId;
+    if (o.kind === "piece") {
+      const k = preview ? stepOfPiece(id) : -1, ghost = preview && (k < 0 || k > activeStep);
+      o.mat.transparent = ghost; o.mat.opacity = ghost ? 0.12 : 1; o.mat.depthWrite = !ghost;
+      o.lbl.el.style.opacity = ghost ? 0.35 : "";
+      if (preview) { sel = k === activeStep; bad = false; }
+    }
     o.mat.emissive.setHex(sel ? COL.sel : bad ? COL.bad : 0x000000);
     o.mat.emissiveIntensity = sel ? (bad ? 0.55 : 0.35) : bad ? 0.45 : 0;
     o.lbl.el.classList.toggle("sel", sel);
@@ -390,7 +401,7 @@ function snapMove(it, pos, moving) {
 let drag = null, downAt = null;
 renderer.domElement.addEventListener("pointerdown", e => {
   downAt = [e.clientX, e.clientY];
-  if (ui.measure || e.button !== 0) return;
+  if (ui.measure || e.button !== 0 || tab === "steps") return;    // on the Steps tab a click puts a piece in the active step
   const h = pickObj(e);
   if (!h) return;
   const it = D.items.find(i => i.id === h.object.userData.id);
@@ -422,6 +433,16 @@ renderer.domElement.addEventListener("pointerup", e => {
   if (drag) { controls.enabled = true; if (drag.moved) commit(); drag = null; return; }
   if (!click) return;
   if (ui.measure) { const s = measureSnap(e); if (s) addMeasurePoint(s); return; }
+  if (tab === "steps") {
+    const it = D.items.find(i => i.id === pickObj(e)?.object.userData.id);
+    if (it && it.kind === "piece") {
+      const S = stepsOf();
+      if (S[activeStep]?.pieces.includes(it.id)) S[activeStep].pieces = S[activeStep].pieces.filter(p => p !== it.id);
+      else addToStep(it.id, activeStep);
+      commit(); renderSteps();
+    }
+    return;
+  }
   if (!pickObj(e)) select(null);
 });
 const read = $("#w-read");
@@ -492,8 +513,10 @@ controls.addEventListener("start", () => { camTw = null; });
 
 // ---------------- panel: tabs ----------------
 function setTab(t) {
+  tab = t;
   root.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
   root.querySelectorAll("[data-pane]").forEach(p => { p.hidden = p.dataset.pane !== t; });
+  if (t === "steps") renderSteps(); else paintSelection();
 }
 root.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
 const num = (v, min = 0) => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? Math.max(min, Math.round(n * 10) / 10) : null; };
@@ -591,6 +614,7 @@ function renderInspector(positionsOnly = false) {
       <label>Runs<select name="axis"><option value="0">along the wall</option><option value="1">up</option><option value="2">out</option></select></label></div>`;
   box.innerHTML = `<form id="w-iform" autocomplete="off">
     <label>Name<input name="name" value="${esc(it.name)}"></label>
+    <label>Note<input name="note" value="${esc(it.note || "")}" placeholder="what it is, e.g. Side · exterior-wall side"></label>
     ${size}
     <fieldset><legend>Position of its corner nearest the left wall, floor and back wall</legend><div class="row3">
       <label>From the left wall<input name="px" inputmode="decimal" value="${r1(it.pos[0])}"></label>
@@ -623,6 +647,7 @@ $("#w-insp").addEventListener("change", e => {
   const it = selItem(); if (!it) return;
   const n = e.target.name, v = e.target.value;
   if (n === "name") it.name = v.trim() || it.name;
+  else if (n === "note") { if (v.trim()) it.note = v.trim(); else delete it.note; }
   else if (n === "L") { const x = num(v, 1); if (x) it.dims[0] = x; }
   else if (n === "W") { const x = num(v, 1); if (x) it.dims[1] = x; }
   else if (n === "stock") { const s = D.stock.find(x => x.id === v); it.stock = v; it.dims[2] = s.t; if (s.kind === "timber") it.dims[1] = s.w; }
@@ -812,6 +837,78 @@ $("[data-act=copy-cuts]").addEventListener("click", async () => {
 // clicking a piece on a sheet selects it in the room
 root.addEventListener("click", e => { if (e.target.closest("#w-big") && e.target.closest("[data-sel]")) $("#w-big").hidden = true; });
 
+// ---------------- build order: steps ----------------
+// D.steps = [{ id, title, text, pieces: [piece ids] }]. While the Steps tab is open, the view shows the build
+// up to the active step: earlier steps as normal, the active one in blue, later ones as faint ghosts.
+const stepsOf = () => (D.steps = D.steps || []);
+const stepOfPiece = id => stepsOf().findIndex(s => s.pieces.includes(id));
+function addToStep(pieceId, k) {
+  const S = stepsOf();
+  if (!S.length) S.push({ id: uid(), title: "Step 1", text: "", pieces: [] });
+  k = Math.min(Math.max(k, 0), S.length - 1);
+  S.forEach(s => { s.pieces = s.pieces.filter(p => p !== pieceId); });
+  S[k].pieces.push(pieceId);
+  activeStep = k;
+}
+function renderSteps() {
+  const box = $("#w-steps"); if (!box) return;
+  const S = stepsOf(), byId = new Map(D.items.map(i => [i.id, i]));
+  S.forEach(s => { s.pieces = s.pieces.filter(id => byId.has(id)); });
+  if (activeStep >= S.length) activeStep = Math.max(0, S.length - 1);
+  const chip = (id, k) => `<span class="chip" data-chip="${id}"><button type="button" data-pick="${id}" title="Show it">${esc(byId.get(id).name)}</button>${k != null ? `<button type="button" data-out="${id}" aria-label="Take ${esc(byId.get(id).name)} out of this step">×</button>` : ""}</span>`;
+  box.innerHTML = S.length ? S.map((s, k) => `<li class="stp${k === activeStep ? " on" : ""}" data-step="${k}">
+      <div class="sh"><span class="no">${k + 1}</span><input data-f="title" value="${esc(s.title)}" aria-label="Step ${k + 1} title">
+        <button type="button" data-mv="-1" ${k ? "" : "disabled"} aria-label="Move up">↑</button><button type="button" data-mv="1" ${k < S.length - 1 ? "" : "disabled"} aria-label="Move down">↓</button><button type="button" data-delstep aria-label="Delete step ${k + 1}">×</button></div>
+      <div class="chips">${s.pieces.map(id => chip(id, k)).join("") || `<small>No pieces: click pieces in the view to add them.</small>`}</div>
+      <textarea data-f="text" rows="${k === activeStep ? 3 : 1}" placeholder="What to do, one line per instruction">${esc(s.text || "")}</textarea></li>`).join("")
+    : `<li class="empty">No steps yet. Add one, or let it suggest an order.</li>`;
+  const loose = D.items.filter(i => i.kind === "piece" && stepOfPiece(i.id) < 0);
+  $("#w-loose").innerHTML = loose.length ? loose.map(i => chip(i.id)).join("") : `<small>Every piece is in a step.</small>`;
+  $("#w-loose-n").textContent = loose.length;
+  paintSelection();
+}
+$("#w-steps").addEventListener("click", e => {
+  const li = e.target.closest("[data-step]"); if (!li) return;
+  const k = +li.dataset.step, S = stepsOf(), b = e.target.closest("button");
+  if (b?.dataset.mv) { const j = k + +b.dataset.mv; [S[k], S[j]] = [S[j], S[k]]; activeStep = j; commit(); }
+  else if (b?.hasAttribute("data-delstep")) { S.splice(k, 1); activeStep = Math.max(0, k - 1); commit(); }
+  else if (b?.dataset.out) { S[k].pieces = S[k].pieces.filter(p => p !== b.dataset.out); commit(); }
+  else if (b?.dataset.pick) { activeStep = k; selId = b.dataset.pick; view("sel"); }
+  else if (activeStep !== k) activeStep = k;
+  else return;
+  renderSteps();
+});
+$("#w-steps").addEventListener("change", e => {
+  const li = e.target.closest("[data-step]"), f = e.target.dataset.f; if (!li || !f) return;
+  stepsOf()[+li.dataset.step][f] = e.target.value; commit();
+});
+$("#w-steps").addEventListener("focusin", e => { const li = e.target.closest("[data-step]"); if (li && +li.dataset.step !== activeStep) { activeStep = +li.dataset.step; renderSteps(); li.closest("ol").querySelector(`[data-step="${activeStep}"] [data-f="${e.target.dataset.f}"]`)?.focus(); } });
+$("#w-loose").addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (!b) return; addToStep(b.dataset.pick, activeStep); commit(); renderSteps(); });
+$("[data-act=add-step]").addEventListener("click", () => { const S = stepsOf(); S.push({ id: uid(), title: `Step ${S.length + 1}`, text: "", pieces: [] }); activeStep = S.length - 1; commit(); renderSteps(); });
+$("[data-act=suggest]").addEventListener("click", () => {
+  // the loose pieces, bottom up: one step per height they start at (within 5 mm)
+  const loose = D.items.filter(i => i.kind === "piece" && stepOfPiece(i.id) < 0).sort((a, b) => a.pos[1] - b.pos[1] || a.pos[0] - b.pos[0]);
+  if (!loose.length) { toast("Every piece is already in a step."); return; }
+  const S = stepsOf(); let last = null;
+  loose.forEach(it => {
+    if (!last || it.pos[1] - last.y > 5) { last = { y: it.pos[1], s: { id: uid(), title: `Step ${S.length + 1}`, text: "", pieces: [] } }; S.push(last.s); }
+    last.s.pieces.push(it.id);
+  });
+  activeStep = 0; commit(); renderSteps(); toast("Suggested from the bottom up. Rename, reorder and move pieces as you like.");
+});
+$("[data-act=open-build]").addEventListener("click", () => {
+  if (!D.items.some(i => i.kind === "piece")) { toast("Cut some pieces first."); return; }
+  LS.put(D);
+  window.open(`builder.html?w=${encodeURIComponent(D.id)}`, "_blank");
+});
+$("[data-act=export-project]").addEventListener("click", () => {
+  const f = toProjectFile(D);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([f.text], { type: "text/javascript" }));
+  a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`Downloaded ${f.name}: put it in projects/ and add it to projects/index.js (or ask Claude to).`);
+});
+
 // ---------------- panel: file ----------------
 function renderFile() {
   const all = LS.all(); all[D.id] = D;
@@ -870,6 +967,79 @@ $("#w-file").addEventListener("change", async e => {
   } catch (err) { toast("Couldn't open that file: " + err.message); }
   e.target.value = "";
 });
+
+
+// ---------------- designs kept on the site (designs/<id>.workshop.json) ----------------
+// workshop.html?d=<id> opens one. Whichever is newer wins: the file (say, after Claude edited it) or the copy
+// in this browser (after you changed it here). "Load the site version" always takes the file.
+function checkDesign(d) {
+  if (!d || d.format !== "workshop/1" || !d.room || !Array.isArray(d.items)) throw new Error("not a workshop design (format workshop/1)");
+  d.stock = d.stock || []; d.steps = d.steps || [];
+  d.items.forEach(it => { if (!it.id) it.id = uid(); });
+  return d;
+}
+async function fetchSiteDesign(id) {
+  const r = await fetch(`designs/${encodeURIComponent(id)}.workshop.json`, { cache: "no-store" });
+  if (!r.ok) throw new Error(`designs/${id}.workshop.json: ${r.status}`);
+  const d = checkDesign(await r.json());
+  d.id = id; d.source = `designs/${id}.workshop.json`;
+  return d;
+}
+async function openSiteDesign(id, force = false) {
+  try {
+    const f = await fetchSiteDesign(id), mine = LS.all()[id];
+    if (mine && !force && (mine.updated || 0) >= (f.updated || 0)) {
+      if (D.id !== id) loadDesign(mine);
+      if (JSON.stringify({ ...mine, updated: 0 }) !== JSON.stringify({ ...f, updated: 0, source: mine.source })) toast(`Opened your copy of "${mine.name}" from this browser: it's newer than the site file. File tab → "Load the site version" to swap.`);
+      return;
+    }
+    loadDesign(f);
+    toast(mine ? `Loaded the site version of "${f.name}".` : `Opened "${f.name}" from the site.`);
+  } catch (e) { toast("Couldn't open the site design: " + e.message); }
+}
+function renderSite() {
+  $("#w-site").innerHTML = DESIGNS.map(d => `<li><button type="button" class="linkish" data-site="${esc(d.id)}">${esc(d.name)}</button><small>${esc(d.place || "")}</small></li>`).join("");
+  $("[data-act=site-reload]").hidden = !D.source;
+}
+$("#w-site").addEventListener("click", e => { const b = e.target.closest("[data-site]"); if (b) { history.replaceState(null, "", `?d=${b.dataset.site}`); openSiteDesign(b.dataset.site); } });
+$("[data-act=site-reload]").addEventListener("click", () => { if (D.source) openSiteDesign(D.id, true); });
+
+// ---------------- the design as text: to hand to Claude (or any AI) and paste back ----------------
+$("[data-act=text-show]").addEventListener("click", () => { $("#w-text").value = JSON.stringify(D, null, 1); $("#w-textbox").hidden = false; });
+$("[data-act=text-copy]").addEventListener("click", async () => {
+  const txt = `${describe()}\n\nThe design as JSON (format workshop/1, sizes in mm; see workshop/API.md in the bijkeuken-voorzetwand repo):\n${JSON.stringify(D)}`;
+  try { await navigator.clipboard.writeText(txt); toast("Copied: a summary plus the design. Paste it into a chat with Claude."); }
+  catch (e) { $("#w-text").value = txt; $("#w-textbox").hidden = false; toast("Couldn't reach the clipboard: select the text below and copy it."); }
+});
+$("[data-act=text-apply]").addEventListener("click", () => {
+  try {
+    let t = $("#w-text").value.trim();
+    const i = t.indexOf("{"); if (i > 0) t = t.slice(i);                 // allow a summary or a ```json fence before it
+    t = t.replace(/```\s*$/, "");
+    const d = checkDesign(JSON.parse(t));
+    d.id = D.id; d.source = D.source; if (!d.source) delete d.source;
+    D = d; syncAll(); commit(); buildRoom(); syncAll(); renderAll();
+    toast("Applied. Ctrl+Z takes it back.");
+  } catch (e) { toast("Couldn't use that text: " + e.message); }
+});
+$("[data-act=text-close]").addEventListener("click", () => { $("#w-textbox").hidden = true; });
+
+// ---------------- a plain-text summary ----------------
+function describe() {
+  const R = D.room, pcs = D.items.filter(i => i.kind === "piece"), other = D.items.filter(i => i.kind !== "piece");
+  const walls = Object.entries(R.walls).filter(([, v]) => v).map(([k]) => k).join(", ") || "none";
+  const L = [`Design: ${D.name}`, `Room: ${R.w} along the back wall × ${R.d} deep, ceiling ${R.slope === "none" ? R.h : `${R.h} → ${R.h1} (sloping along ${R.slope})`}. Walls: ${walls}.`,
+    "Coordinates in mm: x from the left wall along the back wall, y up from the floor, z out from the back wall. pos = the corner nearest the left wall, floor and back wall; size = [x, y, z].", "", `Pieces (${pcs.length}):`];
+  pcs.forEach(it => L.push(`- ${it.name}${it.note ? ` (${it.note})` : ""}: ${it.dims.map(r1).join(" × ")} ${stockOf(it)?.name || it.stock}, size [${sizeOf(it).map(r1)}] at [${it.pos.map(r1)}]`));
+  if (other.length) { L.push("", "In the room:"); other.forEach(it => L.push(`- ${it.name}: ${it.kind} ${fmtDims(it)}, size [${sizeOf(it).map(r1)}] at [${it.pos.map(r1)}]`)); }
+  const S = D.steps || [];
+  if (S.length) { L.push("", "Steps:"); S.forEach((s, k) => L.push(`${k + 1}. ${s.title}${s.pieces.length ? ": " + s.pieces.map(id => D.items.find(i => i.id === id)?.name).filter(Boolean).join(", ") : ""}`)); }
+  checkIssues();
+  if (issues.size) { L.push("", "Problems:"); issues.forEach((m, id) => L.push(`- ${D.items.find(i => i.id === id)?.name}: ${m.join("; ")}`)); }
+  const plan = cutPlan();
+  if (plan.length) { L.push("", "To buy:"); plan.forEach(g => L.push(`- ${g.s.name}: ${g.s.kind === "sheet" ? g.sheets.length + " sheet(s)" : g.bars.length + " length(s)"}${g.tooBig?.length ? `, too big to cut: ${g.tooBig.map(p => p.name).join(", ")}` : ""}`)); }
+  return L.join("\n");
+}
 
 // ---------------- toolbar, keys, toast ----------------
 function setToggle(k, v) {
@@ -930,7 +1100,7 @@ new ResizeObserver(resize).observe(stage);
 resize();
 
 function renderTitle() { $("#w-title").textContent = D.name; document.title = `Workshop · ${D.name}`; }
-function renderAll() { renderTitle(); renderRoom(); renderWood(); renderLists(); renderInspector(); renderFile(); renderCuts(); }
+function renderAll() { renderTitle(); renderRoom(); renderWood(); renderLists(); renderInspector(); renderFile(); renderCuts(); renderSteps(); renderSite(); }
 buildRoom(); syncAll(); renderAll(); setTab("room");
 Object.keys(ui).forEach(k => { if (typeof ui[k] === "boolean") setToggle(k, ui[k]); });
 { // first view, no animation
@@ -938,8 +1108,81 @@ Object.keys(ui).forEach(k => { if (typeof ui[k] === "boolean") setToggle(k, ui[k
 }
 LS.put(D);
 root.classList.add("w-ready");
+const siteId = new URLSearchParams(location.search).get("d");
+if (siteId) openSiteDesign(siteId);
 requestAnimationFrame(tick);
-window.workshop = { get D() { return D; }, select, view, cutPiece, syncAll, commit };   // for the browser console
+// ---------------- control from the console or by an AI (documented in workshop/API.md) ----------------
+const clone = o => JSON.parse(JSON.stringify(o));
+function findItem(ref) {
+  const it = D.items.find(i => i.id === ref) || D.items.find(i => i.name === ref);
+  if (!it) throw new Error(`no item "${ref}"`);
+  return it;
+}
+// a piece from a size in room axes: { stock, size: [x, y, z], pos } → dims [L, W, T] + axes
+function pieceFromSize(o) {
+  const s = D.stock.find(x => x.id === o.stock); if (!s) throw new Error(`no stock "${o.stock}"`);
+  const size = o.size, tAx = [0, 1, 2].filter(a => Math.abs(size[a] - s.t) < 0.5).sort((a, c) => size[a] - size[c])[0];
+  if (tAx === undefined) throw new Error(`no side of [${size}] is ${s.t} thick (${s.name})`);
+  const rest = [0, 1, 2].filter(a => a !== tAx);
+  let [lAx, wAx] = rest.sort((a, c) => size[c] - size[a]);
+  if (s.kind === "timber") { const w = rest.find(a => Math.abs(size[a] - s.w) < 0.5); if (w === undefined) throw new Error(`timber ${s.name} is ${s.w} wide: [${size}] has no side that wide`); wAx = w; lAx = rest.find(a => a !== w); }
+  return { dims: [size[lAx], size[wAx], size[tAx]], axes: [lAx, wAx, tAx] };
+}
+function makeItem(o) {
+  const it = { id: o.id || uid(), kind: o.kind || "piece", name: o.name || nextName(o.kind === "box" ? "Obstacle" : o.kind === "pipe" ? "Pipe" : "Piece") };
+  if (D.items.some(i => i.id === it.id)) throw new Error(`id "${it.id}" is taken`);
+  if (it.kind === "piece") {
+    it.stock = o.stock;
+    if (o.note) it.note = o.note;
+    if (o.size) Object.assign(it, pieceFromSize(o));
+    else {
+      const s = D.stock.find(x => x.id === o.stock); if (!s) throw new Error(`no stock "${o.stock}"`);
+      it.dims = [o.dims[0], s.kind === "timber" ? s.w : o.dims[1], s.t]; it.axes = o.axes || [0, 2, 1];
+    }
+  } else if (it.kind === "box") it.size = o.size.slice();
+  else if (it.kind === "pipe") Object.assign(it, { axis: o.axis ?? 1, dia: o.dia ?? 22, len: o.len ?? 1000 });
+  else throw new Error(`kind must be piece, box or pipe`);
+  it.pos = (o.pos || [0, 0, 0]).slice();
+  return it;
+}
+function changed() { buildRoom(); syncAll(); if (selId && !D.items.some(i => i.id === selId)) selId = null; renderAll(); commit(); paintSelection(); return api.describe(); }
+const api = {
+  get D() { return D; },
+  get: () => clone(D),
+  describe,
+  issues: () => { checkIssues(); return [...issues].map(([id, m]) => ({ name: D.items.find(i => i.id === id)?.name, problems: m })); },
+  cutList: () => cutPlan().map(g => ({ stock: g.s.id, name: g.s.name, buy: g.s.kind === "sheet" ? g.sheets.length : g.bars.length, unit: g.s.kind === "sheet" ? "sheet" : "length",
+    pieces: groupSizes(g.pcs).map(x => ({ qty: x.names.length, size: x.dims.slice(0, g.s.kind === "sheet" ? 2 : 1), names: x.names })), tooBig: (g.tooBig || []).map(p => p.name) })),
+  list: () => D.items.map(i => ({ id: i.id, name: i.name, kind: i.kind, note: i.note, stock: i.stock, dims: i.dims, size: sizeOf(i), pos: i.pos })),
+  find: ref => clone(findItem(ref)),
+  // changes: each is one undo step, and returns the new summary
+  set(d) { d = checkDesign(clone(d)); d.id = d.id || D.id; D = d; return changed(); },
+  add(...objs) { objs.flat().forEach(o => D.items.push(makeItem(o))); return changed(); },
+  update(ref, patch) {
+    const it = findItem(ref);
+    if (patch.size && it.kind === "piece") Object.assign(it, pieceFromSize({ stock: patch.stock || it.stock, size: patch.size }));
+    Object.entries(patch).forEach(([k, v]) => { if (k !== "size" || it.kind !== "piece") it[k] = clone(v); });
+    if (patch.stock && !patch.size && it.kind === "piece") it.dims[2] = D.stock.find(x => x.id === patch.stock).t;
+    return changed();
+  },
+  move(ref, pos) { findItem(ref).pos = pos.slice(); return changed(); },
+  remove(...refs) { const ids = refs.flat().map(r => findItem(r).id); D.items = D.items.filter(i => !ids.includes(i.id)); (D.steps || []).forEach(s => { s.pieces = s.pieces.filter(p => !ids.includes(p)); }); return changed(); },
+  room(patch) { Object.assign(D.room, clone(patch)); if (patch.walls) D.room.walls = Object.assign({ back: true, left: true, right: true, front: false }, patch.walls); return changed(); },
+  addStock(...list) { list.flat().forEach(s => { const i = D.stock.findIndex(x => x.id === s.id); if (i >= 0) D.stock[i] = { ...D.stock[i], ...s }; else D.stock.push({ color: "#e8dcc4", ...s }); }); return changed(); },
+  // steps: [{ title, text, pieces: [names or ids] }]
+  setSteps(list) { D.steps = list.map(s => ({ id: s.id || uid(), title: s.title, text: s.text || "", pieces: (s.pieces || []).map(r => findItem(r).id) })); return changed(); },
+  undo, redo,
+  // looking
+  select: ref => { select(ref == null ? null : findItem(ref).id); },
+  view: kind => view(kind),                  // "3d", "front", "top", "side" or "sel"
+  tab: t => setTab(t),                       // "room", "wood", "piece", "cuts", "steps", "file"
+  step: k => { activeStep = k; setTab("steps"); renderSteps(); },
+  openSite: (id, force) => openSiteDesign(id, force),
+  // older names, kept working
+  cutPiece, syncAll, commit
+};
+window.workshop = api;
+
 
 const nav = document.querySelector(".site-nav");
 const setNav = () => document.documentElement.style.setProperty("--nav-h", (nav ? nav.offsetHeight : 0) + "px");

@@ -25,6 +25,8 @@ export default {
     //   dir is "+x", "-y", … ; c is steel | dark | timber | fix | white
   room: { walls: [{ name, plane: "x"|"z", at, span, c }], ceiling: { y, span, label },
           context: [{ name, box, step }] },   // things that aren't built: machines, a fridge
+  // for sloped rooms a wall or the ceiling can be four corners instead: { name, quad: [[x,y,z] ×4], inward: [x,y,z] }
+  // and { quad, label }; a context item with pipe: 0|1|2 is drawn as a pipe along x, y or z filling its box
   poses: { pivot: [x, y, z], <name>: { rot, at: [dx, dy, dz] } },
     // carcass poses: rot = degrees about the x axis through pivot, then moved by at
   phases: { A: "…" },
