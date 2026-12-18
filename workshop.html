@@ -135,6 +135,32 @@ kbd { font: 600 .72rem var(--f-mono); padding: 1px 4px; border: 1px solid var(--
 .linkish { border: 0; background: none; padding: 0; color: var(--marker); font: 600 .88rem var(--f-body); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 #w-text { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 400 .72rem/1.4 var(--f-mono); resize: vertical; }
 
+/* hardware */
+.hw { display: grid; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.hw .btns button { font-size: .74rem; }
+.rule { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+.rule summary { cursor: pointer; font: 600 .78rem var(--f-mono); }
+.rule .rf { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.rule .rf label { font-size: .7rem !important; }
+.rule .rf input, .rule .rf select { padding: 4px 6px !important; }
+svg.ds { display: block; width: 100%; height: auto; max-height: 420px; }
+.ds * { vector-effect: non-scaling-stroke; }
+.ds-board { fill: var(--w3); stroke: var(--ink); stroke-width: 1.5; }
+.ds-f { fill: var(--ink); }
+.ds-b { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.ds-e { fill: var(--fix); }
+.ds-t { font-family: var(--f-mono); text-anchor: middle; fill: var(--ink-soft); }
+.drl { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.drl h3 { cursor: pointer; } .drl h3 small { font: 500 .72rem var(--f-mono); color: var(--ink-soft); }
+.cl td small { display: block; font: 500 .7rem/1.45 var(--f-mono); color: var(--ink-soft); }
+#w-big .drls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 20px; }
+@media print { .drl { break-inside: avoid; } }
+
+.hw .tape { display: flex; flex-wrap: wrap; gap: 4px 12px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+.hw .tape legend { font: 600 .7rem var(--f-mono); color: var(--ink-soft); padding: 0 4px; }
+.hw .tape label { display: flex !important; align-items: center; gap: 4px; font-size: .74rem !important; }
+.hw .tape small { font: 500 .68rem var(--f-mono); color: var(--ink-soft); }
+
 /* steps */
 .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .steps .empty { font-size: .82rem; color: var(--ink-soft); }
@@ -249,6 +275,7 @@ svg.cs { display: block; width: 100%; height: auto; }
         <button type="button" data-t="measure" aria-pressed="false" title="Tape measure (M)">Measure</button>
         <button type="button" data-t="labels" aria-pressed="true">Names</button>
         <button type="button" data-t="ceiling" aria-pressed="true">Ceiling</button>
+        <button type="button" data-t="hardware" aria-pressed="true" title="Hinges, screws, handles and holes">Hardware</button>
         <button type="button" data-t="person" aria-pressed="true" title="A 1.80 m person for scale">Person</button>
         <span class="sep"></span>
         <button type="button" data-view="3d">3D</button><button type="button" data-view="front">Front</button><button type="button" data-view="top">Top</button><button type="button" data-view="side">Side</button>

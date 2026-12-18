@@ -2,7 +2,7 @@
  "format": "workshop/1",
  "id": "fridge-cupboard",
  "name": "Fridge cupboard",
- "updated": 1797605798909,
+ "updated": 1797607066878,
  "room": {
   "w": 2605,
   "d": 3400,
@@ -79,6 +79,9 @@
     50,
     100,
     0
+   ],
+   "tape": [
+    "W+"
    ]
   },
   {
@@ -101,6 +104,9 @@
     644,
     100,
     0
+   ],
+   "tape": [
+    "W+"
    ]
   },
   {
@@ -123,6 +129,9 @@
     1272,
     100,
     0
+   ],
+   "tape": [
+    "W+"
    ]
   },
   {
@@ -145,6 +154,9 @@
     68,
     100,
     0
+   ],
+   "tape": [
+    "L+"
    ]
   },
   {
@@ -167,6 +179,9 @@
     68,
     1578,
     0
+   ],
+   "tape": [
+    "L+"
    ]
   },
   {
@@ -189,6 +204,9 @@
     68,
     2382,
     0
+   ],
+   "tape": [
+    "L+"
    ]
   },
   {
@@ -211,6 +229,9 @@
     662,
     100,
     50
+   ],
+   "tape": [
+    "W+"
    ]
   },
   {
@@ -233,6 +254,9 @@
     662,
     1578,
     50
+   ],
+   "tape": [
+    "W+"
    ]
   },
   {
@@ -255,6 +279,9 @@
     662,
     2382,
     50
+   ],
+   "tape": [
+    "W+"
    ]
   },
   {
@@ -299,6 +326,9 @@
     69,
     1988,
     10
+   ],
+   "tape": [
+    "L+"
    ]
   },
   {
@@ -321,6 +351,9 @@
     663,
     2004,
     80
+   ],
+   "tape": [
+    "W+"
    ]
   },
   {
@@ -343,6 +376,12 @@
     53,
     103,
     610
+   ],
+   "tape": [
+    "W-",
+    "W+",
+    "L-",
+    "L+"
    ]
   },
   {
@@ -365,6 +404,12 @@
     656,
     103,
     610
+   ],
+   "tape": [
+    "W-",
+    "W+",
+    "L-",
+    "L+"
    ]
   },
   {
@@ -387,6 +432,12 @@
     53,
     1581,
     610
+   ],
+   "tape": [
+    "W-",
+    "W+",
+    "L-",
+    "L+"
    ]
   },
   {
@@ -409,6 +460,12 @@
     656,
     1581,
     610
+   ],
+   "tape": [
+    "W-",
+    "W+",
+    "L-",
+    "L+"
    ]
   },
   {
@@ -431,6 +488,9 @@
     0,
     0,
     610
+   ],
+   "tape": [
+    "W+"
    ]
   },
   {
@@ -670,6 +730,301 @@
    "title": "Fridge in, and finish",
    "text": "Check the fridge's plug reaches a socket, then slide it in on BR until it's 40 off the wall (a 40 block on the wall as a stop). Level its feet.\nLook up behind it with a torch: nothing should block the gap behind FR, AC and TR.\nPress white caps onto every confirmat head you can see.\nFit the broom clips and hooks in the storage column.\nOpen all doors together: everything stays inside the 1300 free-floor line.\nCheck: Done. Take a photo for the journal.",
    "pieces": []
+  }
+ ],
+ "hardware": [
+  {
+   "id": "h-1",
+   "type": "joint",
+   "a": "p-S2",
+   "b": "p-BR"
+  },
+  {
+   "id": "h-2",
+   "type": "joint",
+   "a": "p-S2",
+   "b": "p-TR"
+  },
+  {
+   "id": "h-3",
+   "type": "joint",
+   "a": "p-S3",
+   "b": "p-BR"
+  },
+  {
+   "id": "h-4",
+   "type": "joint",
+   "a": "p-S3",
+   "b": "p-TR"
+  },
+  {
+   "id": "h-5",
+   "type": "joint",
+   "a": "p-S2",
+   "b": "p-FL"
+  },
+  {
+   "id": "h-6",
+   "type": "joint",
+   "a": "p-S1",
+   "b": "p-BL"
+  },
+  {
+   "id": "h-7",
+   "type": "joint",
+   "a": "p-S1",
+   "b": "p-FL"
+  },
+  {
+   "id": "h-8",
+   "type": "joint",
+   "a": "p-S1",
+   "b": "p-TL"
+  },
+  {
+   "id": "h-9",
+   "type": "joint",
+   "a": "p-S2",
+   "b": "p-AC",
+   "ends": 100,
+   "count": 3
+  },
+  {
+   "id": "h-10",
+   "type": "joint",
+   "a": "p-S3",
+   "b": "p-AC",
+   "ends": 100,
+   "count": 3
+  },
+  {
+   "id": "h-11",
+   "type": "pins",
+   "piece": "p-S1",
+   "face": "+",
+   "from": 1728,
+   "rows": [
+    100,
+    530
+   ]
+  },
+  {
+   "id": "h-12",
+   "type": "pins",
+   "piece": "p-S2",
+   "face": "-",
+   "from": 1728,
+   "rows": [
+    100,
+    530
+   ]
+  },
+  {
+   "id": "h-13",
+   "type": "pins",
+   "piece": "p-S2",
+   "face": "+",
+   "from": 1744,
+   "rows": [
+    100,
+    470
+   ]
+  },
+  {
+   "id": "h-14",
+   "type": "pins",
+   "piece": "p-S3",
+   "face": "-",
+   "from": 1744,
+   "rows": [
+    100,
+    470
+   ]
+  },
+  {
+   "id": "h-15",
+   "type": "hinge",
+   "door": "p-D1",
+   "side": "p-S1"
+  },
+  {
+   "id": "h-16",
+   "type": "hinge",
+   "door": "p-D2",
+   "side": "p-S3"
+  },
+  {
+   "id": "h-17",
+   "type": "hinge",
+   "door": "p-D3",
+   "side": "p-S1"
+  },
+  {
+   "id": "h-18",
+   "type": "hinge",
+   "door": "p-D4",
+   "side": "p-S3"
+  },
+  {
+   "id": "h-19",
+   "type": "handle",
+   "door": "p-D1",
+   "edge": "right",
+   "from": 997,
+   "c2c": 320
+  },
+  {
+   "id": "h-20",
+   "type": "handle",
+   "door": "p-D2",
+   "edge": "left",
+   "from": 997,
+   "c2c": 320
+  },
+  {
+   "id": "h-21",
+   "type": "handle",
+   "door": "p-D3",
+   "edge": "right",
+   "from": 39,
+   "c2c": 160
+  },
+  {
+   "id": "h-22",
+   "type": "handle",
+   "door": "p-D4",
+   "edge": "left",
+   "from": 39,
+   "c2c": 160
+  },
+  {
+   "id": "h-23",
+   "type": "bracket",
+   "a": "p-S2",
+   "faceA": "-x",
+   "b": "p-BL",
+   "faceB": "+y",
+   "at": [
+    100,
+    500
+   ],
+   "step": "s-9"
+  },
+  {
+   "id": "h-24",
+   "type": "bracket",
+   "a": "p-S2",
+   "faceA": "-x",
+   "b": "p-TL",
+   "faceB": "-y",
+   "at": [
+    100,
+    500
+   ],
+   "step": "s-9"
+  },
+  {
+   "id": "h-25",
+   "type": "bracket",
+   "a": "p-S1",
+   "faceA": "-x",
+   "b": "p-F",
+   "faceB": "-z",
+   "at": [
+    300,
+    1900
+   ],
+   "step": "s-14"
+  },
+  {
+   "id": "h-26",
+   "type": "bracket",
+   "a": "p-S1",
+   "faceA": "+x",
+   "b": "wall:back",
+   "at": [
+    1090,
+    1720
+   ],
+   "step": "s-15"
+  },
+  {
+   "id": "h-27",
+   "type": "bracket",
+   "a": "p-S2",
+   "faceA": "-x",
+   "b": "wall:back",
+   "at": [
+    1090,
+    1720
+   ],
+   "step": "s-15"
+  },
+  {
+   "id": "h-28",
+   "type": "bracket",
+   "a": "p-S3",
+   "faceA": "-x",
+   "b": "wall:back",
+   "at": [
+    200,
+    1090
+   ],
+   "step": "s-15"
+  },
+  {
+   "id": "h-29",
+   "type": "bracket",
+   "a": "p-S2",
+   "faceA": "+x",
+   "b": "p-FR",
+   "faceB": "-y",
+   "at": [
+    60,
+    500
+   ],
+   "step": "s-16"
+  },
+  {
+   "id": "h-30",
+   "type": "bracket",
+   "a": "p-S3",
+   "faceA": "-x",
+   "b": "p-FR",
+   "faceB": "-y",
+   "at": [
+    60,
+    500
+   ],
+   "step": "s-16"
+  },
+  {
+   "id": "h-31",
+   "type": "legs",
+   "pieces": [
+    "p-S1",
+    "p-S2",
+    "p-S3",
+    "p-BL",
+    "p-BR"
+   ],
+   "x": [
+    30,
+    603,
+    1210
+   ],
+   "z": [
+    80,
+    530
+   ],
+   "step": "s-11",
+   "stepLegs": "s-13"
+  },
+  {
+   "id": "h-32",
+   "type": "clips",
+   "piece": "p-P",
+   "step": "s-18"
   }
  ],
  "cut": {

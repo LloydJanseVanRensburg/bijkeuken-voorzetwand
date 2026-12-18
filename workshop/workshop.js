@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { toProjectFile } from "./to-project.js";
 import { DESIGNS } from "../designs/index.js";
+import { hardwareOf, drillList, withDefaults, FACE, EDGE, surfaceOf, tapeFace, TAPE_EDGES } from "./hardware.js";
 
 const root = document.getElementById("workshop");
 const $ = s => root.querySelector(s);
@@ -111,7 +112,7 @@ function placeLabels() {
     L.el.style.transform = `translate(${(tv.x + 1) / 2 * w}px, ${(1 - tv.y) / 2 * h}px) translate(-50%, -50%)`;
   });
 }
-const ui = { labels: true, ceiling: true, person: true, measure: false, grid: 10 };
+const ui = { labels: true, ceiling: true, person: true, hardware: true, measure: false, grid: 10 };
 
 // ---------------- the room ----------------
 const roomG = new THREE.Group(); scene.add(roomG);
@@ -222,9 +223,196 @@ function syncAll() {
     o.lbl.el.textContent = it.name;
   });
   checkIssues();
+  refreshHardware();
   paintSelection();
   buildSelDims();
 }
+// ---------------- hardware: hinges, confirmats, shelf pins, handles (rules in D.hardware, maths in hardware.js) ----------------
+let HW = { holes: [], fittings: [], parts: {}, problems: [], byRule: new Map() };
+const hwGroup = new THREE.Group(); scene.add(hwGroup);
+const hwCylGeo = new THREE.CylinderGeometry(1, 1, 1, 20);
+const hwMat = { steel: std(0xb9c0c8, { metalness: 0.6, roughness: 0.35 }), dark: std(0x2a2f36, { roughness: 0.5 }), hole: new THREE.MeshBasicMaterial({ color: 0x15181c }), tape: std(0x5b8cff, { roughness: 0.6 }) };
+const dirV = d => { const v = V3(); v.setComponent("xyz".indexOf(d[1]), d[0] === "+" ? 1 : -1); return v; };
+function hwCyl(at, dir, r, len, mat, from = 0) {
+  const d = dirV(dir), m = new THREE.Mesh(hwCylGeo, mat);
+  m.scale.set(r, len, r);
+  m.quaternion.setFromUnitVectors(V3(0, 1, 0), d);
+  m.position.set(...at).addScaledVector(d, from + len / 2);
+  return m;
+}
+function drawHardware() {
+  hwGroup.clear();
+  HW.fittings.forEach(f => {
+    if (f.type === "box") { const m = new THREE.Mesh(unitBox, hwMat[f.c] || hwMat.steel); m.scale.set(f.b[1] - f.b[0], f.b[3] - f.b[2], f.b[5] - f.b[4]); m.position.set((f.b[0] + f.b[1]) / 2, (f.b[2] + f.b[3]) / 2, (f.b[4] + f.b[5]) / 2); hwGroup.add(m); }
+    else if (f.type === "cyl") hwGroup.add(hwCyl(f.at, f.dir, f.r, f.len, hwMat[f.c] || hwMat.steel));
+    else if (f.type === "confirmat") { const out = (f.dir[0] === "+" ? "-" : "+") + f.dir[1]; hwGroup.add(hwCyl(f.at, out, 5.5, 1.6, hwMat.steel), hwCyl(f.at, f.dir, 3.5, 50, hwMat.steel)); }
+  });
+  HW.holes.forEach(h => { if (!h.what.startsWith("confirmat") && !h.what.startsWith("hinge cup")) hwGroup.add(hwCyl(h.at, h.dir, h.d / 2, 0.8, hwMat.hole, -0.5)); });
+  // edge tape: a thin blue strip over each taped edge
+  D.items.forEach(it => (it.kind === "piece" ? it.tape || [] : []).forEach(e => {
+    const f = tapeFace(it, e), a = "xyz".indexOf(f[1]), b = boundsOf(it).map(r => r.slice());
+    b[a] = f[0] === "+" ? [b[a][1], b[a][1] + 1] : [b[a][0] - 1, b[a][0]];
+    const m = new THREE.Mesh(unitBox, hwMat.tape); m.scale.set(b[0][1] - b[0][0], b[1][1] - b[1][0], b[2][1] - b[2][0]); m.position.set(...b.map(r => (r[0] + r[1]) / 2)); hwGroup.add(m);
+  }));
+  hwGroup.visible = ui.hardware;
+}
+function refreshHardware() {
+  // rules that point at a deleted piece go with it
+  const ids = new Set(D.items.filter(i => i.kind === "piece").map(i => i.id));
+  D.hardware = (D.hardware || []).filter(r => ["a", "b", "door", "side", "piece"].every(k => r[k] == null || ids.has(r[k]) || /^(wall:|floor)/.test(r[k])) && (r.pieces || []).every(id => ids.has(id)));
+  HW = hardwareOf(D);
+  drawHardware();
+}
+const pname = id => ({ "wall:back": "the back wall", "wall:left": "the left wall", "wall:right": "the right wall", floor: "the floor" })[id] || D.items.find(i => i.id === id)?.name || "?";
+function ruleTitle(r) {
+  const o = HW.byRule.get(r.id), n = o ? o.holes.length : 0;
+  if (r.type === "hinge") return `Hinges · ${pname(r.door)} on ${pname(r.side)} · ${n / 3}`;
+  if (r.type === "joint") return `Confirmats · ${pname(r.a)} + ${pname(r.b)} · ${n / 2}`;
+  if (r.type === "pins") { const p = D.items.find(i => i.id === r.piece); return `Shelf-pin holes · ${pname(r.piece)}, ${p ? FACE[(r.face || "+") + "xyz"[p.axes[2]]] : ""} · ${n}`; }
+  if (r.type === "handle") return `Handle · ${pname(r.door)}, ${withDefaults(r).c2c} c/c`;
+  const nf = o ? o.fittings.length : 0;
+  if (r.type === "bracket") return `Brackets · ${pname(r.a)} + ${pname(r.b)} · ${nf / 2}`;
+  if (r.type === "legs") return `Legs · ${nf / 3} under ${(r.pieces || []).map(pname).join(", ")}`;
+  if (r.type === "clips") return `Plinth clips · ${pname(r.piece)} · ${nf}`;
+  return `Hole Ø${withDefaults(r).d} · ${pname(r.piece)}`;
+}
+const RULE_FIELDS = {
+  hinge: [["side", "Hangs on", "piece"], ["count", "Hinges (0 = by door height)"], ["ends", "First and last from the door ends"], ["cupIn", "Cup centre from the door edge"], ["plateBack", "Plate holes from the front edge"]],
+  joint: [["count", "How many (0 = by length)"], ["ends", "First and last from the ends"], ["gap", "At most apart"]],
+  pins: [["face", "On the", "face"], ["from", "First hole from the board's end (0 = centred)"], ["count", "Holes per row"], ["pitch", "Every"], ["rows", "Rows, from the front edge (comma between)", "list"], ["d", "Ø"], ["depth", "Depth"]],
+  handle: [["edge", "Near the", "edge"], ["in", "Holes in from that edge"], ["from", "First hole from the door's bottom or left end (0 = centred)"], ["c2c", "Hole spacing (c/c)"]],
+  hole: [["d", "Ø"], ["depth", "Depth"]],
+  bracket: [["at", "Positions from the left, bottom or front (comma; empty = spread out)", "list0"], ["count", "How many, when spread"], ["ends", "First and last from the ends, when spread"]],
+  legs: [["x", "Legs from the left of the cupboard (comma; empty = auto)", "list0"], ["z", "Rows from the front (comma; empty = auto)", "list0"]],
+  clips: []
+};
+function ruleForm(r) {
+  const R = withDefaults(r), p = D.items.find(i => i.id === (r.piece || r.door)), pieces = D.items.filter(i => i.kind === "piece" && i.id !== r.door);
+  const f = ([k, lbl, kind]) => {
+    let input;
+    if (kind === "piece") input = `<select data-k="${k}">${pieces.map(i => `<option value="${i.id}" ${i.id === R[k] ? "selected" : ""}>${esc(i.name)}</option>`).join("")}</select>`;
+    else if (kind === "face") input = `<select data-k="${k}">${["+", "-"].map(s => `<option value="${s}" ${s === R.face ? "selected" : ""}>${p ? FACE[s + "xyz"[p.axes[2]]] : s}</option>`).join("")}</select>`;
+    else if (kind === "edge") input = `<select data-k="${k}">${["left", "right", "top", "bottom"].map(s => `<option ${s === R.edge ? "selected" : ""}>${s}</option>`).join("")}</select>`;
+    else input = `<input data-k="${k}" data-kind="${kind || "num"}" inputmode="decimal" value="${esc(kind === "list" || kind === "list0" ? (R[k] || []).join(", ") : R[k])}">`;
+    return `<label>${lbl}${input}</label>`;
+  };
+  return `<details class="rule" data-rule="${r.id}"><summary>${esc(ruleTitle(r))}</summary><div class="rf">${RULE_FIELDS[r.type].map(f).join("")}</div>
+    <button type="button" class="pbtn del" data-hwdel="${r.id}">Remove</button></details>`;
+}
+function hwPanel(it) {
+  const mine = (D.hardware || []).filter(r => [r.a, r.b, r.door, r.side, r.piece].includes(it.id) || (r.pieces || []).includes(it.id));
+  const tape = new Set(it.tape || []), A = "xyz";
+  return `<section class="hw"><h3>Hardware and holes</h3>
+    ${mine.length ? mine.map(ruleForm).join("") : `<p class="hint">None on this board yet.</p>`}
+    <div class="btns"><button type="button" data-hw="hinge" title="Hinges on the board this door hangs on">＋ Hinges (it's a door)</button><button type="button" data-hw="joint" title="Confirmats into every board this one meets face to edge">＋ Confirmats to its neighbours</button>
+      <button type="button" data-hw="pins">＋ Shelf-pin holes</button><button type="button" data-hw="handle">＋ Handle</button>
+      <button type="button" data-hw="bracket" title="Steel corner brackets in the corners where other boards meet this one">＋ Corner brackets</button><button type="button" data-hw="wall" title="Brackets from this upright board to the back wall">＋ Brackets to the wall</button>
+      <button type="button" data-hw="legs" title="Adjustable legs under this board and the boards level with it">＋ Legs under it</button><button type="button" data-hw="clips" title="Clips on the back of this plinth, one per front leg">＋ Plinth clips</button></div>
+    <fieldset class="tape"><legend>Edge tape</legend>${TAPE_EDGES.map(e => { const f = tapeFace(it, e); return `<label><input type="checkbox" data-tape="${e}" ${tape.has(e) ? "checked" : ""}> ${EDGE[f]} <small>${r1(e[0] === "L" ? it.dims[1] : it.dims[0])}</small></label>`; }).join("")}</fieldset>
+    ${HW.problems.length ? `<ul class="issues">${HW.problems.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}</section>`;
+}
+// what a new rule for this piece should be: the board a door hangs on, the boards it meets, …
+function newRules(type, it) {
+  const b = boundsOf(it), t = it.axes[2];
+  if (type === "hinge") {
+    // a board behind the door, at right angles to it, under one of its edges
+    const cands = D.items.filter(o => o.kind === "piece" && o.id !== it.id && o.axes[2] !== t).map(o => {
+      const c = boundsOf(o), tS = o.axes[2], u = 3 - t - tS;
+      const behind = Math.min(Math.abs(c[t][1] - b[t][0]), Math.abs(c[t][0] - b[t][1]));
+      const overlapU = Math.min(b[u][1], c[u][1]) - Math.max(b[u][0], c[u][0]);
+      const edgeDist = Math.min(Math.abs(c[tS][0] - b[tS][0]), Math.abs(c[tS][1] - b[tS][1]));
+      return { o, ok: behind < 40 && overlapU > (b[u][1] - b[u][0]) * 0.5 && edgeDist < 60, score: behind + edgeDist + (c[0][0] > b[0][0] ? 1 : 0) };
+    }).filter(x => x.ok).sort((x, y) => x.score - y.score);
+    if (!cands.length) throw new Error("No board found behind an edge of this door to hang it on. Put the door in front of the cupboard first.");
+    return [{ type: "hinge", door: it.id, side: cands[0].o.id }];
+  }
+  if (type === "joint") {
+    const done = new Set((D.hardware || []).filter(r => r.type === "joint").map(r => [r.a, r.b].sort().join("|")));
+    const doors = new Set((D.hardware || []).filter(r => r.type === "hinge" || r.type === "handle").map(r => r.door));
+    if (doors.has(it.id)) throw new Error("This is a door: it hangs on hinges, so it isn't screwed to its neighbours.");
+    const out = D.items.filter(o => o.kind === "piece" && o.id !== it.id && !doors.has(o.id) && !done.has([it.id, o.id].sort().join("|")))
+      .map(o => ({ type: "joint", a: it.id, b: o.id, id: "tmp" }))
+      .filter(r => { const o = hardwareOf({ items: D.items, hardware: [r] }); return o.holes.length && !o.problems.length; })
+      .map(({ id, ...r }) => r);
+    if (!out.length) throw new Error("This board doesn't meet another one face to edge (or they're joined already).");
+    return out;
+  }
+  if (type === "pins") {
+    if (it.axes[0] !== 1 && it.axes[1] !== 1) throw new Error("Shelf-pin holes go in an upright board.");
+    const W = it.dims[it.axes[0] === 1 ? 1 : 0];
+    // the face that looks into the cupboard: the side with more of the other boards next to it
+    const mid = (b[t][0] + b[t][1]) / 2, ins = [0, 1, 2].filter(a => a !== t);
+    let lean = 0;
+    D.items.forEach(o => {
+      if (o.kind !== "piece" || o.id === it.id) return;
+      const c = boundsOf(o);
+      if (ins.every(a => Math.min(b[a][1], c[a][1]) - Math.max(b[a][0], c[a][0]) > 1)) lean += Math.sign((c[t][0] + c[t][1]) / 2 - mid);
+    });
+    return [{ type: "pins", piece: it.id, face: lean < 0 ? "-" : "+", rows: [37, Math.max(37, Math.round(W - 37))] }];
+  }
+  const doorsSet = () => new Set((D.hardware || []).filter(r => r.type === "hinge" || r.type === "handle").map(r => r.door));
+  const insideFace = p => {
+    const pb = boundsOf(p), pt = p.axes[2], m = (pb[pt][0] + pb[pt][1]) / 2, ins = [0, 1, 2].filter(a => a !== pt);
+    let lean = 0;
+    D.items.forEach(o => { if (o.kind !== "piece" || o.id === p.id) return; const c = boundsOf(o); if (ins.every(a => Math.min(pb[a][1], c[a][1]) - Math.max(pb[a][0], c[a][0]) > 1)) lean += Math.sign((c[pt][0] + c[pt][1]) / 2 - m); });
+    return (lean < 0 ? "-" : "+") + "xyz"[pt];
+  };
+  if (type === "bracket") {
+    // in the corners where another board's edge butts into a face (one board's face, the other's face beside it)
+    const doors = doorsSet(), have = new Set((D.hardware || []).filter(r => r.type === "bracket").map(r => [r.a, r.b].sort().join("|")));
+    const out = [];
+    D.items.filter(o => o.kind === "piece" && o.id !== it.id && !doors.has(o.id) && !doors.has(it.id) && !have.has([it.id, o.id].sort().join("|"))).forEach(o => {
+      [[it, o], [o, it]].some(([X, Y]) => {
+        const bx = boundsOf(X), by = boundsOf(Y), k = X.axes[2], ty = Y.axes[2];
+        if (ty === k) return false;
+        let side = 0;
+        if (Math.abs(by[k][0] - bx[k][1]) < 0.5) side = 1; else if (Math.abs(by[k][1] - bx[k][0]) < 0.5) side = -1;
+        if (!side || [0, 1, 2].filter(a => a !== k).some(a => Math.min(bx[a][1], by[a][1]) - Math.max(bx[a][0], by[a][0]) < 1)) return false;
+        // which of Y's faces: the one with at least 40 of X's face beyond it; under a shelf if both
+        const room = ["-", "+"].filter(sg => sg === "+" ? bx[ty][1] - by[ty][1] >= 40 : by[ty][0] - bx[ty][0] >= 40);
+        if (!room.length) return false;
+        const sg = room.includes("-") && ty === 1 ? "-" : room[room.length - 1];
+        out.push({ type: "bracket", a: X.id, faceA: (side > 0 ? "+" : "-") + "xyz"[k], b: Y.id, faceB: sg + "xyz"[ty] });
+        return true;
+      });
+    });
+    if (!out.length) throw new Error("No corners here: brackets go where another board's edge meets this board's face (doors left out).");
+    return out;
+  }
+  if (type === "wall") {
+    if (b[2][0] > 1) throw new Error("This board doesn't touch the back wall.");
+    if (t === 2) throw new Error("Brackets to the wall go on an upright board standing out from the wall (a side), not one lying flat against it.");
+    return [{ type: "bracket", a: it.id, faceA: insideFace(it), b: "wall:back", ends: 300 }];
+  }
+  if (type === "legs") {
+    if (b[1][0] < 40) throw new Error("This board is on the floor: lift the cupboard first (legs are usually 100 mm).");
+    // this board and every board at the same height that it touches, and so on
+    const y0 = b[1][0], group = [it], near = (p, q) => [0, 2].every(a => Math.min(p[a][1], q[a][1]) - Math.max(p[a][0], q[a][0]) > -1);
+    let grew = true;
+    while (grew) { grew = false; D.items.forEach(o => { if (o.kind === "piece" && !group.includes(o) && Math.abs(boundsOf(o)[1][0] - y0) < 1 && group.some(g => near(boundsOf(g), boundsOf(o)))) { group.push(o); grew = true; } }); }
+    return [{ type: "legs", pieces: group.map(g => g.id) }];
+  }
+  if (type === "clips") {
+    if (!(D.hardware || []).some(r => r.type === "legs")) throw new Error("Add legs first: the clips sit on the legs.");
+    return [{ type: "clips", piece: it.id }];
+  }
+  if (type === "handle") {
+    if (t !== 2) throw new Error("A handle goes on a door facing the room.");
+    const h = (D.hardware || []).find(r => r.type === "hinge" && r.door === it.id), side = h && D.items.find(i => i.id === h.side);
+    const edge = side ? ((boundsOf(side)[0][0] + boundsOf(side)[0][1]) / 2 < (b[0][0] + b[0][1]) / 2 ? "right" : "left") : "right";
+    return [{ type: "handle", door: it.id, edge }];
+  }
+}
+function addRules(rules) {
+  D.hardware = D.hardware || [];
+  rules.forEach(r => {
+    // a door that gets hinges isn't screwed to anything
+    if (r.type === "hinge") D.hardware = D.hardware.filter(x => !(x.type === "joint" && (x.a === r.door || x.b === r.door)));
+    D.hardware.push({ id: uid(), ...r });
+  });
+  syncAll(); renderInspector(); commit();
+}
+
 
 // ---------------- problems: overlaps, through a wall or the ceiling, longer than the stock ----------------
 let issues = new Map();
@@ -633,6 +821,7 @@ function renderInspector(positionsOnly = false) {
     <ul class="issues"></ul>
   </form>`;
   if (it.kind === "pipe") box.querySelector("[name=axis]").value = String(it.axis);
+  if (it.kind === "piece") box.insertAdjacentHTML("beforeend", hwPanel(it));
   renderGaps(it); renderIssues(it);
 }
 function renderGaps(it) {
@@ -644,7 +833,22 @@ function renderIssues(it) {
   if (el) el.innerHTML = (issues.get(it.id) || []).map(m => `<li>${esc(m)}</li>`).join("");
 }
 $("#w-insp").addEventListener("change", e => {
+  const ru = e.target.closest("[data-rule]");
+  if (ru && e.target.dataset.k) {
+    const r = D.hardware.find(x => x.id === ru.dataset.rule), k = e.target.dataset.k, v = e.target.value;
+    if (e.target.dataset.kind === "list") { const l = v.split(/[,; ]+/).map(Number).filter(x => isFinite(x) && x > 0); if (l.length) r[k] = l; }
+    else if (e.target.dataset.kind === "list0") { const l = v.split(/[,; ]+/).filter(Boolean).map(Number).filter(x => isFinite(x) && x >= 0); if (l.length) r[k] = l; else delete r[k]; }
+    else if (e.target.dataset.kind === "num") { const x = Number(v.replace(",", ".")); if (isFinite(x) && x >= 0) r[k] = x; }
+    else r[k] = v;
+    syncAll(); renderInspector(); root.querySelector(`#w-insp [data-rule="${r.id}"]`)?.setAttribute("open", ""); commit();
+    return;
+  }
   const it = selItem(); if (!it) return;
+  if (e.target.dataset.tape) {
+    const t = new Set(it.tape || []); e.target.checked ? t.add(e.target.dataset.tape) : t.delete(e.target.dataset.tape);
+    if (t.size) it.tape = TAPE_EDGES.filter(x => t.has(x)); else delete it.tape;
+    syncAll(); commit(); renderCuts(); return;
+  }
   const n = e.target.name, v = e.target.value;
   if (n === "name") it.name = v.trim() || it.name;
   else if (n === "note") { if (v.trim()) it.note = v.trim(); else delete it.note; }
@@ -660,6 +864,8 @@ $("#w-insp").addEventListener("change", e => {
 $("#w-insp").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const it = selItem(); if (!it) return;
+  if (b.dataset.hw) { try { const rs = newRules(b.dataset.hw, it); addRules(rs); toast(rs.length > 1 ? `Added ${rs.length} joints.` : "Added. Open it below to change the numbers."); } catch (err) { toast(err.message); } return; }
+  if (b.dataset.hwdel) { D.hardware = D.hardware.filter(r => r.id !== b.dataset.hwdel); syncAll(); renderInspector(); commit(); return; }
   if (b.dataset.turn) turn(it, +b.dataset.turn);
   else act(b.dataset.do);
   syncAll(); renderInspector(); renderLists(); commit();
@@ -793,15 +999,50 @@ function renderCuts() {
     if (cost === null) priced = false; else total += cost;
     return `<tr><td>${esc(g.s.name)}<small>${g.s.kind === "sheet" ? `${g.s.l} × ${g.s.w}` : `${g.s.l} long`}</small></td><td class="num"><b>${n}</b> ${unit}</td>
       <td><input data-price="${g.s.id}" inputmode="decimal" placeholder="€" value="${g.s.price ?? ""}" aria-label="Price of one ${esc(g.s.name)}"></td><td class="num">${cost === null ? "–" : "€" + cost.toFixed(2)}</td></tr>`;
-  }).join("")}</tbody><tfoot><tr><td colspan="3">Total${priced ? "" : " (prices you filled in)"}</td><td class="num">€${total.toFixed(2)}</td></tr></tfoot></table>`;
+  }).join("")}</tbody><tfoot><tr><td colspan="3">Total${priced ? "" : " (prices you filled in)"}</td><td class="num">€${total.toFixed(2)}</td></tr></tfoot></table>` + hardwareBuyHtml();
   box.innerHTML = plan.map(g => {
     const rows = groupSizes(g.pcs).map(r => `<tr><td class="num">${r.names.length}×</td><td class="num">${g.s.kind === "sheet" ? `${r1(r.dims[0])} × ${r1(r.dims[1])}` : r1(r.dims[0])}</td><td>${esc(r.names.join(", "))}</td></tr>`).join("");
     const pics = g.sheets ? g.sheets.map((sh, i) => sheetSvg(g.s, sh, i + 1, false)).join("") : g.bars.map((b, i) => barSvg(g.s, b, i + 1, false)).join("");
     const big = g.tooBig.length ? `<ul class="issues"><li>Doesn't fit on one ${g.s.kind === "sheet" ? "sheet" : "length"}: ${esc(g.tooBig.map(i => `${i.name} (${i.dims.slice(0, g.s.kind === "sheet" ? 2 : 1).map(r1).join(" × ")})`).join(", "))}</li></ul>` : "";
     return `<section class="cg"><h3><i style="background:${esc(g.s.color)}"></i>${esc(g.s.name)}</h3><small>${g.s.kind === "sheet" ? `${g.s.t} thick` : `${g.s.t} × ${g.s.w}`} · ${g.pcs.length} piece${g.pcs.length === 1 ? "" : "s"}</small>
       <table class="cl"><thead><tr><th>Qty</th><th>${g.s.kind === "sheet" ? "Length × width" : "Length"}</th><th>Pieces</th></tr></thead><tbody>${rows}</tbody></table>${big}${pics}</section>`;
-  }).join("");
+  }).join("") + (HW.holes.length ? `<section class="cg"><h2>Drilling</h2>${HW.problems.length ? `<ul class="issues">${HW.problems.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}${drillHtml(false)}</section>` : "");
   renderBig(plan);
+}
+
+// ---------------- drilling: one drawing and list per board with holes ----------------
+function drillSvg(it, holes, big) {
+  const L = it.dims[0], W = it.dims[1], a0 = it.axes[0], a1 = it.axes[1], b = boundsOf(it), A = "xyz";
+  const f = Math.max(L, W) / (big ? 55 : 32), pad = f * 4.2;
+  let g = `<rect x="0" y="0" width="${L}" height="${W}" class="ds-board"/>`;
+  holes.forEach(h => {
+    const s = surfaceOf(it, h), x = h.at[a0] - b[a0][0], y = W - (h.at[a1] - b[a1][0]);
+    const tip = `<title>${esc(h.what)} · Ø${h.d} × ${r1(h.depth)} · ${esc(s.name)}</title>`;
+    if (s.face) g += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${Math.max(h.d / 2, Math.max(L, W) / 260)}" class="${s.key[0] === "+" ? "ds-f" : "ds-b"}">${tip}</circle>`;
+    else {
+      const dep = Math.min(h.depth, (s.axis === a0 ? L : W) / 3), w = Math.max(h.d, Math.max(L, W) / 260);
+      const r = s.axis === a0 ? { x: s.key[0] === "+" ? L - dep : 0, y: y - w / 2, w: dep, h: w } : { x: x - w / 2, y: s.key[0] === "+" ? 0 : W - dep, w, h: dep };
+      g += `<rect x="${r1(r.x)}" y="${r1(r.y)}" width="${r1(r.w)}" height="${r1(r.h)}" class="ds-e">${tip}</rect>`;
+    }
+  });
+  const t = (x, y, txt, rot = 0) => `<text x="${r1(x)}" y="${r1(y)}" font-size="${r1(f)}" class="ds-t"${rot ? ` transform="rotate(${rot} ${r1(x)} ${r1(y)})"` : ""}>${esc(txt)}</text>`;
+  g += t(L / 2, -f * 0.8, EDGE["+" + A[a1]]) + t(L / 2, W + f * 1.6, EDGE["-" + A[a1]]) + t(-f * 0.9, W / 2, EDGE["-" + A[a0]], -90) + t(L + f * 1.7, W / 2, EDGE["+" + A[a0]], -90);
+  return `<svg class="ds" viewBox="${r1(-pad)} ${r1(-pad)} ${r1(L + 2 * pad)} ${r1(W + 2 * pad)}" role="img" aria-label="Drilling for ${esc(it.name)}">${g}</svg>`;
+}
+function drillHtml(big) {
+  const pcs = D.items.filter(i => i.kind === "piece" && HW.holes.some(h => h.on === i.id));
+  if (!pcs.length) return "";
+  const A = "xyz";
+  return pcs.map(it => {
+    const hs = HW.holes.filter(h => h.on === it.id), rows = drillList(it, hs);
+    return `<section class="drl"><h3 data-sel="${it.id}">${esc(it.name)} <small>${r1(it.dims[0])} × ${r1(it.dims[1])}${it.note ? ` · ${esc(it.note)}` : ""} · ${hs.length} hole${hs.length === 1 ? "" : "s"}</small></h3>
+      ${drillSvg(it, hs, big)}<p class="hint">● on the ${FACE["+" + A[it.axes[2]]]} · ○ on the ${FACE["-" + A[it.axes[2]]]} · ▭ into an edge. Distances: from the left, from the bottom, from the front edge.</p>
+      <table class="cl"><thead><tr><th>Holes</th><th>Where</th></tr></thead><tbody>${rows.map(r => `<tr><td class="num">${r.count}× Ø${r.d}<small>${r.depth} deep</small></td><td><b>${esc(r.surface)}</b> · ${esc(r.what)}<small>${r.where.map(esc).join("<br>")}</small></td></tr>`).join("")}</tbody></table></section>`;
+  }).join("");
+}
+function hardwareBuyHtml() {
+  const e = Object.entries(HW.parts);
+  return e.length ? `<table class="buy hwb"><thead><tr><th>Hardware</th><th>Qty</th></tr></thead><tbody>${e.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num"><b>${v}</b></td></tr>`).join("")}</tbody></table>` : "";
 }
 function renderBig(plan = cutPlan()) {
   const el = $("#w-big .sheets"); if (!el || $("#w-big").hidden) return;
@@ -810,7 +1051,8 @@ function renderBig(plan = cutPlan()) {
     (plan.length ? plan.map(g => `<section><h3>${esc(g.s.name)} · ${g.s.kind === "sheet" ? `${g.s.t} thick` : `${g.s.t} × ${g.s.w}`} · buy ${g.sheets ? g.sheets.length : g.bars.length}</h3>
       <table class="cl"><thead><tr><th>Qty</th><th>Size</th><th>Pieces</th></tr></thead><tbody>${groupSizes(g.pcs).map(r => `<tr><td class="num">${r.names.length}×</td><td class="num">${g.s.kind === "sheet" ? `${r1(r.dims[0])} × ${r1(r.dims[1])}` : r1(r.dims[0])}</td><td>${esc(r.names.join(", "))}</td></tr>`).join("")}</tbody></table>
       <div class="pics">${g.sheets ? g.sheets.map((sh, i) => sheetSvg(g.s, sh, i + 1, true)).join("") : g.bars.map((b, i) => barSvg(g.s, b, i + 1, true)).join("")}</div></section>`).join("")
-      : `<p>No pieces yet.</p>`);
+      : `<p>No pieces yet.</p>`) +
+    (HW.holes.length ? `<section><h2>Hardware to buy</h2>${hardwareBuyHtml()}</section><section><h2>Drilling</h2><div class="drls">${drillHtml(true)}</div></section>` : "");
 }
 $("#w-cutcfg").addEventListener("change", e => {
   const c = cutCfg(), n = e.target.name;
@@ -974,7 +1216,7 @@ $("#w-file").addEventListener("change", async e => {
 // in this browser (after you changed it here). "Load the site version" always takes the file.
 function checkDesign(d) {
   if (!d || d.format !== "workshop/1" || !d.room || !Array.isArray(d.items)) throw new Error("not a workshop design (format workshop/1)");
-  d.stock = d.stock || []; d.steps = d.steps || [];
+  d.stock = d.stock || []; d.steps = d.steps || []; d.hardware = d.hardware || [];
   d.items.forEach(it => { if (!it.id) it.id = uid(); });
   return d;
 }
@@ -1034,7 +1276,14 @@ function describe() {
   if (other.length) { L.push("", "In the room:"); other.forEach(it => L.push(`- ${it.name}: ${it.kind} ${fmtDims(it)}, size [${sizeOf(it).map(r1)}] at [${it.pos.map(r1)}]`)); }
   const S = D.steps || [];
   if (S.length) { L.push("", "Steps:"); S.forEach((s, k) => L.push(`${k + 1}. ${s.title}${s.pieces.length ? ": " + s.pieces.map(id => D.items.find(i => i.id === id)?.name).filter(Boolean).join(", ") : ""}`)); }
+  if ((D.hardware || []).length) {
+    L.push("", "Hardware (rules; holes are worked out from them):");
+    D.hardware.forEach(r => L.push(`- ${r.id}: ${ruleTitle(r)} ${JSON.stringify(r)}`));
+    const parts = Object.entries(HW.parts); if (parts.length) L.push("Hardware to buy: " + parts.map(([k, v]) => `${v}× ${k}`).join(", "));
+    L.push(`Holes: ${HW.holes.length} in ${new Set(HW.holes.map(h => h.on)).size} boards. workshop.drilling(name) lists them per board.`);
+  }
   checkIssues();
+  if (HW.problems.length) { L.push("", "Hardware problems:"); HW.problems.forEach(p => L.push("- " + p)); }
   if (issues.size) { L.push("", "Problems:"); issues.forEach((m, id) => L.push(`- ${D.items.find(i => i.id === id)?.name}: ${m.join("; ")}`)); }
   const plan = cutPlan();
   if (plan.length) { L.push("", "To buy:"); plan.forEach(g => L.push(`- ${g.s.name}: ${g.s.kind === "sheet" ? g.sheets.length + " sheet(s)" : g.bars.length + " length(s)"}${g.tooBig?.length ? `, too big to cut: ${g.tooBig.map(p => p.name).join(", ")}` : ""}`)); }
@@ -1047,6 +1296,7 @@ function setToggle(k, v) {
   const b = root.querySelector(`[data-t="${k}"]`); if (b) b.setAttribute("aria-pressed", String(v));
   if (k === "ceiling" && ceilMesh) ceilMesh.visible = v;
   if (k === "person") person.visible = v;
+  if (k === "hardware") hwGroup.visible = v;
   if (k === "measure") { root.classList.toggle("measuring", v); clearMeasure(); }
 }
 root.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => setToggle(b.dataset.t, !ui[b.dataset.t])));
@@ -1150,7 +1400,23 @@ const api = {
   get D() { return D; },
   get: () => clone(D),
   describe,
-  issues: () => { checkIssues(); return [...issues].map(([id, m]) => ({ name: D.items.find(i => i.id === id)?.name, problems: m })); },
+  issues: () => { checkIssues(); return [...issues].map(([id, m]) => ({ name: D.items.find(i => i.id === id)?.name, problems: m })).concat(HW.problems.length ? [{ name: "hardware", problems: HW.problems }] : []); },
+  // hardware: rules name pieces by name or id; the holes are worked out from where the pieces are
+  hardware: () => ({ rules: clone(D.hardware || []), parts: { ...HW.parts }, holes: HW.holes.length, problems: HW.problems.slice() }),
+  drilling: ref => { const it = findItem(ref); return drillList(it, HW.holes.filter(h => h.on === it.id)).map(r => `${r.count}× Ø${r.d} × ${r.depth} in the ${r.surface} (${r.what}): ${r.where.join(" | ")}`); },
+  addHardware(...rules) {
+    D.hardware = D.hardware || [];
+    rules.flat().forEach(r0 => {
+      const r = clone(r0); r.id = r.id || uid();
+      ["a", "b", "door", "side", "piece"].forEach(k => { if (r[k] != null && !/^(wall:|floor)/.test(r[k])) r[k] = findItem(r[k]).id; });
+      if (r.pieces) r.pieces = r.pieces.map(x => findItem(x).id);
+      D.hardware.push(r);
+    });
+    return changed();
+  },
+  autoHardware: (type, ref) => { addRules(newRules(type, findItem(ref))); return describe(); },
+  updateHardware(id, patch) { const r = (D.hardware || []).find(x => x.id === id); if (!r) throw new Error(`no hardware "${id}"`); Object.assign(r, clone(patch)); ["a", "b", "door", "side", "piece"].forEach(k => { if (patch[k] != null && !/^(wall:|floor)/.test(patch[k])) r[k] = findItem(patch[k]).id; }); if (patch.pieces) r.pieces = patch.pieces.map(x => findItem(x).id); return changed(); },
+  removeHardware(...ids) { ids = ids.flat(); D.hardware = (D.hardware || []).filter(r => !ids.includes(r.id)); return changed(); },
   cutList: () => cutPlan().map(g => ({ stock: g.s.id, name: g.s.name, buy: g.s.kind === "sheet" ? g.sheets.length : g.bars.length, unit: g.s.kind === "sheet" ? "sheet" : "length",
     pieces: groupSizes(g.pcs).map(x => ({ qty: x.names.length, size: x.dims.slice(0, g.s.kind === "sheet" ? 2 : 1), names: x.names })), tooBig: (g.tooBig || []).map(p => p.name) })),
   list: () => D.items.map(i => ({ id: i.id, name: i.name, kind: i.kind, note: i.note, stock: i.stock, dims: i.dims, size: sizeOf(i), pos: i.pos })),

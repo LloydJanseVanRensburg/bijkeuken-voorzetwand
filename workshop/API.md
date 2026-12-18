@@ -29,6 +29,7 @@ Every item is an axis-aligned box. Its `pos` is the corner nearest the left wall
     { id, kind: "pipe", name, axis: 0 | 1 | 2, dia, len, pos }   // axis 0 = along x, 1 = up, 2 = out
   ],
   steps: [{ id, title, text, pieces: [item ids] }],  // text: one instruction per line
+  hardware: [{ id, type, … }],                       // hinges, joints, shelf pins, handles, holes: see below
   cut: { kerf, trim, rotate }                         // saw cut, edge trim, may pieces turn on the sheet
 }
 ```
@@ -42,6 +43,27 @@ For example, a side panel standing up against the back wall, 2300 tall and 610 d
 
 It's easier to give a size in room axes and let the page work out `dims` and `axes`: `add({ stock, size: [18, 2300, 610], pos })`. The side that matches the stock's thickness becomes T. For timber, the side matching the stock's width becomes W.
 
+## Hardware and drilling
+
+Hardware is stored as **rules**. `workshop/hardware.js` works out every hole and fitting from where the boards are now, so moving or resizing a board moves its holes too. A rule only needs the fields that differ from the defaults.
+
+| Rule | Fields (defaults) | What it makes |
+|---|---|---|
+| `hinge` | `door`, `side`, `count` (0 = by door height: 2 up to 1000, 3 to 1600, 4 to 2200), `ends` 100, `cupIn` 22.5, `plateBack` 37 | Ø35 × 13 cups in the door's back face; 2 pilot holes per plate on the side, 37 back from its front edge, 32 apart; the hinge drawn in 3D |
+| `joint` | `a`, `b` (either order), `count` (0 = by length), `ends` 50, `gap` 300 (at most apart) | Confirmats through the face of one board into the edge of the other: Ø7 through the face, Ø5 × 45 into the edge |
+| `pins` | `piece`, `face` "+" or "−" (the side of its thickness axis), `from` (first hole from the board's bottom end; 0 = centred), `count` 12, `pitch` 32, `rows` [37] (mm from the front edge), `d` 5, `depth` 10 | Shelf-pin holes |
+| `handle` | `door`, `edge` left/right/top/bottom, `in` 40, `from` (first hole from the door's bottom or left end; 0 = centred), `c2c` 160 | Two Ø5 holes through the door, and the handle |
+| `hole` | `piece`, `off` [x, y, z] from the piece's `pos`, `dir` ("+z" = drilled towards +z), `d`, `depth` | Any single hole |
+| `bracket` | `a`, `faceA` (e.g. "-x": the face of A looking towards −x), `b` (a piece, or "wall:back", "wall:left", "wall:right", "floor"), `faceB` (not needed for a wall), `at` (positions along the corner from the left, bottom or front) or `count` 2 + `ends` 100 | Small steel corner brackets in the inside corner between the two faces |
+| `legs` | `pieces` (the boards whose undersides sit on the legs, all at the same height), `x` (from the group's left), `z` (rows from its front; default 80 and depth − 80) | Plates, adjustable legs and feet down to the floor |
+| `clips` | `piece` (the plinth), `legs` (a legs rule id; default the first) | A clip on the back of the plinth at each leg of the nearest row |
+
+Any rule can also have `step: "<step id>"`, the Workshop step it's fitted in (legs also take `stepLegs`). The 3D build page then shows it from that step; without it, from the step its board goes in.
+
+**Edge tape** lives on the piece: `tape: ["W+", "L-"]`. `W±` are the two long edges (the ends of the width axis) and `L±` the two ends. Set it with `update(name, { tape: [...] })` or the checkboxes on the Piece tab. The Cuts tab adds up the metres per tape width (board thickness + 4).
+
+On a board, positions are measured from the left, from the bottom, and from the front edge. The Cuts tab draws a drilling sheet for every board with holes and adds up the hardware to buy. It also flags two holes that run into each other, such as a confirmat from each face of a board at the same spot.
+
 ## `window.workshop`
 
 **Reading:**
@@ -54,6 +76,8 @@ It's easier to give a size in room axes and let the page work out `dims` and `ax
 | `find(nameOrId)` | One item |
 | `issues()` | `[{ name, problems }]`: overlaps, through a wall, the floor or the ceiling, too long or wide for the stock |
 | `cutList()` | Per wood: what to buy and the pieces grouped by size |
+| `hardware()` | The rules, the hardware to buy, the number of holes, problems |
+| `drilling(nameOrId)` | The drilling list for one board, as text |
 
 **Changing** (each call is one undo step):
 
@@ -66,6 +90,9 @@ It's easier to give a size in room axes and let the page work out `dims` and `ax
 | `room(patch)` | e.g. `{ w: 3200, slope: "z", h1: 900 }` |
 | `addStock(stock, …)` | Add a wood or change one with the same id |
 | `setSteps([{ title, text, pieces: [names] }])` | Replace the build order |
+| `addHardware(rule, …)` | Add hardware rules; pieces by name or id, e.g. `{ type: "hinge", door: "D1", side: "S1" }` |
+| `autoHardware(type, name)` | Work the rule out the way the Piece tab's buttons do: `"hinge"` finds the board a door hangs on, `"joint"` joins a board to every board it meets face to edge (not doors), `"pins"` picks the inside face, `"handle"` goes opposite the hinges, `"bracket"` puts brackets in every corner where another board butts into this one (under a shelf when there's a choice), `"wall"` adds brackets from an upright board to the back wall, `"legs"` puts legs under this board and the boards level with it, `"clips"` puts clips on a plinth |
+| `updateHardware(id, patch)`, `removeHardware(id, …)` | Change or remove rules |
 | `set(design)` | Replace the whole design |
 | `undo()`, `redo()` | Step back or forward |
 
