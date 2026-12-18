@@ -6,6 +6,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { DESIGNS } from "../designs/index.js";
 import { packSheets as packS, packBars as packB, cutOrder, cutSize } from "./cutting.js";
+import { isDark, recolour, onTheme } from "./theme3d.js";
+import { roomShell, placeProblem, KINDS, WALLS, SURFACES, wallLength } from "./room.js";
 import { hardwareOf, drillList, withDefaults, FACE, EDGE, surfaceOf, tapeFace, TAPE_EDGES } from "./hardware.js";
 
 const root = document.getElementById("workshop");
@@ -69,10 +71,13 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
-const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-const COL = dark
-  ? { floor: 0x3a3732, wall: 0x6f6c66, grid: 0x58534b, grid1: 0x6e685e, ceil: 0x7f9cc4, edge: 0x22282f, sel: 0x3b6fff, bad: 0xff5a2a, ink: 0xe6ebf1, obst: 0x7d8792, pipe: 0xb07a52 }
-  : { floor: 0xd4ccbf, wall: 0xf0ece4, grid: 0xc2b9ab, grid1: 0xa39887, ceil: 0xa9c1e2, edge: 0x4c5664, sel: 0x1f56c9, bad: 0xe0552a, ink: 0x1b2430, obst: 0xa9b2bc, pipe: 0xc4875a };
+// colours for light and dark (theme.js and the switch in the menu say which); COL is the one in use
+const PAL = {
+  dark: { hemiG: 0x40382f, person: 0x8fa3bd, floor: 0x3a3732, wall: 0x6f6c66, grid: 0x58534b, grid1: 0x6e685e, ceil: 0x7f9cc4, edge: 0x22282f, sel: 0x3b6fff, bad: 0xff5a2a, ink: 0xe6ebf1, obst: 0x7d8792, pipe: 0xb07a52, glass: 0x9cc6e8, s_plaster: 0x6f6c66, s_osb: 0x8d8a83, s_brick: 0x8a6a5e, s_wood: 0x8a7a62, s_floor: 0x3a3732 },
+  light: { hemiG: 0x9a8f80, person: 0x9fb3cc, floor: 0xd4ccbf, wall: 0xf0ece4, grid: 0xc2b9ab, grid1: 0xa39887, ceil: 0xa9c1e2, edge: 0x4c5664, sel: 0x1f56c9, bad: 0xe0552a, ink: 0x1b2430, obst: 0xa9b2bc, pipe: 0xc4875a, glass: 0xa9d2f2, s_plaster: 0xf0ece4, s_osb: 0xe9e3d6, s_brick: 0xcaa596, s_wood: 0xd9c7a6, s_floor: 0xd4ccbf }
+};
+let dark = isDark();
+const COL = Object.assign({}, dark ? PAL.dark : PAL.light);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 20, 80000);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -80,7 +85,8 @@ controls.enableDamping = true;
 controls.minDistance = 150; controls.maxDistance = 30000;
 controls.maxPolarAngle = Math.PI * 0.62;
 controls.screenSpacePanning = true;
-scene.add(new THREE.HemisphereLight(0xffffff, dark ? 0x40382f : 0x9a8f80, dark ? 1.4 : 1.6));
+const hemi = new THREE.HemisphereLight(0xffffff, COL.hemiG, dark ? 1.4 : 1.6);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff6ea, dark ? 1.2 : 1.6);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -126,7 +132,8 @@ function quad(p, inward, mat) {
   const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m;
 }
 const wallMeshes = [];
-let ceilMesh = null;
+let ceilMesh = null, shell = { faces: [], boxes: [] };
+const unitEdgesRoom = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
 function buildRoom() {
   roomG.clear(); wallMeshes.length = 0;
   roomLabels.forEach(dropLabel); roomLabels = [];
@@ -142,20 +149,23 @@ function buildRoom() {
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(a, 3));
     roomG.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o })));
   });
-  const wm = std(COL.wall, { roughness: 0.95 });
-  const W = D.room.walls, P = (x, y, z) => V3(x, y, z);
-  const walls = [
-    ["back", [P(0, 0, 0), P(w, 0, 0), P(w, hAt(w, 0), 0), P(0, hAt(0, 0), 0)], V3(0, 0, 1), "back wall"],
-    ["left", [P(0, 0, 0), P(0, 0, d), P(0, hAt(0, d), d), P(0, hAt(0, 0), 0)], V3(1, 0, 0), "left wall"],
-    ["right", [P(w, 0, 0), P(w, 0, d), P(w, hAt(w, d), d), P(w, hAt(w, 0), 0)], V3(-1, 0, 0), "right wall"],
-    ["front", [P(0, 0, d), P(w, 0, d), P(w, hAt(w, d), d), P(0, hAt(0, d), d)], V3(0, 0, -1), "front wall"]
-  ];
-  walls.forEach(([k, p, n, tip]) => {
+  const P = (x, y, z) => V3(x, y, z);
+  // the outline of the plain room, so a hidden wall still shows where it is
+  [[P(0, 0, 0), P(w, 0, 0), P(w, hAt(w, 0), 0), P(0, hAt(0, 0), 0)], [P(0, 0, 0), P(0, 0, d), P(0, hAt(0, d), d), P(0, hAt(0, 0), 0)],
+   [P(w, 0, 0), P(w, 0, d), P(w, hAt(w, d), d), P(w, hAt(w, 0), 0)], [P(0, 0, d), P(w, 0, d), P(w, hAt(w, d), d), P(0, hAt(0, d), d)]].forEach(p => {
     const outline = lineObj([...p, p[0]], new THREE.LineBasicMaterial({ color: COL.grid1, transparent: true, opacity: 0.6 }));
     outline.renderOrder = 0; roomG.add(outline);
-    if (!W[k]) return;
-    const m = quad(p, n, wm); m.userData.tip = tip; roomG.add(m); wallMeshes.push(m);
   });
+  // walls, with their windows, doors, recesses and build-outs (room.js)
+  shell = roomShell(D.room);
+  const mats = {};
+  const matOf = c => mats[c] || (mats[c] = c === "glass" ? std(COL.glass, { transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, roughness: 0.1 }) : std(COL["s_" + c] || COL.wall, { roughness: 0.95 }));
+  shell.faces.forEach(f => {
+    const m = quad(f.quad.map(a => P(...a)), V3(...f.inward), matOf(f.c));
+    m.userData.tip = f.name; m.castShadow = !f.glass; roomG.add(m); if (!f.glass) wallMeshes.push(m);
+  });
+  // feature edges, so reveals and sills read clearly
+  shell.boxes.forEach(b => { const [x0, x1, y0, y1, z0, z1] = b.box; const e = new THREE.LineSegments(unitEdgesRoom, new THREE.LineBasicMaterial({ color: COL.grid1, transparent: true, opacity: 0.7 })); e.scale.set(x1 - x0, y1 - y0, z1 - z0); e.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); roomG.add(e); });
   ceilMesh = quad([P(0, hAt(0, 0), 0), P(w, hAt(w, 0), 0), P(w, hAt(w, d), d), P(0, hAt(0, d), d)], V3(0, -1, 0),
     std(COL.ceil, { transparent: true, opacity: 0.28, depthWrite: false }));
   ceilMesh.userData.tip = "ceiling"; ceilMesh.visible = ui.ceiling; roomG.add(ceilMesh);
@@ -174,7 +184,7 @@ function buildRoom() {
 // ---------------- reference person, 1.80 m ----------------
 const person = new THREE.Group();
 {
-  const m = std(dark ? 0x8fa3bd : 0x9fb3cc, { roughness: 0.7 });
+  const m = std(COL.person, { roughness: 0.7 });
   const add = (geo, x, y) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, 0); o.castShadow = true; o.userData.tip = "reference person, 1.80 m"; person.add(o); };
   add(new THREE.CylinderGeometry(65, 55, 860, 16), -100, 430); add(new THREE.CylinderGeometry(65, 55, 860, 16), 100, 430);
   add(new THREE.BoxGeometry(400, 600, 230), 0, 1160);
@@ -429,8 +439,8 @@ function checkIssues() {
   }
   const R = D.room;
   B.forEach(([it, b]) => {
-    if (b[0][0] < -0.5 || b[0][1] > R.w + 0.5 || b[2][0] < -0.5 || b[2][1] > R.d + 0.5) add(it.id, "sticks out through a wall");
-    if (b[1][0] < -0.5) add(it.id, "goes below the floor");
+    const pp = placeProblem(R, b, shell); if (pp) add(it.id, pp);
+    shell.boxes.filter(x => x.solid).forEach(x => { if ([0, 1, 2].every(k => b[k][0] < x.box[2 * k + 1] - 0.5 && x.box[2 * k] < b[k][1] - 0.5)) add(it.id, `runs into the ${x.name}`); });
     const top = Math.min(...[b[0][0], b[0][1]].flatMap(x => [b[2][0], b[2][1]].map(z => hAt(x, z))));
     if (b[1][1] > top + 0.5) add(it.id, "pokes through the ceiling");
     if (it.kind === "piece") {
@@ -578,6 +588,7 @@ function snapMove(it, pos, moving) {
     if (ui.grid > 0) out[a] = Math.round(out[a] / ui.grid) * ui.grid;
     const targets = a === 0 ? [0, R.w] : a === 1 ? [0] : [0, R.d];
     D.items.forEach(o => { if (o.id !== it.id) { const b = boundsOf(o)[a]; targets.push(b[0], b[1]); } });
+    shell.boxes.forEach(x => targets.push(x.box[2 * a], x.box[2 * a + 1]));
     let best = null, bd = tol;
     targets.forEach(t => {
       const raw = pos[a];
@@ -586,7 +597,9 @@ function snapMove(it, pos, moving) {
     if (best !== null) out[a] = best;
   });
   // dragging stops at the walls (typed positions can still go anywhere, and get flagged)
-  [[0, R.w], [2, R.d]].forEach(([a, lim]) => { if (moving.includes(a) && s[a] <= lim) out[a] = Math.min(Math.max(out[a], 0), lim - s[a]); });
+  const lo = [0, 0, 0], hi = [R.w, 0, R.d];
+  shell.boxes.filter(x => !x.solid).forEach(x => { lo[0] = Math.min(lo[0], x.box[0]); hi[0] = Math.max(hi[0], x.box[1]); lo[2] = Math.min(lo[2], x.box[4]); hi[2] = Math.max(hi[2], x.box[5]); });
+  [0, 2].forEach(a => { if (moving.includes(a) && s[a] <= hi[a] - lo[a]) out[a] = Math.min(Math.max(out[a], lo[a]), hi[a] - s[a]); });
   if (out[1] < 0) out[1] = 0;
   return out.map(v => Math.round(v * 10) / 10);
 }
@@ -662,6 +675,7 @@ function measureSnap(e) {
   D.items.forEach(it => { const b = boundsOf(it); for (const x of b[0]) for (const y of b[1]) for (const z of b[2]) tryPt(V3(x, y, z), it.name); });
   const R = D.room;
   for (const x of [0, R.w]) for (const z of [0, R.d]) { tryPt(V3(x, 0, z), "room corner"); tryPt(V3(x, hAt(x, z), z), "ceiling corner"); }
+  shell.boxes.forEach(f => { const b = f.box; for (const x of [b[0], b[1]]) for (const y of [b[2], b[3]]) for (const z of [b[4], b[5]]) tryPt(V3(x, y, z), f.name); });
   if (best) return best;
   const h = pickAny(e); if (!h) return null;
   const p = h.point.clone(), tol = 10 * mmPerPx(h.distance);
@@ -724,15 +738,78 @@ function renderRoom() {
     <label>Ceiling height<input name="h" inputmode="decimal" value="${R.h}"></label></div>
     <label>Ceiling<select name="slope"><option value="none">flat</option><option value="x">slopes along the back wall (left → right)</option><option value="z">slopes out from the back wall</option></select></label>
     <label class="h1" ${R.slope === "none" ? "hidden" : ""}>Height at the ${R.slope === "x" ? "right" : "front"} end<input name="h1" inputmode="decimal" value="${R.h1}"></label>
-    <fieldset class="walls"><legend>Walls shown</legend>${["back", "left", "right", "front"].map(k => `<label><input type="checkbox" name="wall-${k}" ${R.walls[k] ? "checked" : ""}>${k}</label>`).join("")}</fieldset>
-    <p class="hint">The left wall is x = 0 and the back wall z = 0. Positions on the Piece tab are measured from those two and the floor.</p>`;
+    <fieldset class="walls"><legend>Walls shown</legend>${WALLS.map(k => `<label><input type="checkbox" name="wall-${k}" ${R.walls[k] ? "checked" : ""}>${k}</label>`).join("")}</fieldset>
+    <fieldset class="surf"><legend>Wall finish</legend>${WALLS.map(k => `<label>${k}<select name="surf-${k}">${SURFACES.map(c => `<option ${(R.surface?.[k] || "plaster") === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>`).join("")}</fieldset>
+    <p class="hint">The left wall is x = 0 and the back wall z = 0. Positions on the Piece tab are measured from those two and the floor.</p>
+    <h3>In the walls</h3>
+    <p class="hint">Windows, doors, recesses (the wall further back, like an open bay) and build-outs (the wall further forward, like a boxed-in pipe). Along the back and front walls is measured from the left wall; along the left and right walls from the back wall.</p>
+    <div class="feats">${(R.features || []).map(featRow).join("") || `<p class="hint">Nothing yet.</p>`}</div>
+    <div class="row3 addf">${Object.entries(KINDS).map(([k, t]) => `<button type="button" data-addf="${k}">+ ${t.split(" (")[0]}</button>`).join("")}</div>`;
   f.slope.value = R.slope;
+}
+function featRow(fe) {
+  const n = (k, v, t) => `<label>${t}<input data-fk="${k}" inputmode="decimal" value="${v ?? ""}"></label>`;
+  const opening = fe.kind === "window" || fe.kind === "door";
+  return `<details class="feat" data-fid="${fe.id}" ${fe.id === openFeat ? "open" : ""}><summary>${esc(fe.name || KINDS[fe.kind])}${fe.guess ? ' <span class="tag">guess</span>' : ""}<small>${fe.wall} wall · ${Math.abs(fe.a[1] - fe.a[0])} × ${fe.y[1] - fe.y[0]} · ${fe.kind === "buildout" ? "out" : "in"} ${fe.depth || 0}</small></summary>
+    <label>Name<input data-fk="name" value="${esc(fe.name || "")}"></label>
+    <div class="row3"><label>Kind<select data-fk="kind">${Object.entries(KINDS).map(([k, t]) => `<option value="${k}" ${k === fe.kind ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <label>Wall<select data-fk="wall">${WALLS.map(k => `<option ${k === fe.wall ? "selected" : ""}>${k}</option>`).join("")}</select></label>
+    <label>Finish<select data-fk="c"><option value="">same as wall</option>${SURFACES.map(c => `<option ${fe.c === c ? "selected" : ""}>${c}</option>`).join("")}</select></label></div>
+    <div class="row3">${n("a0", fe.a[0], "From (along)")}${n("a1", fe.a[1], "To (along)")}${n("depth", fe.depth, fe.kind === "buildout" ? "Sticks out" : "Depth into wall")}</div>
+    <div class="row3">${n("y0", fe.y[0], fe.kind === "window" ? "Sill height" : "Bottom")}${n("y1", fe.y[1], "Top")}${fe.kind === "window" ? n("glass", fe.glass, "Glass back") : ""}</div>
+    ${fe.kind === "window" ? `<div class="row3">${n("sillOut", fe.sill?.out, "Sill sticks out")}${n("sillT", fe.sill?.t, "Sill thick")}${n("sillOver", fe.sill?.over, "Sill past sides")}</div>` : ""}
+    ${fe.kind === "door" ? `<label class="chk"><input type="checkbox" data-fk="open" ${fe.open ? "checked" : ""}>open doorway (no door leaf)</label>` : ""}
+    <label>Note<input data-fk="note" value="${esc(fe.note || "")}"></label>
+    <div class="row3"><label class="chk"><input type="checkbox" data-fk="guess" ${fe.guess ? "checked" : ""}>sizes are a guess</label><span></span><button type="button" data-delf>Remove</button></div>
+  </details>`;
+}
+let openFeat = null;
+const FEAT_NEW = {
+  window: R => ({ wall: "right", a: [200, 1400], y: [900, 2100], depth: 200, sill: { out: 30, t: 20 } }),
+  door: R => ({ wall: "front", a: [200, 1130], y: [0, 2115], depth: 150 }),
+  recess: R => ({ wall: "back", a: [0, 700], y: [0, 1180], depth: 150 }),
+  buildout: R => ({ wall: "back", a: [0, 300], y: [0, R.h], depth: 150 })
+};
+$("#w-room").addEventListener("click", e => {
+  const R = D.room, add = e.target.closest("[data-addf]"), del = e.target.closest("[data-delf]");
+  if (add) {
+    const k = add.dataset.addf, fe = Object.assign({ id: uid(), name: nextFeatName(KINDS[k].split(" (")[0]), kind: k }, FEAT_NEW[k](R));
+    R.features = [...(R.features || []), fe]; openFeat = fe.id;
+  } else if (del) {
+    const id = del.closest("[data-fid]").dataset.fid; R.features = (R.features || []).filter(x => x.id !== id);
+  } else return;
+  buildRoom(); syncAll(); renderRoom(); commit();
+});
+$("#w-room").addEventListener("toggle", e => { if (e.target.matches?.("details.feat")) { if (e.target.open) openFeat = e.target.dataset.fid; else if (openFeat === e.target.dataset.fid) openFeat = null; } }, true);
+const nextFeatName = base => { let n = 1; while ((D.room.features || []).some(f => f.name === `${base} ${n}`)) n++; return `${base} ${n}`; };
+function changeFeat(t) {
+  const fe = (D.room.features || []).find(x => x.id === t.closest("[data-fid]").dataset.fid), k = t.dataset.fk, v = t.value;
+  if (!fe) return;
+  const nv = num(v, -1e6);
+  if (k === "name") fe.name = v.trim() || fe.name;
+  else if (k === "note") { if (v.trim()) fe.note = v.trim(); else delete fe.note; }
+  else if (k === "guess" || k === "open") { if (t.checked) fe[k] = true; else delete fe[k]; }
+  else if (k === "kind") { fe.kind = v; if (v === "window" && !fe.sill) fe.sill = { out: 0, t: 20 }; if (v !== "window") { delete fe.sill; delete fe.glass; } if (v !== "door") delete fe.open; }
+  else if (k === "wall") fe.wall = v;
+  else if (k === "c") { if (v) fe.c = v; else delete fe.c; }
+  else if (nv === null) return;
+  else if (k === "a0" || k === "a1") fe.a[k === "a0" ? 0 : 1] = Math.min(Math.max(nv, 0), wallLength(D.room, fe.wall));
+  else if (k === "y0" || k === "y1") fe.y[k === "y0" ? 0 : 1] = Math.max(nv, 0);
+  else if (k === "depth") fe.depth = Math.max(nv, 0);
+  else if (k === "glass") fe.glass = Math.max(nv, 0);
+  else if (k.startsWith("sill")) { fe.sill = fe.sill || {}; fe.sill[k.slice(4).toLowerCase()] = Math.max(nv, 0); }
+  if (fe.a[0] > fe.a[1]) fe.a.reverse();
+  if (fe.y[0] > fe.y[1]) fe.y.reverse();
+  openFeat = fe.id;
 }
 $("#w-room").addEventListener("change", e => {
   const f = e.currentTarget, R = D.room, n = e.target.name;
   if (["w", "d", "h", "h1"].includes(n)) { const v = num(f[n].value, 100); if (v) R[n] = v; if (n === "h" && R.slope === "none") R.h1 = R.h; }
   else if (n === "slope") { R.slope = f.slope.value; if (R.slope === "none") R.h1 = R.h; }
   else if (n.startsWith("wall-")) R.walls[n.slice(5)] = e.target.checked;
+  else if (n.startsWith("surf-")) R.surface = Object.assign({}, R.surface, { [n.slice(5)]: e.target.value });
+  else if (e.target.dataset.fk) changeFeat(e.target);
+  else return;
   buildRoom(); syncAll(); renderRoom(); commit();
 });
 $("[data-act=add-box]").addEventListener("click", () => placeNew({ id: uid(), kind: "box", name: nextName("Obstacle"), size: [600, 600, 600], pos: [0, 0, 0] }));
@@ -1238,6 +1315,7 @@ function describe() {
   const L = [`Design: ${D.name}`, `Room: ${R.w} along the back wall × ${R.d} deep, ceiling ${R.slope === "none" ? R.h : `${R.h} → ${R.h1} (sloping along ${R.slope})`}. Walls: ${walls}.`,
     "Coordinates in mm: x from the left wall along the back wall, y up from the floor, z out from the back wall. pos = the corner nearest the left wall, floor and back wall; size = [x, y, z].", "", `Pieces (${pcs.length}):`];
   pcs.forEach(it => L.push(`- ${it.name}${it.note ? ` (${it.note})` : ""}: ${it.dims.map(r1).join(" × ")}${it.cutDims ? ` (cut at ${it.cutDims.map(r1).join(" × ")}, scribed to fit)` : ""} ${stockOf(it)?.name || it.stock}, size [${sizeOf(it).map(r1)}] at [${it.pos.map(r1)}]`));
+  if ((R.features || []).length) { L.push("", "In the walls:"); R.features.forEach(f => L.push(`- ${f.id} ${f.name || KINDS[f.kind]}: ${f.kind} in the ${f.wall} wall, along ${f.a.join("–")}, height ${f.y.join("–")}, ${f.kind === "buildout" ? "sticks out" : "goes in"} ${f.depth || 0}${f.sill ? `, sill sticks out ${f.sill.out || 0}, ${f.sill.t ?? 20} thick` : ""}${f.guess ? " (GUESS)" : ""}${f.note ? ` · ${f.note}` : ""}`)); }
   if (other.length) { L.push("", "In the room:"); other.forEach(it => L.push(`- ${it.name}: ${it.kind} ${fmtDims(it)}, size [${sizeOf(it).map(r1)}] at [${it.pos.map(r1)}]`)); }
   const S = D.steps || [];
   if (S.length) { L.push("", "Steps:"); S.forEach((s, k) => L.push(`${k + 1}. ${s.title}${s.pieces.length ? ": " + s.pieces.map(id => D.items.find(i => i.id === id)?.name).filter(Boolean).join(", ") : ""}`)); }
@@ -1317,6 +1395,15 @@ resize();
 function renderTitle() { $("#w-title").textContent = D.name; document.title = `Workshop · ${D.name}`; }
 function renderAll() { renderTitle(); renderRoom(); renderWood(); renderLists(); renderInspector(); renderFile(); renderCuts(); renderSteps(); renderSite(); }
 buildRoom(); syncAll(); renderAll(); setTab("room");
+// the sun/moon switch in the menu (or the computer) changed light/dark: recolour the 3D view in place
+onTheme(d => {
+  if (d === dark) return;
+  const from = Object.assign({}, COL);
+  dark = d; Object.assign(COL, d ? PAL.dark : PAL.light);
+  recolour(scene, from, COL, [edgeMat, inkLine, fixLine]);
+  hemi.intensity = d ? 1.4 : 1.6; sun.intensity = d ? 1.2 : 1.6;
+  buildRoom(); syncAll();
+});
 Object.keys(ui).forEach(k => { if (typeof ui[k] === "boolean") setToggle(k, ui[k]); });
 { // first view, no animation
   view("3d"); camera.position.copy(camTw.p1); controls.target.copy(camTw.t1); camTw = null;
@@ -1400,6 +1487,9 @@ const api = {
   },
   move(ref, pos) { findItem(ref).pos = pos.slice(); return changed(); },
   remove(...refs) { const ids = refs.flat().map(r => findItem(r).id); D.items = D.items.filter(i => !ids.includes(i.id)); (D.steps || []).forEach(s => { s.pieces = s.pieces.filter(p => !ids.includes(p)); }); return changed(); },
+  addFeature(f) { const fe = Object.assign({ id: uid() }, clone(f)); D.room.features = [...(D.room.features || []), fe]; return changed(); },
+  updateFeature(id, patch) { const fe = (D.room.features || []).find(x => x.id === id || x.name === id); if (!fe) throw new Error(`no wall feature "${id}"`); Object.assign(fe, clone(patch)); return changed(); },
+  removeFeature(id) { D.room.features = (D.room.features || []).filter(x => x.id !== id && x.name !== id); return changed(); },
   room(patch) { Object.assign(D.room, clone(patch)); if (patch.walls) D.room.walls = Object.assign({ back: true, left: true, right: true, front: false }, patch.walls); return changed(); },
   addStock(...list) { list.flat().forEach(s => { const i = D.stock.findIndex(x => x.id === s.id); if (i >= 0) D.stock[i] = { ...D.stock[i], ...s }; else D.stock.push({ color: "#e8dcc4", ...s }); }); return changed(); },
   // steps: [{ title, text, pieces: [names or ids] }]

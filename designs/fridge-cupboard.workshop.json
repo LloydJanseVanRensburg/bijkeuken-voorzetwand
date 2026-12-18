@@ -2,19 +2,83 @@
  "format": "workshop/1",
  "id": "fridge-cupboard",
  "name": "Fridge cupboard",
- "updated": 1797613190402,
+ "updated": 1797619622893,
  "room": {
   "w": 2605,
   "d": 3400,
   "h": 2450,
-  "slope": "none",
-  "h1": 2450,
+  "slope": "x",
+  "h1": 2473,
   "walls": {
    "back": true,
    "left": true,
-   "right": false,
+   "right": true,
    "front": false
-  }
+  },
+  "surface": {
+   "back": "osb",
+   "left": "plaster",
+   "right": "plaster",
+   "front": "plaster"
+  },
+  "features": [
+   {
+    "id": "f-bay",
+    "name": "Open bay",
+    "wall": "back",
+    "kind": "recess",
+    "a": [
+     1905,
+     2605
+    ],
+    "y": [
+     0,
+     1180
+    ],
+    "depth": 147,
+    "back": "plaster",
+    "note": "The voorzetwand stops here: 35 gap + 94 stud + 18 OSB back to the old wall. Tap, drain and sockets stay reachable. Header H at 1180."
+   },
+   {
+    "id": "f-window",
+    "name": "Window to the kitchen",
+    "wall": "right",
+    "kind": "window",
+    "a": [
+     120,
+     1500
+    ],
+    "y": [
+     880,
+     2100
+    ],
+    "depth": 220,
+    "glass": 110,
+    "sill": {
+     "out": 0,
+     "t": 20
+    },
+    "guess": true,
+    "note": "Sill top 880 is where the worktop sits (918 top − 38). The window's ends, its top, the reveal depth and the sill are still to measure."
+   },
+   {
+    "id": "f-under",
+    "name": "Kitchen wall under the ledge",
+    "wall": "right",
+    "kind": "recess",
+    "a": [
+     120,
+     1500
+    ],
+    "y": [
+     0,
+     860
+    ],
+    "depth": 30,
+    "guess": true,
+    "note": "Measured: the washer is 100 from the ledge at the top and 130 from the kitchen wall at the floor, so the wall is 30 further back under the ledge. Its ends are a guess."
+   }
+  ]
  },
  "stock": [
   {
@@ -3161,8 +3225,8 @@
    "gap": 120
   },
   "person": [
-   2950,
-   500
+   2450,
+   800
   ],
   "poses": {
    "pivot": [
@@ -3208,42 +3272,6 @@
    "B": "Build the carcass (lying on its back)",
    "C": "Stand it up and fix it",
    "D": "Fit it out"
-  },
-  "walls": [
-   {
-    "name": "OSB wall (painted)",
-    "plane": "z",
-    "at": 0,
-    "span": [
-     0,
-     2605,
-     0,
-     2465
-    ],
-    "c": "osb"
-   },
-   {
-    "name": "Exterior wall",
-    "plane": "x",
-    "at": 0,
-    "span": [
-     0,
-     3400,
-     0,
-     2465
-    ],
-    "c": "brick"
-   }
-  ],
-  "ceiling": {
-   "y": 2450,
-   "span": [
-    0,
-    2605,
-    0,
-    3400
-   ],
-   "label": "ceiling · lowest point 2450"
   }
  }
 }

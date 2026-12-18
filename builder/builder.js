@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { DESIGNS } from "../designs/index.js";
 import { toProject } from "../workshop/to-project.js";
+import { isDark, recolour, onTheme } from "../workshop/theme3d.js";
 
 const root = document.getElementById("builder");
 const stage = root.querySelector(".b-stage");
@@ -78,12 +79,15 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 
-const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light";
-const COL = dark
-  ? { board: 0xd8d7d2, boardNew: 0x6f95f0, edge: 0x2a3038, tape: 0x5b8cff, steel: 0xaab3bd, dark: 0x30353c, timber: 0xc49a5c, fix: 0xff6a3d, white: 0xffffff,
-      hole: 0x111418, pencil: 0x4a4f57, osb: 0x8d8a83, brick: 0x8a6a5e, context: 0x7c8590, floor: 0x3c3934, ceiling: 0x7f9cc4, person: 0x8fa3bd, ink: 0xe6ebf1, ghost: 0x7da6ff }
-  : { board: 0xf5f4f0, boardNew: 0x8fb0ff, edge: 0x4c5664, tape: 0x1f56c9, steel: 0x98a2ad, dark: 0x3a4049, timber: 0xd8b47a, fix: 0xe0552a, white: 0xffffff,
-      hole: 0x15181c, pencil: 0x5a5f66, osb: 0xefebe3, brick: 0xcaa596, context: 0xdfe4ea, floor: 0xcdc4b6, ceiling: 0xa9c1e2, person: 0x9fb3cc, ink: 0x1b2430, ghost: 0x1f56c9 };
+// colours for light and dark (theme.js and the switch in the menu say which); COL is the one in use
+const PAL = {
+  dark: { hemiG: 0x40382f, gridA: 0x5a554d, gridB: 0x4a463f, board: 0xd8d7d2, boardNew: 0x6f95f0, edge: 0x2a3038, tape: 0x5b8cff, steel: 0xaab3bd, dark: 0x30353c, timber: 0xc49a5c, fix: 0xff6a3d, white: 0xffffff,
+      hole: 0x111418, pencil: 0x4a4f57, osb: 0x8d8a83, brick: 0x8a6a5e, plaster: 0x6f6c66, wood: 0x8a7a62, glass: 0x9cc6e8, context: 0x7c8590, floor: 0x3c3934, ceiling: 0x7f9cc4, person: 0x8fa3bd, ink: 0xe6ebf1, ghost: 0x7da6ff },
+  light: { hemiG: 0x9a8f80, gridA: 0xa69c8d, gridB: 0xb9b0a2, board: 0xf5f4f0, boardNew: 0x8fb0ff, edge: 0x4c5664, tape: 0x1f56c9, steel: 0x98a2ad, dark: 0x3a4049, timber: 0xd8b47a, fix: 0xe0552a, white: 0xffffff,
+      hole: 0x15181c, pencil: 0x5a5f66, osb: 0xefebe3, brick: 0xcaa596, plaster: 0xf0ece4, wood: 0xd9c7a6, glass: 0xa9d2f2, context: 0xdfe4ea, floor: 0xcdc4b6, ceiling: 0xa9c1e2, person: 0x9fb3cc, ink: 0x1b2430, ghost: 0x1f56c9 }
+};
+let dark = isDark();
+const COL = Object.assign({}, dark ? PAL.dark : PAL.light);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 20, 80000);
@@ -95,7 +99,8 @@ controls.maxDistance = 25000;
 controls.maxPolarAngle = Math.PI * 0.62;
 controls.screenSpacePanning = true;
 
-scene.add(new THREE.HemisphereLight(0xffffff, dark ? 0x40382f : 0x9a8f80, dark ? 1.4 : 1.6));
+const hemi = new THREE.HemisphereLight(0xffffff, COL.hemiG, dark ? 1.4 : 1.6);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff6ea, dark ? 1.3 : 1.7);
 sun.position.set(4200, 7000, 6500);
 sun.target.position.set(2200, 0, 2000);
@@ -123,10 +128,15 @@ floor.position.set(2500, 0, 3000);
 floor.receiveShadow = true;
 floor.userData.tip = "floor";
 scene.add(floor);
-const grid = new THREE.GridHelper(16000, 16, dark ? 0x5a554d : 0xa69c8d, dark ? 0x4a463f : 0xb9b0a2);
-grid.position.set(2500, 0.6, 3000);
-grid.material.transparent = true; grid.material.opacity = 0.45;
-scene.add(grid);
+let grid;
+function makeGrid() {
+  if (grid) { scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); }
+  grid = new THREE.GridHelper(16000, 16, COL.gridA, COL.gridB);
+  grid.position.set(2500, 0.6, 3000);
+  grid.material.transparent = true; grid.material.opacity = 0.45;
+  scene.add(grid);
+}
+makeGrid();
 
 const pickables = [floor];
 const snapBoxes = [];          // {obj, box} model boxes you can snap the tape measure to
@@ -138,11 +148,14 @@ function quadMesh(pts, inward, mat) {
   if (V3().fromBufferAttribute(g.attributes.normal, 0).dot(V3(...inward)) < 0) { g.setFromPoints([p[0], p[2], p[1], p[0], p[3], p[2]]); g.computeVertexNormals(); }
   return new THREE.Mesh(g, mat);
 }
+const wallMats = {};
 (P.room?.walls || []).forEach(w => {
   if (w.quad) {
-    const m = quadMesh(w.quad, w.inward, std(COL[w.c] || COL.osb));
-    m.receiveShadow = true; m.userData.tip = w.name;
-    scene.add(m); pickables.push(m);
+    const mat = w.glass ? std(COL.glass, { transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, roughness: 0.1 })
+      : (wallMats[w.c] || (wallMats[w.c] = std(COL[w.c] ?? COL.osb)));
+    const m = quadMesh(w.quad, w.inward, mat);
+    m.receiveShadow = true; m.castShadow = !w.glass; m.userData.tip = w.name.replace(/ \((side|top|bottom|back)\)$/, "");
+    scene.add(m); if (!w.glass) pickables.push(m);
     return;
   }
   const [a0, a1, y0, y1] = w.span;
@@ -346,7 +359,7 @@ P.items.forEach(it => {
 const ghost = new THREE.Group();
 P.parts.forEach(p => {
   const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(...boxSize(p.box).toArray())),
-    new THREE.LineBasicMaterial({ color: COL.ghost, transparent: true, opacity: 0.35 }));
+    Object.assign(new THREE.LineBasicMaterial({ color: COL.ghost, transparent: true, opacity: 0.35 }), { userData: { col: "ghost" } }));
   e.position.copy(boxMid(p.box));
   ghost.add(e);
 });
@@ -724,6 +737,15 @@ applyStep(fromHash >= 1 && fromHash <= N ? fromHash : first, false);
 addEventListener("hashchange", () => { const n = parseInt(location.hash.slice(1), 10); if (n >= 1 && n <= N) go(n); });
 root.classList.add("b-ready");
 window.builder = { P, parts, items, camera, controls, scene, go, get step() { return cur; } };   // for poking at it from the console
+// the sun/moon switch in the menu (or the computer) changed light/dark: recolour the scene in place
+onTheme(d => {
+  if (d === dark) return;
+  const from = Object.assign({}, COL);
+  dark = d; Object.assign(COL, d ? PAL.dark : PAL.light);
+  recolour(scene, from, COL, [...Object.values(M), edgeMat, inkLine, fixLine]);
+  hemi.intensity = d ? 1.4 : 1.6; sun.intensity = d ? 1.3 : 1.7;
+  makeGrid();
+});
 requestAnimationFrame(tick);
 
 // keep the viewer under the sticky menu

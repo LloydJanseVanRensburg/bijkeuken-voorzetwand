@@ -21,8 +21,10 @@ Every item is an axis-aligned box. Its `pos` is the corner nearest the left wall
   format: "workshop/1", id, name, updated,          // updated: ms since 1970, newest wins
   source,                                           // "designs/<id>.workshop.json" when it came from the site
   room: { w, d, h, slope: "none" | "x" | "z", h1,   // w along the back wall, d deep; ceiling h, sloping to h1 at the far end
-          walls: { back, left, right, front } },    // true = there's a wall
-  stock: [{ id, name, kind: "sheet" | "timber", t, w, l, color, note, price }],
+          walls: { back, left, right, front },      // true = there's a wall
+          surface: { back: "osb", … },              // finish per wall: plaster (default), osb, brick, wood
+          features: [ … ] },                        // windows, doors, recesses, build-outs: see "The room's walls"
+  stock: [{ id, name, kind: "sheet" | "timber", t, w, l, color, note, price, saw }],   // saw: false = cut at home, left off the saw's list
   items: [
     { id, kind: "piece", name, note, stock, dims: [L, W, T], axes: [axis of L, axis of W, axis of T], pos: [x, y, z],
       tape, cutDims: [L, W], up },                                // optional: taped edges, cut bigger to scribe, face up when lying flat
@@ -35,6 +37,26 @@ Every item is an axis-aligned box. Its `pos` is the corner nearest the left wall
   play                                                // optional extras for the 3D walkthrough: see below
 }
 ```
+
+## The room's walls
+
+`room.features` are things in or on a wall, drawn by `workshop/room.js` in both the Workshop (Room tab, "In the walls") and the 3D build page:
+
+```js
+{ id, name, wall: "back" | "left" | "right" | "front", kind: "window" | "door" | "recess" | "buildout",
+  a: [from, to],        // along the wall: back and front walls from the left wall (x), left and right walls from the back wall (z)
+  y: [bottom, top],     // up from the floor (a window's bottom is its sill height)
+  depth,                // into the wall (window, door, recess) or out into the room (build-out)
+  sill: { out, t, over },   // window: sill board under the opening, `out` into the room, `t` thick, `over` past each side
+  glass,                // window: how far back the glass sits (default halfway)
+  open,                 // door: an open doorway, no door leaf
+  back, c,              // recess: finish at the back; any: finish of the reveals (plaster, osb, brick, wood)
+  note, guess }         // guess: true shows a GUESS tag until it's measured
+```
+
+- A **recess** is a wall further back, like the open bay behind a voorzetwand. Things may stand in it (pipes, a hatch at negative z); anywhere else past a wall is flagged.
+- A **build-out** is a wall further forward, like a boxed-in pipe or a chimney breast. Like a window sill, it's solid: a piece that runs into it is flagged.
+- In the console: `addFeature({...})`, `updateFeature(idOrName, patch)`, `removeFeature(idOrName)`, or `room({ features })`.
 
 How `dims` and `axes` work for a piece:
 

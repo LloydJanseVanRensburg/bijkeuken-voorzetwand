@@ -1,0 +1,354 @@
+{
+ "format": "workshop/1",
+ "id": "laundry-worktop",
+ "name": "Worktop and hatch",
+ "updated": 1797619607647,
+ "source": "designs/laundry-worktop.workshop.json",
+ "room": {
+  "w": 2605,
+  "d": 3400,
+  "h": 2450,
+  "slope": "x",
+  "h1": 2473,
+  "walls": {
+   "back": true,
+   "left": true,
+   "right": true,
+   "front": false
+  },
+  "surface": {
+   "back": "osb",
+   "left": "plaster",
+   "right": "plaster",
+   "front": "plaster"
+  },
+  "features": [
+   {
+    "id": "f-bay",
+    "name": "Open bay",
+    "wall": "back",
+    "kind": "recess",
+    "a": [
+     1905,
+     2605
+    ],
+    "y": [
+     0,
+     1180
+    ],
+    "depth": 147,
+    "back": "plaster",
+    "note": "The voorzetwand stops here: 35 gap + 94 stud + 18 OSB back to the old wall. Tap, drain and sockets stay reachable. Header H at 1180."
+   },
+   {
+    "id": "f-window",
+    "name": "Window to the kitchen",
+    "wall": "right",
+    "kind": "window",
+    "a": [
+     120,
+     1500
+    ],
+    "y": [
+     880,
+     2100
+    ],
+    "depth": 220,
+    "glass": 110,
+    "sill": {
+     "out": 0,
+     "t": 20
+    },
+    "guess": true,
+    "note": "Sill top 880 is where the worktop sits (918 top − 38). The window's ends, its top, the reveal depth and the sill are still to measure."
+   },
+   {
+    "id": "f-under",
+    "name": "Kitchen wall under the ledge",
+    "wall": "right",
+    "kind": "recess",
+    "a": [
+     120,
+     1500
+    ],
+    "y": [
+     0,
+     860
+    ],
+    "depth": 30,
+    "guess": true,
+    "note": "Measured: the washer is 100 from the ledge at the top and 130 from the kitchen wall at the floor, so the wall is 30 further back under the ledge. Its ends are a guess."
+   }
+  ]
+ },
+ "stock": [
+  {
+   "id": "werkblad-38",
+   "name": "Werkblad 38 (worktop)",
+   "kind": "sheet",
+   "t": 38,
+   "w": 650,
+   "l": 3000,
+   "color": "#cfc6b8",
+   "price": 120,
+   "saw": false,
+   "note": "GUESS: buy once the ledge height and the machines' distance from the wall are measured. Cut to length at home."
+  },
+  {
+   "id": "spaan-wit-18",
+   "name": "Spaanplaat wit 18 (offcut)",
+   "kind": "sheet",
+   "t": 18,
+   "w": 672,
+   "l": 1096,
+   "color": "#f2f1ec",
+   "saw": false,
+   "note": "The 1096 × 672 offcut of the cupboard's sheet 4: nothing to buy."
+  }
+ ],
+ "items": [
+  {
+   "id": "c-cup",
+   "kind": "box",
+   "name": "Fridge cupboard",
+   "size": [
+    1240,
+    2400,
+    628
+   ],
+   "pos": [
+    50,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "c-dryer",
+   "kind": "box",
+   "name": "Dryer",
+   "size": [
+    600,
+    850,
+    620
+   ],
+   "pos": [
+    1300,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "c-washer",
+   "kind": "box",
+   "name": "Washer",
+   "size": [
+    600,
+    855,
+    600
+   ],
+   "pos": [
+    1905,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "c-drain",
+   "kind": "pipe",
+   "name": "Drain (where it runs is a guess)",
+   "axis": 1,
+   "dia": 40,
+   "len": 1000,
+   "pos": [
+    2050,
+    0,
+    -110
+   ]
+  },
+  {
+   "id": "c-tap",
+   "kind": "pipe",
+   "name": "Water to the tap (where it runs is a guess)",
+   "axis": 1,
+   "dia": 15,
+   "len": 1120,
+   "pos": [
+    2330,
+    0,
+    -60
+   ]
+  },
+  {
+   "id": "p-WT",
+   "kind": "piece",
+   "name": "WT",
+   "note": "Worktop over the dryer and washer · GUESS: 918 high, 650 deep until measured",
+   "stock": "werkblad-38",
+   "dims": [
+    1315,
+    650,
+    38
+   ],
+   "axes": [
+    0,
+    2,
+    1
+   ],
+   "pos": [
+    1290,
+    880,
+    0
+   ]
+  },
+  {
+   "id": "p-H",
+   "kind": "piece",
+   "name": "H",
+   "note": "Hatch over the tap, drain and sockets, inside the open bay",
+   "stock": "spaan-wit-18",
+   "dims": [
+    694,
+    256,
+    18
+   ],
+   "axes": [
+    0,
+    1,
+    2
+   ],
+   "pos": [
+    1908,
+    921,
+    -18
+   ],
+   "tape": [
+    "L-",
+    "L+",
+    "W-",
+    "W+"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "w-1",
+   "title": "Measure first",
+   "pieces": [],
+   "text": "Measure the window-bay ledge: the height of its top from the floor, and how far it reaches into the room.\nMeasure how far the washer and dryer stand off the OSB when pushed back, and the dryer's front with its door.\nPut the numbers in the Workshop (Room tab: the window and the wall under it) and fix WT's height and depth.\nCheck: Only then buy the worktop.",
+   "play": {
+    "sub": "the ledge and the machines",
+    "parts": [
+     "tape measure",
+     "spirit level"
+    ],
+    "view": [
+     -0.6,
+     0.35,
+     1
+    ],
+    "focusBox": [
+     1300,
+     2605,
+     0,
+     2100,
+     -200,
+     700
+    ]
+   }
+  },
+  {
+   "id": "w-2",
+   "title": "Worktop over the machines",
+   "pieces": [
+    "p-WT"
+   ],
+   "text": "Cut **WT** to fit between S3 and the kitchen wall, and put an edge strip on the cut end.\nScrew 3 small brackets to S3 and 3 to the OSB with their tops at 880.\nLay WT on the brackets and the ledge.\nCheck: The washer and dryer slide out underneath (25 clear over the washer).",
+   "play": {
+    "sub": "918 high (guess)",
+    "parts": [
+     "**6×** small bracket",
+     "edge strip",
+     "jigsaw"
+    ],
+    "view": [
+     -0.4,
+     0.4,
+     1
+    ],
+    "dims": [
+     {
+      "a": [
+       1290,
+       0,
+       660
+      ],
+      "b": [
+       1290,
+       918,
+       660
+      ],
+      "off": [
+       -60,
+       0,
+       0
+      ],
+      "text": "918 ?"
+     },
+     {
+      "a": [
+       1290,
+       918,
+       650
+      ],
+      "b": [
+       2605,
+       918,
+       650
+      ],
+      "off": [
+       0,
+       60,
+       0
+      ],
+      "text": "1315"
+     }
+    ]
+   }
+  },
+  {
+   "id": "w-3",
+   "title": "Hatch over the tap and sockets",
+   "pieces": [
+    "p-H"
+   ],
+   "text": "Cut **H** from the offcut of sheet 4 and tape all four edges.\nScrew the hinge plates to the side of stud V6 inside the bay, hang H, and set it flush with the OSB.\nFit the small knob.\nCheck: H opens clear of the worktop, and the tap and sockets are easy to reach.",
+   "play": {
+    "sub": "inside the open bay",
+    "parts": [
+     "**2×** soft-close hinge, inset",
+     "knob"
+    ],
+    "view": [
+     -0.3,
+     0.2,
+     1
+    ]
+   }
+  }
+ ],
+ "hardware": [],
+ "cut": {
+  "kerf": 4,
+  "trim": 0,
+  "rotate": false
+ },
+ "play": {
+  "place": "Bijkeuken · laundry corner",
+  "plan": "cupboard.html",
+  "storeKey": "build:worktop:done",
+  "person": [
+   300,
+   2700
+  ]
+ }
+}

@@ -9,6 +9,7 @@ export const sizeOf = it => {
 };
 const boxOf = it => { const s = sizeOf(it); return [it.pos[0], it.pos[0] + s[0], it.pos[1], it.pos[1] + s[1], it.pos[2], it.pos[2] + s[2]]; };
 import { hardwareOf, tapeFace } from "./hardware.js";
+import { roomShell, ceilingAt } from "./room.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const r1 = v => Math.round(v * 10) / 10;
@@ -62,14 +63,11 @@ export function toProject(D) {
     parts: rest.map(chip), build: rest.map(it => idOf.get(it.id))
   });
 
-  // the room: walls and ceiling follow a sloped ceiling
-  const h = (x, z) => R.slope === "x" ? R.h + (R.h1 - R.h) * x / R.w : R.slope === "z" ? R.h + (R.h1 - R.h) * z / R.d : R.h;
-  const { w, d } = R, walls = [];
+  // the room: walls (with their windows, doors, recesses and build-outs) and a ceiling that may slope
+  const h = (x, z) => ceilingAt(R, x, z);
+  const { w, d } = R;
   const P3 = (x, y, z) => [x, y, z];
-  if (R.walls.back) walls.push({ name: "back wall", c: "osb", inward: [0, 0, 1], quad: [P3(0, 0, 0), P3(w, 0, 0), P3(w, h(w, 0), 0), P3(0, h(0, 0), 0)] });
-  if (R.walls.left) walls.push({ name: "left wall", c: "osb", inward: [1, 0, 0], quad: [P3(0, 0, 0), P3(0, 0, d), P3(0, h(0, d), d), P3(0, h(0, 0), 0)] });
-  if (R.walls.right) walls.push({ name: "right wall", c: "osb", inward: [-1, 0, 0], quad: [P3(w, 0, 0), P3(w, 0, d), P3(w, h(w, d), d), P3(w, h(w, 0), 0)] });
-  if (R.walls.front) walls.push({ name: "front wall", c: "osb", inward: [0, 0, -1], quad: [P3(0, 0, d), P3(w, 0, d), P3(w, h(w, d), d), P3(0, h(0, d), d)] });
+  const walls = roomShell(R).faces.filter(f => f.c !== "floor").map(f => Object.assign({ name: f.name, c: f.c, inward: f.inward, quad: f.quad }, f.glass ? { glass: true } : {}));
   // hardware: fittings and holes, on the part they belong to, from the step that part goes in
   const stepOf = new Map();
   steps.forEach((s, i) => (s.build || []).forEach(id => { if (!stepOf.has(id)) stepOf.set(id, i + 1); }));

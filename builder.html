@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js"></script>
 <title>3D build</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap">
@@ -29,6 +30,15 @@
     --n1: #22396a; --n2: #1a2e57; --n3: #2b4680;
     --steel: #6b7887; --wall1: #2b2924; --wall2: #24221e; --wall3: #33302a;
   }
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #12171e; --sheet: #1a212b; --ink: #e6ebf1; --ink-soft: #9aa6b5; --line: #2e3845;
+    --marker: #7da6ff; --timber: #8a6c3f; --timber-edge: #c9a56a; --brick: #7a5446; --hatch: #4a3c22;
+    --fix: #fb923c; --done: #5cc27e;
+    --w1: #2a3340; --w2: #1f2731; --w3: #333d4b;
+    --n1: #22396a; --n2: #1a2e57; --n3: #2b4680;
+    --steel: #6b7887; --wall1: #2b2924; --wall2: #24221e; --wall3: #33302a;
 }
 
 * { box-sizing: border-box; }
@@ -155,12 +165,19 @@ button { font: inherit; color: inherit; }
 .sn-sub a[aria-current] { color: var(--marker); border-bottom-color: var(--marker); }
 .sn-sub .sn-lbl { color: var(--ink-soft); opacity: .7; font: 600 .7rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; padding: 11px 0 10px; flex: 0 0 auto; }
 @media (max-width: 560px) { .sn-parts { margin-left: 0; width: 100%; } .sn-brand small { display: none; } }
+.sn-theme { flex: 0 0 auto; display: inline-grid; place-content: center; width: 34px; height: 34px; padding: 0; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink-soft); cursor: pointer; }
+.sn-theme:hover { color: var(--ink); }
+.sn-theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sn-theme .sun { display: none; }
+:root[data-theme="dark"] .sn-theme .sun { display: block; } :root[data-theme="dark"] .sn-theme .moon { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sn-theme .sun { display: block; } :root:not([data-theme="light"]) .sn-theme .moon { display: none; } }
+@media (max-width: 560px) { .sn-theme { margin-left: auto; } .sn-parts { order: 1; } }
 @media print { .site-nav { display: none; } }
 /*/nav*/
 </style>
 </head>
 <body>
-<!--nav--><nav class="site-nav" aria-label="Site"><div class="sn-in"><div class="sn-top"><a class="sn-brand" href="./">Klusboek<small>home projects</small></a><div class="sn-parts"><a href="./">Projects</a><a href="workshop.html">Workshop</a><a href="builder.html" aria-current="page">3D build</a></div></div></div></nav><!--/nav-->
+<!--nav--><nav class="site-nav" aria-label="Site"><div class="sn-in"><div class="sn-top"><a class="sn-brand" href="./">Klusboek<small>home projects</small></a><div class="sn-parts"><a href="./">Projects</a><a href="workshop.html">Workshop</a><a href="builder.html" aria-current="page">3D build</a></div><button type="button" class="sn-theme" aria-label="Light or dark mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div></div></nav><!--/nav-->
 <main id="builder">
   <div class="b-top">
     <div class="t"><span class="eyebrow">3D build · real size, in mm</span><h1 id="b-title">3D build</h1><small id="b-place"></small></div>

@@ -7,6 +7,7 @@ import fs from "node:fs";
 import { packSheets, packBars, cutOrder, cutSize, treeLeaves } from "../workshop/cutting.js";
 import { hardwareOf } from "../workshop/hardware.js";
 import { toProject, sizeOf } from "../workshop/to-project.js";
+import { roomShell, placeProblem, wallPoint } from "../workshop/room.js";
 
 const root = new URL("../", import.meta.url);
 let pass = 0, fail = 0;
@@ -237,6 +238,52 @@ check(proj.items.filter(i => i.tip?.startsWith("temporary bracing") && i.step ==
 check(proj.items.filter(i => i.type === "confirmat" && i.mark === 3).length === 30, "every confirmat marked in step 3");
 check(proj.storeKey === "kastbouw:done", "the done ticks are shared with the written guide");
 check(proj.steps.every(s => s.title && s.do?.length), "every step has a title and instructions");
+
+// ---------------- 7. the room: windows, doors, recesses and build-outs ----------------
+{
+  // a quad's area (4 corners in order, flat)
+  const area = q => { const c = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], s = (u, v) => u.map((x, i) => x - v[i]);
+    const a = c(s(q[1], q[0]), s(q[2], q[0])), b = c(s(q[2], q[0]), s(q[3], q[0])); return (Math.hypot(...a) + Math.hypot(...b)) / 2; };
+  // random rooms: the main wall faces cover exactly the wall minus its holes, and never overlap a hole
+  for (let n = 0; n < 300; n++) {
+    const w = 1500 + Math.round(rnd() * 3000), d = 1500 + Math.round(rnd() * 3000), h = 2200 + Math.round(rnd() * 600);
+    const slope = ["none", "x", "z"][n % 3], h1 = slope === "none" ? h : h + Math.round(rnd() * 400 - 200);
+    const R = { w, d, h, slope, h1, walls: { back: true, left: true, right: true, front: true }, features: [] };
+    const len = k => k === "back" || k === "front" ? w : d;
+    for (let k = 0; k < 4; k++) {
+      const wall = ["back", "left", "right", "front"][Math.floor(rnd() * 4)], L = len(wall);
+      // holes on one wall don't overlap each other (as on a real wall)
+      const a0 = Math.round(rnd() * (L - 400)), a1 = a0 + 100 + Math.round(rnd() * (L - a0 - 100)), y0 = rnd() < 0.4 ? 0 : Math.round(rnd() * 1000), y1 = y0 + 100 + Math.round(rnd() * (Math.min(h, h1) - y0 - 150));
+      if (R.features.some(f => f.wall === wall && f.kind !== "buildout" && a0 < f.a[1] && f.a[0] < a1 && y0 < f.y[1] && f.y[0] < y1)) continue;
+      R.features.push({ id: "f" + k, wall, kind: ["window", "door", "recess", "buildout"][Math.floor(rnd() * 4)], a: [a0, a1], y: [y0, y1], depth: 20 + Math.round(rnd() * 300), sill: { out: 30, t: 20 } });
+    }
+    const S = roomShell(R);
+    ["back", "left", "right", "front"].forEach(wall => {
+      const L = len(wall), top = a => { const p = wallPoint(R, wall, a, 0, 0); return slope === "x" ? h + (h1 - h) * p[0] / w : slope === "z" ? h + (h1 - h) * p[2] / d : h; };
+      const holes = R.features.filter(f => f.wall === wall && f.kind !== "buildout").reduce((t, f) => t + (f.a[1] - f.a[0]) * (f.y[1] - f.y[0]), 0);
+      const got = S.faces.filter(f => f.main && f.wall === wall).reduce((t, f) => t + area(f.quad), 0);
+      check(Math.abs(got - (L * (top(0) + top(L)) / 2 - holes)) < 1, `room ${n}: the ${wall} wall's face is the wall minus its holes`);
+    });
+    check(S.boxes.filter(b => !b.solid).length === R.features.filter(f => f.kind !== "buildout").length, `room ${n}: one space per hole`);
+  }
+  // the bijkeuken: the open bay is 700 × 1180 and 147 deep, the hatch sits in it, the worktop clears the sill
+  const W = JSON.parse(fs.readFileSync(new URL("designs/laundry-worktop.workshop.json", root)));
+  const Rb = D.room, bay = Rb.features.find(f => f.id === "f-bay");
+  check(bay.a[1] - bay.a[0] === 700 && bay.y[1] === 1180 && bay.depth === 147 && bay.a[1] === Rb.w, "open bay 700 × 1180 by the kitchen wall, 147 back to the old wall (wall.html)");
+  check(JSON.stringify(W.room) === JSON.stringify(D.room), "the worktop design has the same room as the cupboard");
+  const bnd = it => { const s = sizeOf(it); return [0, 1, 2].map(a => [it.pos[a], it.pos[a] + s[a]]); };
+  const Sb = roomShell(W.room);
+  W.items.concat(D.items).forEach(it => check(placeProblem(W.room, bnd(it), Sb) === "", `${it.name} stands inside the room (or in the bay)`));
+  check(placeProblem(W.room, [[1000, 1100], [0, 100], [-20, 0]], Sb) !== "", "something behind the OSB outside the bay is flagged");
+  const solid = Sb.boxes.filter(b => b.solid);
+  W.items.concat(D.items).forEach(it => { const b = bnd(it); check(!solid.some(x => [0, 1, 2].every(k => b[k][0] < x.box[2 * k + 1] - 0.5 && x.box[2 * k] < b[k][1] - 0.5)), `${it.name} clear of the window sill`); });
+  const wt = W.items.find(i => i.name === "WT"), wb = bnd(wt);
+  check(wb[0][0] === 1290 && wb[0][1] === Rb.w && wb[1][1] === 918 && wb[2][1] === 650, "worktop 1290 → kitchen wall, top 918, 650 deep (cupboard.html)");
+  const hb = bnd(W.items.find(i => i.name === "H"));
+  check(hb[0][0] >= bay.a[0] && hb[0][1] <= bay.a[1] && hb[1][0] >= wb[1][1] && hb[1][1] <= bay.y[1] && hb[2][1] === 0, "hatch H inside the bay, over the worktop, flush with the OSB");
+  const pw = toProject(W);
+  check(pw.room.walls.some(x => x.glass) && pw.room.walls.some(x => x.name === "Open bay (back)"), "the 3D page gets the window glass and the back of the bay");
+}
 
 // ---------------- report ----------------
 console.log(`${pass} checks passed, ${fail} failed (${RUNS} random sheet layouts and ${RUNS} random planks included).`);
