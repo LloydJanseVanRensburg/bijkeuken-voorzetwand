@@ -4,8 +4,8 @@
 // Designs are saved in this browser (localStorage) and can be exported as .json files.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
-import { toProjectFile } from "./to-project.js";
 import { DESIGNS } from "../designs/index.js";
+import { packSheets as packS, packBars as packB, cutOrder, cutSize } from "./cutting.js";
 import { hardwareOf, drillList, withDefaults, FACE, EDGE, surfaceOf, tapeFace, TAPE_EDGES } from "./hardware.js";
 
 const root = document.getElementById("workshop");
@@ -231,7 +231,7 @@ function syncAll() {
 let HW = { holes: [], fittings: [], parts: {}, problems: [], byRule: new Map() };
 const hwGroup = new THREE.Group(); scene.add(hwGroup);
 const hwCylGeo = new THREE.CylinderGeometry(1, 1, 1, 20);
-const hwMat = { steel: std(0xb9c0c8, { metalness: 0.6, roughness: 0.35 }), dark: std(0x2a2f36, { roughness: 0.5 }), hole: new THREE.MeshBasicMaterial({ color: 0x15181c }), tape: std(0x5b8cff, { roughness: 0.6 }) };
+const hwMat = { steel: std(0xb9c0c8, { metalness: 0.6, roughness: 0.35 }), dark: std(0x2a2f36, { roughness: 0.5 }), hole: new THREE.MeshBasicMaterial({ color: 0x15181c }), tape: std(0x5b8cff, { roughness: 0.6 }), white: std(0xf4f4f0, { roughness: 0.5 }), timber: std(0xd8b77e, { roughness: 0.8 }), fix: std(0xc2410c, { roughness: 0.5 }) };
 const dirV = d => { const v = V3(); v.setComponent("xyz".indexOf(d[1]), d[0] === "+" ? 1 : -1); return v; };
 function hwCyl(at, dir, r, len, mat, from = 0) {
   const d = dirV(dir), m = new THREE.Mesh(hwCylGeo, mat);
@@ -245,6 +245,8 @@ function drawHardware() {
   HW.fittings.forEach(f => {
     if (f.type === "box") { const m = new THREE.Mesh(unitBox, hwMat[f.c] || hwMat.steel); m.scale.set(f.b[1] - f.b[0], f.b[3] - f.b[2], f.b[5] - f.b[4]); m.position.set((f.b[0] + f.b[1]) / 2, (f.b[2] + f.b[3]) / 2, (f.b[4] + f.b[5]) / 2); hwGroup.add(m); }
     else if (f.type === "cyl") hwGroup.add(hwCyl(f.at, f.dir, f.r, f.len, hwMat[f.c] || hwMat.steel));
+    else if (f.type === "cap") hwGroup.add(hwCyl(f.at, f.dir, 7, 3, hwMat.white || hwMat.steel));
+    else if (f.type === "pin") hwGroup.add(hwCyl(f.at, f.dir, 2.5, 16, hwMat.steel));
     else if (f.type === "confirmat") { const out = (f.dir[0] === "+" ? "-" : "+") + f.dir[1]; hwGroup.add(hwCyl(f.at, out, 5.5, 1.6, hwMat.steel), hwCyl(f.at, f.dir, 3.5, 50, hwMat.steel)); }
   });
   HW.holes.forEach(h => { if (!h.what.startsWith("confirmat") && !h.what.startsWith("hinge cup")) hwGroup.add(hwCyl(h.at, h.dir, h.d / 2, 0.8, hwMat.hole, -0.5)); });
@@ -274,6 +276,7 @@ function ruleTitle(r) {
   if (r.type === "bracket") return `Brackets · ${pname(r.a)} + ${pname(r.b)} · ${nf / 2}`;
   if (r.type === "legs") return `Legs · ${nf / 3} under ${(r.pieces || []).map(pname).join(", ")}`;
   if (r.type === "clips") return `Plinth clips · ${pname(r.piece)} · ${nf}`;
+  if (r.type === "fitting") { const t = (r.items || [])[0]?.tip || r.buy || "fitting"; return `${t[0].toUpperCase()}${t.slice(1)} · ${r.piece ? pname(r.piece) : "loose"} · ${nf}`; }
   return `Hole Ø${withDefaults(r).d} · ${pname(r.piece)}`;
 }
 const RULE_FIELDS = {
@@ -296,7 +299,7 @@ function ruleForm(r) {
     else input = `<input data-k="${k}" data-kind="${kind || "num"}" inputmode="decimal" value="${esc(kind === "list" || kind === "list0" ? (R[k] || []).join(", ") : R[k])}">`;
     return `<label>${lbl}${input}</label>`;
   };
-  return `<details class="rule" data-rule="${r.id}"><summary>${esc(ruleTitle(r))}</summary><div class="rf">${RULE_FIELDS[r.type].map(f).join("")}</div>
+  return `<details class="rule" data-rule="${r.id}"><summary>${esc(ruleTitle(r))}</summary><div class="rf">${(RULE_FIELDS[r.type] || []).map(f).join("")}${r.type === "fitting" ? `<p class="hint">${r.buy ? `Buy: ${esc(r.buy)}. ` : ""}Placed by hand${r.until ? ", taken off again later" : ""}: ask Claude to change it (workshop/API.md).</p>` : ""}</div>
     <button type="button" class="pbtn del" data-hwdel="${r.id}">Remove</button></details>`;
 }
 function hwPanel(it) {
@@ -432,8 +435,10 @@ function checkIssues() {
     if (b[1][1] > top + 0.5) add(it.id, "pokes through the ceiling");
     if (it.kind === "piece") {
       const s = stockOf(it);
-      if (s && it.dims[0] > s.l) add(it.id, `longer than the stock (${s.l})`);
-      if (s && s.kind === "sheet" && it.dims[1] > s.w) add(it.id, `wider than the sheet (${s.w})`);
+      const cs = cutSize(it);
+      if (s && cs[0] > s.l) add(it.id, `longer than the stock (${s.l})`);
+      if (s && s.kind === "sheet" && cs[1] > s.w) add(it.id, `wider than the sheet (${s.w})`);
+      if (it.cutDims && (it.cutDims[0] < it.dims[0] || it.cutDims[1] < it.dims[1])) add(it.id, `cut size ${it.cutDims.map(r1).join(" × ")} is smaller than the piece`);
     }
   });
 }
@@ -796,6 +801,7 @@ function renderInspector(positionsOnly = false) {
   if (it.kind === "piece") size = `<div class="row3"><label>Length<input name="L" inputmode="decimal" value="${r1(it.dims[0])}"></label>
       ${s && s.kind === "sheet" ? `<label>Width<input name="W" inputmode="decimal" value="${r1(it.dims[1])}"></label>` : `<label>Width<input value="${r1(it.dims[1])}" disabled></label>`}
       <label>Thickness<input value="${r1(it.dims[2])}" disabled></label></div>
+      <label>Cut over-size, then scribe to fit <input name="cutDims" inputmode="decimal" placeholder="no: cut at the size above" value="${it.cutDims ? it.cutDims.map(r1).join(" × ") : ""}"></label>
       <label>Wood<select name="stock">${D.stock.map(x => `<option value="${x.id}" ${x.id === it.stock ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`;
   else if (it.kind === "box") size = `<div class="row3">${["Along the wall", "Up", "Out"].map((t, a) => `<label>${t}<input name="s${a}" inputmode="decimal" value="${r1(it.size[a])}"></label>`).join("")}</div>`;
   else size = `<div class="row3"><label>Diameter<input name="dia" inputmode="decimal" value="${r1(it.dia)}"></label><label>Length<input name="len" inputmode="decimal" value="${r1(it.len)}"></label>
@@ -854,6 +860,7 @@ $("#w-insp").addEventListener("change", e => {
   else if (n === "note") { if (v.trim()) it.note = v.trim(); else delete it.note; }
   else if (n === "L") { const x = num(v, 1); if (x) it.dims[0] = x; }
   else if (n === "W") { const x = num(v, 1); if (x) it.dims[1] = x; }
+  else if (n === "cutDims") { const m = v.match(/^\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*$/i); if (!v.trim()) delete it.cutDims; else if (m) it.cutDims = [num(m[1], 1), num(m[2], 1)]; else toast("Type the cut size as length × width, e.g. 1240 × 80"); }
   else if (n === "stock") { const s = D.stock.find(x => x.id === v); it.stock = v; it.dims[2] = s.t; if (s.kind === "timber") it.dims[1] = s.w; }
   else if (/^s\d$/.test(n)) { const x = num(v, 1); if (x) it.size[+n[1]] = x; }
   else if (n === "dia" || n === "len") { const x = num(v, 1); if (x) it[n] = x; }
@@ -886,59 +893,8 @@ function act(what) {
 // Sheets: guillotine cuts (every cut goes right across, like the panel saw at the store), the saw kerf
 // between pieces. Planks: longest first, each into the first plank it fits.
 const cutCfg = () => (D.cut = Object.assign({ kerf: 4, trim: 0, rotate: true }, D.cut || {}));
-function packSheets(s, pcs) {
-  const { kerf, trim, rotate } = cutCfg();
-  const W = s.l - 2 * trim, H = s.w - 2 * trim;
-  const sheets = [], tooBig = [];
-  const order = pcs.slice().sort((a, b) => Math.max(b.dims[0], b.dims[1]) - Math.max(a.dims[0], a.dims[1]) || b.dims[0] * b.dims[1] - a.dims[0] * a.dims[1]);
-  order.forEach(it => {
-    const L = it.dims[0], Wd = it.dims[1];
-    const orients = rotate && L !== Wd ? [[L, Wd, false], [Wd, L, true]] : [[L, Wd, false]];
-    let best = null;
-    sheets.forEach((sh, si) => sh.free.forEach((f, fi) => orients.forEach(([w, h, rot]) => {
-      if (w <= f.w + 0.01 && h <= f.h + 0.01) {
-        const score = Math.min(f.w - w, f.h - h) + si * 1e5;          // fill earlier sheets first
-        if (!best || score < best.score) best = { score, si, fi, w, h, rot };
-      }
-    })));
-    if (!best) {
-      if (!orients.some(([w, h]) => w <= W && h <= H)) { tooBig.push(it); return; }
-      sheets.push({ free: [{ x: trim, y: trim, w: W, h: H }], parts: [] });
-      const f = sheets[sheets.length - 1].free[0];
-      const o = orients.find(([w, h]) => w <= f.w && h <= f.h);
-      best = { si: sheets.length - 1, fi: 0, w: o[0], h: o[1], rot: o[2] };
-    }
-    const sh = sheets[best.si], f = sh.free[best.fi], { w, h } = best;
-    sh.parts.push({ it, x: f.x, y: f.y, w, h, rot: best.rot });
-    sh.free.splice(best.fi, 1);
-    const rw = f.w - w - kerf, rh = f.h - h - kerf;
-    // split along the shorter leftover, so the bigger offcut stays in one piece
-    if (f.w - w < f.h - h) {
-      if (rw > 0) sh.free.push({ x: f.x + w + kerf, y: f.y, w: rw, h });
-      if (rh > 0) sh.free.push({ x: f.x, y: f.y + h + kerf, w: f.w, h: rh });
-    } else {
-      if (rw > 0) sh.free.push({ x: f.x + w + kerf, y: f.y, w: rw, h: f.h });
-      if (rh > 0) sh.free.push({ x: f.x, y: f.y + h + kerf, w, h: rh });
-    }
-  });
-  sheets.forEach(sh => { sh.used = sh.parts.reduce((a, p) => a + p.w * p.h, 0) / (s.l * s.w); });
-  return { sheets, tooBig };
-}
-function packBars(s, pcs) {
-  const { kerf } = cutCfg();
-  const bars = [], tooBig = [];
-  pcs.slice().sort((a, b) => b.dims[0] - a.dims[0]).forEach(it => {
-    const L = it.dims[0];
-    if (L > s.l) { tooBig.push(it); return; }
-    let bar = bars.find(b => b.end + (b.parts.length ? kerf : 0) + L <= s.l + 0.01);
-    if (!bar) { bar = { parts: [], end: 0 }; bars.push(bar); }
-    const x = bar.end + (bar.parts.length ? kerf : 0);
-    bar.parts.push({ it, x, w: L });
-    bar.end = x + L;
-  });
-  bars.forEach(b => { b.used = b.parts.reduce((a, p) => a + p.w, 0) / s.l; });
-  return { bars, tooBig };
-}
+const packSheets = (s, pcs) => packS(s, pcs, cutCfg());
+const packBars = (s, pcs) => packB(s, pcs, cutCfg());
 function cutPlan() {
   return D.stock.map(s => {
     const pcs = D.items.filter(i => i.kind === "piece" && i.stock === s.id);
@@ -946,12 +902,22 @@ function cutPlan() {
     return Object.assign({ s, pcs }, s.kind === "sheet" ? packSheets(s, pcs) : packBars(s, pcs));
   }).filter(Boolean);
 }
+const sizeCell = (g, r) => (g.s.kind === "sheet" ? `${r1(r.dims[0])} × ${r1(r.dims[1])}` : r1(r.dims[0])) + (r.fit ? `<small>scribe to ${r1(r.fit[0])} × ${r1(r.fit[1])} on site</small>` : "");
+const sizeTxt = (g, r) => (g.s.kind === "sheet" ? `${r1(r.dims[0])} × ${r1(r.dims[1])}` : r1(r.dims[0])) + (r.fit ? ` (scribe to ${r1(r.fit[0])} × ${r1(r.fit[1])} on site)` : "");
+// the saw order for one sheet, as a numbered list
+function sawHtml(s, sh) {
+  const cuts = cutOrder(s, sh, cutCfg());
+  if (!cuts.length) return "";
+  const sz = a => `${r1(a[0])} × ${r1(a[1])}`;
+  return `<ol class="saw">${cuts.map(c => c.trim ? `<li>${esc(c.text)}</li>` :
+    `<li>${c.along === "lengthwise" ? "Lengthwise" : "Across"} cut on the ${sz(c.of)} at <b>${c.at}</b>: ${c.piece ? `<b>${esc(c.piece)}</b>` : sz(c.keep)} | ${c.restPiece ? `<b>${esc(c.restPiece)}</b>` : c.restOffcut ? `offcut ${sz(c.rest)}` : sz(c.rest)}</li>`).join("")}</ol>`;
+}
 // same-size pieces counted together, like on a store cut list
 function groupSizes(pcs) {
   const m = new Map();
   pcs.forEach(it => {
-    const k = it.dims.map(r1).join("×");
-    if (!m.has(k)) m.set(k, { dims: it.dims, names: [] });
+    const c = cutSize(it), k = c.map(r1).join("×") + (it.cutDims ? "|" + it.dims.map(r1).join("×") : "");
+    if (!m.has(k)) m.set(k, { dims: [c[0], c[1], it.dims[2]], fit: it.cutDims ? it.dims : null, names: [] });
     m.get(k).names.push(it.name);
   });
   return [...m.values()].sort((a, b) => b.dims[0] - a.dims[0] || b.dims[1] - a.dims[1]);
@@ -968,7 +934,7 @@ function sheetSvg(s, sh, n, big) {
     const fs = Math.min(f * (big ? 2 : 1.6), p.h / 3.2, p.w / Math.max(6, p.it.name.length * 0.62));
     if (fs >= 18) b += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 - fs * 0.15}" font-size="${fs}" class="cs-n">${esc(p.it.name)}</text>`;
     const ds = Math.min(fs * 0.85, p.w / 7.5);
-    if (ds >= 16) b += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + fs * 0.95}" font-size="${ds}" class="cs-d">${r1(p.rot ? p.it.dims[1] : p.it.dims[0])} × ${r1(p.rot ? p.it.dims[0] : p.it.dims[1])}</text>`;
+    if (ds >= 16) b += `<text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + fs * 0.95}" font-size="${ds}" class="cs-d">${r1(cutSize(p.it)[0])} × ${r1(cutSize(p.it)[1])}</text>`;
     b += `</g>`;
   });
   b += `<text x="0" y="${-pad * 0.45}" font-size="${f * 1.1}" class="cs-t">Sheet ${n} · ${L} × ${W} · ${Math.round(sh.used * 100)}% used</text>`;
@@ -1001,9 +967,9 @@ function renderCuts() {
       <td><input data-price="${g.s.id}" inputmode="decimal" placeholder="€" value="${g.s.price ?? ""}" aria-label="Price of one ${esc(g.s.name)}"></td><td class="num">${cost === null ? "–" : "€" + cost.toFixed(2)}</td></tr>`;
   }).join("")}</tbody><tfoot><tr><td colspan="3">Total${priced ? "" : " (prices you filled in)"}</td><td class="num">€${total.toFixed(2)}</td></tr></tfoot></table>` + hardwareBuyHtml();
   box.innerHTML = plan.map(g => {
-    const rows = groupSizes(g.pcs).map(r => `<tr><td class="num">${r.names.length}×</td><td class="num">${g.s.kind === "sheet" ? `${r1(r.dims[0])} × ${r1(r.dims[1])}` : r1(r.dims[0])}</td><td>${esc(r.names.join(", "))}</td></tr>`).join("");
-    const pics = g.sheets ? g.sheets.map((sh, i) => sheetSvg(g.s, sh, i + 1, false)).join("") : g.bars.map((b, i) => barSvg(g.s, b, i + 1, false)).join("");
-    const big = g.tooBig.length ? `<ul class="issues"><li>Doesn't fit on one ${g.s.kind === "sheet" ? "sheet" : "length"}: ${esc(g.tooBig.map(i => `${i.name} (${i.dims.slice(0, g.s.kind === "sheet" ? 2 : 1).map(r1).join(" × ")})`).join(", "))}</li></ul>` : "";
+    const rows = groupSizes(g.pcs).map(r => `<tr><td class="num">${r.names.length}×</td><td class="num">${sizeCell(g, r)}</td><td>${esc(r.names.join(", "))}</td></tr>`).join("");
+    const pics = g.sheets ? g.sheets.map((sh, i) => sheetSvg(g.s, sh, i + 1, false) + `<details class="sawd"><summary>Saw order, sheet ${i + 1}</summary>${sawHtml(g.s, sh)}</details>`).join("") : g.bars.map((b, i) => barSvg(g.s, b, i + 1, false)).join("");
+    const big = g.tooBig.length ? `<ul class="issues"><li>Doesn't fit on one ${g.s.kind === "sheet" ? "sheet" : "length"}: ${esc(g.tooBig.map(i => `${i.name} (${cutSize(i).slice(0, g.s.kind === "sheet" ? 2 : 1).map(r1).join(" × ")})`).join(", "))}</li></ul>` : "";
     return `<section class="cg"><h3><i style="background:${esc(g.s.color)}"></i>${esc(g.s.name)}</h3><small>${g.s.kind === "sheet" ? `${g.s.t} thick` : `${g.s.t} × ${g.s.w}`} · ${g.pcs.length} piece${g.pcs.length === 1 ? "" : "s"}</small>
       <table class="cl"><thead><tr><th>Qty</th><th>${g.s.kind === "sheet" ? "Length × width" : "Length"}</th><th>Pieces</th></tr></thead><tbody>${rows}</tbody></table>${big}${pics}</section>`;
   }).join("") + (HW.holes.length ? `<section class="cg"><h2>Drilling</h2>${HW.problems.length ? `<ul class="issues">${HW.problems.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}${drillHtml(false)}</section>` : "");
@@ -1049,8 +1015,8 @@ function renderBig(plan = cutPlan()) {
   const c = cutCfg();
   el.innerHTML = `<header><h2>${esc(D.name)} · cut list</h2><p>All sizes in mm. Saw cut ${c.kerf} mm${c.trim ? `, ${c.trim} trimmed off each sheet edge` : ""}. ${c.rotate ? "Pieces may be turned on the sheet." : "Pieces keep their direction on the sheet."}</p></header>` +
     (plan.length ? plan.map(g => `<section><h3>${esc(g.s.name)} · ${g.s.kind === "sheet" ? `${g.s.t} thick` : `${g.s.t} × ${g.s.w}`} · buy ${g.sheets ? g.sheets.length : g.bars.length}</h3>
-      <table class="cl"><thead><tr><th>Qty</th><th>Size</th><th>Pieces</th></tr></thead><tbody>${groupSizes(g.pcs).map(r => `<tr><td class="num">${r.names.length}×</td><td class="num">${g.s.kind === "sheet" ? `${r1(r.dims[0])} × ${r1(r.dims[1])}` : r1(r.dims[0])}</td><td>${esc(r.names.join(", "))}</td></tr>`).join("")}</tbody></table>
-      <div class="pics">${g.sheets ? g.sheets.map((sh, i) => sheetSvg(g.s, sh, i + 1, true)).join("") : g.bars.map((b, i) => barSvg(g.s, b, i + 1, true)).join("")}</div></section>`).join("")
+      <table class="cl"><thead><tr><th>Qty</th><th>Size</th><th>Pieces</th></tr></thead><tbody>${groupSizes(g.pcs).map(r => `<tr><td class="num">${r.names.length}×</td><td class="num">${sizeCell(g, r)}</td><td>${esc(r.names.join(", "))}</td></tr>`).join("")}</tbody></table>
+      <div class="pics">${g.sheets ? g.sheets.map((sh, i) => `<div class="sawp">${sheetSvg(g.s, sh, i + 1, true)}${sawHtml(g.s, sh)}</div>`).join("") : g.bars.map((b, i) => barSvg(g.s, b, i + 1, true)).join("")}</div></section>`).join("")
       : `<p>No pieces yet.</p>`) +
     (HW.holes.length ? `<section><h2>Hardware to buy</h2>${hardwareBuyHtml()}</section><section><h2>Drilling</h2><div class="drls">${drillHtml(true)}</div></section>` : "");
 }
@@ -1072,7 +1038,7 @@ $("[data-act=print]").addEventListener("click", () => print());
 $("[data-act=copy-cuts]").addEventListener("click", async () => {
   const c = cutCfg();
   const txt = cutPlan().map(g => `${g.s.name} (${g.s.kind === "sheet" ? `${g.s.l} × ${g.s.w}, ${g.s.t} thick` : `${g.s.t} × ${g.s.w}, ${g.s.l} long`}): buy ${g.sheets ? g.sheets.length : g.bars.length}\n` +
-    groupSizes(g.pcs).map(r => `  ${r.names.length}× ${g.s.kind === "sheet" ? `${r1(r.dims[0])} × ${r1(r.dims[1])}` : r1(r.dims[0])}  (${r.names.join(", ")})`).join("\n")).join("\n\n");
+    groupSizes(g.pcs).map(r => `  ${r.names.length}× ${sizeTxt(g, r)}  (${r.names.join(", ")})`).join("\n")).join("\n\n");
   try { await navigator.clipboard.writeText(`${D.name}: cut list, sizes in mm, saw cut ${c.kerf}\n\n${txt}\n`); toast("Cut list copied."); }
   catch (e) { toast("Couldn't copy: " + e.message); }
 });
@@ -1142,13 +1108,6 @@ $("[data-act=open-build]").addEventListener("click", () => {
   if (!D.items.some(i => i.kind === "piece")) { toast("Cut some pieces first."); return; }
   LS.put(D);
   window.open(`builder.html?w=${encodeURIComponent(D.id)}`, "_blank");
-});
-$("[data-act=export-project]").addEventListener("click", () => {
-  const f = toProjectFile(D);
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([f.text], { type: "text/javascript" }));
-  a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast(`Downloaded ${f.name}: put it in projects/ and add it to projects/index.js (or ask Claude to).`);
 });
 
 // ---------------- panel: file ----------------
@@ -1272,7 +1231,7 @@ function describe() {
   const walls = Object.entries(R.walls).filter(([, v]) => v).map(([k]) => k).join(", ") || "none";
   const L = [`Design: ${D.name}`, `Room: ${R.w} along the back wall × ${R.d} deep, ceiling ${R.slope === "none" ? R.h : `${R.h} → ${R.h1} (sloping along ${R.slope})`}. Walls: ${walls}.`,
     "Coordinates in mm: x from the left wall along the back wall, y up from the floor, z out from the back wall. pos = the corner nearest the left wall, floor and back wall; size = [x, y, z].", "", `Pieces (${pcs.length}):`];
-  pcs.forEach(it => L.push(`- ${it.name}${it.note ? ` (${it.note})` : ""}: ${it.dims.map(r1).join(" × ")} ${stockOf(it)?.name || it.stock}, size [${sizeOf(it).map(r1)}] at [${it.pos.map(r1)}]`));
+  pcs.forEach(it => L.push(`- ${it.name}${it.note ? ` (${it.note})` : ""}: ${it.dims.map(r1).join(" × ")}${it.cutDims ? ` (cut at ${it.cutDims.map(r1).join(" × ")}, scribed to fit)` : ""} ${stockOf(it)?.name || it.stock}, size [${sizeOf(it).map(r1)}] at [${it.pos.map(r1)}]`));
   if (other.length) { L.push("", "In the room:"); other.forEach(it => L.push(`- ${it.name}: ${it.kind} ${fmtDims(it)}, size [${sizeOf(it).map(r1)}] at [${it.pos.map(r1)}]`)); }
   const S = D.steps || [];
   if (S.length) { L.push("", "Steps:"); S.forEach((s, k) => L.push(`${k + 1}. ${s.title}${s.pieces.length ? ": " + s.pieces.map(id => D.items.find(i => i.id === id)?.name).filter(Boolean).join(", ") : ""}`)); }
@@ -1418,7 +1377,9 @@ const api = {
   updateHardware(id, patch) { const r = (D.hardware || []).find(x => x.id === id); if (!r) throw new Error(`no hardware "${id}"`); Object.assign(r, clone(patch)); ["a", "b", "door", "side", "piece"].forEach(k => { if (patch[k] != null && !/^(wall:|floor)/.test(patch[k])) r[k] = findItem(patch[k]).id; }); if (patch.pieces) r.pieces = patch.pieces.map(x => findItem(x).id); return changed(); },
   removeHardware(...ids) { ids = ids.flat(); D.hardware = (D.hardware || []).filter(r => !ids.includes(r.id)); return changed(); },
   cutList: () => cutPlan().map(g => ({ stock: g.s.id, name: g.s.name, buy: g.s.kind === "sheet" ? g.sheets.length : g.bars.length, unit: g.s.kind === "sheet" ? "sheet" : "length",
-    pieces: groupSizes(g.pcs).map(x => ({ qty: x.names.length, size: x.dims.slice(0, g.s.kind === "sheet" ? 2 : 1), names: x.names })), tooBig: (g.tooBig || []).map(p => p.name) })),
+    pieces: groupSizes(g.pcs).map(x => Object.assign({ qty: x.names.length, size: x.dims.slice(0, g.s.kind === "sheet" ? 2 : 1), names: x.names }, x.fit ? { scribeTo: x.fit.slice(0, 2) } : {})), tooBig: (g.tooBig || []).map(p => p.name),
+    layout: g.sheets ? g.sheets.map(sh => ({ pieces: sh.parts.map(p => ({ name: p.it.name, at: [p.x, p.y], size: [p.w, p.h], turned: p.rot })), saw: cutOrder(g.s, sh, cutCfg()).map(c => c.trim ? c.text : `${c.along} cut on the ${c.of.join(" × ")} at ${c.at}: ${c.piece || c.keep.join(" × ")} | ${c.restPiece || (c.restOffcut ? "offcut " : "") + c.rest.join(" × ")}`) }))
+      : g.bars.map(b => ({ pieces: b.parts.map(p => ({ name: p.it.name, at: p.x, length: p.w })) })) })),
   list: () => D.items.map(i => ({ id: i.id, name: i.name, kind: i.kind, note: i.note, stock: i.stock, dims: i.dims, size: sizeOf(i), pos: i.pos })),
   find: ref => clone(findItem(ref)),
   // changes: each is one undo step, and returns the new summary

@@ -1,5 +1,6 @@
-// Turns a Workshop design (workshop/1) into a project for the 3D build page (see projects/README.md).
-// Used by builder.html (?w=<design id>) and by the Workshop's "Export project file" button.
+// Turns a Workshop design (workshop/1) into what the 3D build page plays (builder.html?d=<site design> or
+// ?w=<design in this browser>). Optional `play` fields in the design add what only the walkthrough needs:
+// camera views, the carcass lying down or tilting up, dimension lines, notes (see workshop/API.md).
 
 export const sizeOf = it => {
   if (it.kind === "piece") { const s = [0, 0, 0]; it.axes.forEach((a, i) => { s[a] = it.dims[i]; }); return s; }
@@ -28,21 +29,31 @@ export function toProject(D) {
     id: idOf.get(it.id),
     name: it.note || stock(it.stock)?.name || "board",
     box: boxOf(it)
-  }, it.tape?.length ? { tape: it.tape.map(e => { const f = tapeFace(it, e); return f[1] + f[0]; }) } : {}));
+  }, it.tape?.length ? { tape: it.tape.map(e => { const f = tapeFace(it, e); return f[1] + f[0]; }) } : {}, it.up ? { up: it.up } : {}));
 
-  // steps: the ones made in the Workshop, then anything not in a step yet
+  // steps: the ones made in the Workshop, then anything not in a step yet. A step's text is one line per
+  // instruction; **word** is bold; a line starting "Check:" or "Careful:" becomes the check or the warning.
   const chip = it => `<b>${esc(idOf.get(it.id))}</b> ${it.dims.slice(0, stock(it.stock)?.kind === "timber" ? 1 : 2).map(r1).join(" × ")}`;
+  const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
   const byId = new Map(pieces.map(p => [p.id, p]));
   const inStep = new Set();
   const steps = (D.steps || []).map((s, i) => {
     const its = (s.pieces || []).map(id => byId.get(id)).filter(Boolean);
     its.forEach(it => inStep.add(it.id));
     const ids = its.map(it => idOf.get(it.id));
-    return {
-      phase: "A", title: esc(s.title || `Step ${i + 1}`), sub: its.length ? `${its.length} piece${its.length === 1 ? "" : "s"}` : "",
-      do: String(s.text || "").split("\n").map(l => l.trim()).filter(Boolean).map(esc),
+    const lines = String(s.text || "").split("\n").map(l => l.trim()).filter(Boolean);
+    const said = re => { const l = lines.find(x => re.test(x)); return l ? rich(l.replace(re, "")) : undefined; };
+    const st = {
+      phase: "A", title: rich(s.title || `Step ${i + 1}`), sub: its.length ? `${its.length} piece${its.length === 1 ? "" : "s"}` : "",
+      do: lines.filter(l => !/^(Check|Careful):/.test(l)).map(rich), check: said(/^Check:\s*/), warn: said(/^Careful:\s*/),
       parts: its.map(chip), build: ids, focus: ids.length ? ids : undefined
     };
+    const pl = s.play || {};
+    if (pl.sub != null) st.sub = rich(pl.sub);
+    if (pl.parts) st.parts = pl.parts.map(rich);
+    Object.entries(pl).forEach(([k, v]) => { if (!["sub", "parts"].includes(k)) st[k] = v; });
+    Object.keys(st).forEach(k => st[k] === undefined && delete st[k]);
+    return st;
   });
   const rest = pieces.filter(it => !inStep.has(it.id));
   if (rest.length) steps.push({
@@ -65,34 +76,38 @@ export function toProject(D) {
   // a rule may say which Workshop step it's fitted in (step: "<step id>", stepLegs for the legs themselves)
   const H = hardwareOf(D), hwItems = [], rules = new Map((D.hardware || []).map(r => [r.id, r]));
   const wsStep = new Map((D.steps || []).map((s, i) => [s.id, i + 1]));
-  const when = (rid, on, legs) => { const r = rules.get(rid) || {}; return wsStep.get(legs && r.stepLegs || r.step) || stepOf.get(on) || 1; };
-  H.fittings.forEach(f => { const on = idOf.get(f.on); if (on) { const { rule, legs, ...x } = f; hwItems.push({ ...x, on, step: when(rule, on, legs) }); } });
+  const when = (rid, on, stage) => { const r = rules.get(rid) || {}; return wsStep.get(r.steps?.[stage] || (stage === "legs" && r.stepLegs) || r.step) || stepOf.get(on) || 1; };
+  H.fittings.forEach(f => {
+    const on = idOf.get(f.on), { rule, stage, ...x } = f, r = rules.get(rule) || {};
+    if (f.on && !on) return;
+    const o = { ...x, step: when(rule, on, stage) };
+    if (on) o.on = on; else delete o.on;
+    if (r.until && wsStep.get(r.until)) o.until = wsStep.get(r.until);
+    if (x.type === "confirmat" && r.mark && wsStep.get(r.mark)) o.mark = wsStep.get(r.mark);
+    hwItems.push(o);
+  });
   H.holes.filter(h => !h.what.startsWith("confirmat") && !h.what.startsWith("hinge cup")).forEach(h => {
-    const on = idOf.get(h.on); if (on) hwItems.push({ type: "hole", on, step: when(h.rule, on), at: h.at, dir: h.dir, d: h.d, depth: h.depth, tip: `${h.what}, Ø${h.d}` });
+    const on = idOf.get(h.on); if (on) hwItems.push({ type: "hole", on, step: when(h.rule, on, h.stage), at: h.at, dir: h.dir, d: h.d, depth: h.depth, tip: `${h.what}, Ø${h.d}` });
   });
   const hs = R.slope === "none" ? `${R.h}` : `${R.h} → ${R.h1}`;
-  const context = D.items.filter(i => i.kind !== "piece").map(it => Object.assign({ name: it.name, box: boxOf(it) }, it.kind === "pipe" ? { pipe: it.axis } : {}));
+  const context = D.items.filter(i => i.kind !== "piece").map(it => Object.assign({ name: it.name, box: boxOf(it) }, it.kind === "pipe" ? { pipe: it.axis } : {}, it.from && wsStep.get(it.from) ? { step: wsStep.get(it.from) } : {}));
+  const G = D.play || {};
 
-  return {
+  const P = {
     id: "ws-" + D.id,
     title: D.name,
-    place: "Workshop design",
-    storeKey: `build:ws-${D.id}:done`,
-    tapeStep: 1,
-    layout: { origin: [w + 600, 600], width: 3600, gap: 120 },
-    person: [Math.min(350, w / 2), Math.max(d - 350, d / 2)],
+    place: G.place || "Workshop design",
+    storeKey: G.storeKey || `build:ws-${D.id}:done`,
+    tapeStep: G.tapeStep || 1,
+    layout: G.layout || { origin: [w + 600, 600], width: 3600, gap: 120 },
+    person: G.person || [Math.min(350, w / 2), Math.max(d - 350, d / 2)],
     parts, items: hwItems,
-    room: { walls, ceiling: { quad: [P3(0, h(0, 0), 0), P3(w, h(w, 0), 0), P3(w, h(w, d), d), P3(0, h(0, d), d)], label: `ceiling ${hs}` }, context },
-    poses: { pivot: [0, 0, 0], final: { rot: 0, at: [0, 0, 0] } },
-    phases: { A: "Build" },
-    steps: steps.map((s, i) => Object.assign(s, i === 0 ? { pose: "final", view: [0.55, 0.5, 1] } : { view: [0.55, 0.5, 1] }))
+    room: { walls: G.walls || walls, ceiling: G.ceiling || { quad: [P3(0, h(0, 0), 0), P3(w, h(w, 0), 0), P3(w, h(w, d), d), P3(0, h(0, d), d)], label: `ceiling ${hs}` }, context },
+    poses: G.poses || { pivot: [0, 0, 0], final: { rot: 0, at: [0, 0, 0] } },
+    phases: G.phases || { A: "Build" },
+    steps: G.phases ? steps : steps.map((s, i) => Object.assign({ view: [0.55, 0.5, 1] }, i === 0 ? { pose: "final" } : {}, s))
   };
-}
-
-// A projects/<id>.js file: drop it in projects/ and add a line to projects/index.js.
-export function toProjectFile(D) {
-  const P = toProject(D);
-  P.id = slug(D.name);
-  P.storeKey = `build:${P.id}:done`;
-  return { name: `${P.id}.js`, id: P.id, text: `// ${D.name}: made in the Workshop (workshop.html), ${new Date().toISOString().slice(0, 10)}.\n// Sizes in mm, room coordinates: x along the back wall, y up, z out from it.\nexport default ${JSON.stringify(P, null, 1)};\n` };
+  if (G.guide) P.guide = G.guide;
+  if (G.plan) P.plan = G.plan;
+  return P;
 }

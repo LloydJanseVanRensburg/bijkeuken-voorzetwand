@@ -1,9 +1,12 @@
-// Hardware in a Workshop design: hinges, confirmat joints, shelf-pin rows, handles and single holes.
+// Hardware in a Workshop design: hinges, confirmat joints, shelf-pin rows, handles, single holes, brackets,
+// legs, plinth clips, and any other fitting (caps, pins, grilles, temporary plates).
 // A design keeps *rules* (D.hardware); this file turns them into exact holes and fittings, worked out
 // from where the pieces are now, so moving or resizing a board moves its hardware with it.
 //
 // Everything comes out in room coordinates (mm): x along the back wall from the left wall, y up, z out.
-// Fittings use the same item format as the 3D build page (projects/README.md): box, cyl, hole, confirmat, pin.
+// Fittings use the same item format as the 3D build page: box, cyl, hole, confirmat, pin, cap.
+// Every hole and fitting has a `stage` (drill, plate, door, fit, legs): a rule's `steps: { stage: "<step id>" }`
+// says which build step each stage happens in on the 3D page (`step` covers the rest).
 
 import { sizeOf } from "./to-project.js";
 
@@ -31,7 +34,8 @@ export const DEFAULTS = {
   hole: { off: [0, 0, 0], dir: "+z", d: 5, depth: 10 },
   bracket: { count: 2, ends: 100 },
   legs: {},
-  clips: {}
+  clips: {},
+  fitting: {}
 };
 export const withDefaults = r => ({ ...DEFAULTS[r.type], ...r });
 
@@ -58,13 +62,14 @@ function hinge(r, get) {
   const ys = spread(bd[u][0] + r.ends, bd[u][1] - r.ends, n);
   ys.forEach(y => {
     const P = (vals) => { const p = [0, 0, 0]; Object.entries(vals).forEach(([a, v]) => { p[a] = v; }); return p; };
-    out.holes.push({ on: door.id, at: P({ [tS]: cup, [u]: y, [tD]: back }), dir: dirS(tD, into), d: 35, depth: 13, what: "hinge cup", rule: r.id });
-    [-16, 16].forEach(dy => out.holes.push({ on: side.id, at: P({ [tS]: face, [u]: y + dy, [tD]: plate }), dir: dirS(tS, -fs), d: 2.5, depth: 10, what: "pilot for a hinge-plate screw", rule: r.id }));
+    out.holes.push({ on: door.id, at: P({ [tS]: cup, [u]: y, [tD]: back }), dir: dirS(tD, into), d: 35, depth: 13, what: "hinge cup", rule: r.id, stage: "door" });
+    [-16, 16].forEach(dy => out.holes.push({ on: side.id, at: P({ [tS]: face, [u]: y + dy, [tD]: plate }), dir: dirS(tS, -fs), d: 2.5, depth: 10, what: "pilot for a hinge-plate screw", rule: r.id, stage: "plate" }));
     const R = (a, b, c) => { const q = []; q[tS] = a; q[u] = b; q[tD] = c; return B(q); };
-    out.fittings.push({ type: "cyl", on: door.id, at: P({ [tS]: cup, [u]: y, [tD]: back }), dir: dirS(tD, -into), r: 17.5, len: 2, c: "steel", tip: "hinge cup, Ø35" });
-    out.fittings.push({ type: "box", on: side.id, b: R(rng(face, face + fs * 10), [y - 7, y + 7], rng(plate - 24, plate + 24)), c: "steel", tip: "hinge mounting plate" });
-    out.fittings.push({ type: "box", on: door.id, b: R(rng(face + fs * 10, face + fs * 12), [y - 8, y + 8], rng(plate - 24, back - into * 10)), c: "steel", tip: "hinge arm" });
-    out.fittings.push({ type: "box", on: door.id, b: R(rng(Math.min(cup, face) - 8, Math.max(cup, face) + 8), [y - 8, y + 8], rng(back - into * 12, back - into * 2)), c: "steel", tip: "hinge" });
+    const pf = face + fs * 10;                                     // the plate's outer face
+    out.fittings.push({ type: "cyl", on: door.id, at: P({ [tS]: cup, [u]: y, [tD]: back }), dir: dirS(tD, -into), r: 18, len: 2, c: "steel", tip: "hinge cup, Ø35", stage: "door" });
+    out.fittings.push({ type: "box", on: side.id, b: R(rng(face, pf), [y - 7, y + 7], rng(plate - 24, plate + 24)), c: "steel", tip: "hinge mounting plate", stage: "plate" });
+    out.fittings.push({ type: "box", on: door.id, b: R(rng(pf, pf + fs * 12), [y - 8, y + 8], rng(plate - 24, back - into * 10)), c: "steel", tip: "hinge arm", stage: "door" });
+    out.fittings.push({ type: "box", on: door.id, b: R(rng(Math.min(cup, pf) - 8, Math.max(cup, pf) + 8), [y - 8, y + 8], rng(back - into * 12, back - into * 2)), c: "steel", tip: "hinge", stage: "door" });
   });
   out.parts["Hinge, cup Ø35, with mounting plate"] = n;
   out.parts["Spaanplaat screw 4 × 16 (hinges)"] = n * 4;
@@ -202,8 +207,8 @@ function legs(r, get) {
   if (L.lo < 40) out.problems.push(`legs: the boards they carry are only ${L.lo} off the floor`);
   L.spots.forEach(([x, z]) => {
     out.fittings.push({ type: "cyl", on: L.ps[0].id, at: [x, L.lo, z], dir: "-y", r: 35, len: 6, c: "dark", tip: "leg mounting plate" });
-    out.fittings.push({ type: "cyl", on: L.ps[0].id, at: [x, 6, z], dir: "+y", r: 22, len: Math.max(1, L.lo - 12), c: "dark", tip: "adjustable leg", legs: true });
-    out.fittings.push({ type: "cyl", on: L.ps[0].id, at: [x, 0, z], dir: "+y", r: 30, len: 6, c: "dark", tip: "leg foot", legs: true });
+    out.fittings.push({ type: "cyl", on: L.ps[0].id, at: [x, 6, z], dir: "+y", r: 22, len: Math.max(1, L.lo - 12), c: "dark", tip: "adjustable leg", stage: "legs" });
+    out.fittings.push({ type: "cyl", on: L.ps[0].id, at: [x, 0, z], dir: "+y", r: 30, len: 6, c: "dark", tip: "leg foot", stage: "legs" });
   });
   out.parts[`Adjustable cabinet leg, ${Math.round(L.lo)} mm`] = L.spots.length;
   out.parts["Spaanplaat screw 4 × 16"] = 4 * L.spots.length;
@@ -225,7 +230,26 @@ function clips(r, get, ctx) {
   return out;
 }
 
-const RULES = { hinge, joint, pins, handle, hole, bracket, legs, clips };
+// ---------------- any other fitting ----------------
+// items: fittings in the 3D page's format (box b, cyl at/dir/r/len, cap, pin), measured from the piece's
+// corner (its pos) so they move with it; without a piece, in room coordinates. buy: the shopping-list
+// name (qty: how many to buy, default one per item). until: the step it comes off again (temporary).
+function fitting(r, get) {
+  const out = empty(), P = r.piece ? get(r.piece) : null;
+  if (r.piece && !P) { out.problems.push("fitting: its board is missing"); return out; }
+  const o = P ? P.pos : [0, 0, 0], items = r.items || [];
+  items.forEach(it => {
+    const x = { ...it };
+    if (x.at) x.at = x.at.map((v, a) => v + o[a]);
+    if (x.b) x.b = x.b.map((v, i) => v + o[i >> 1]);
+    if (P) x.on = P.id;
+    out.fittings.push(x);
+  });
+  if (r.buy) out.parts[r.buy] = r.qty ?? items.length;
+  return out;
+}
+
+const RULES = { hinge, joint, pins, handle, hole, bracket, legs, clips, fitting };
 
 // all hardware for a design: holes, fittings (3D), a parts count, and problems
 export function hardwareOf(D) {
@@ -237,7 +261,8 @@ export function hardwareOf(D) {
     const r = withDefaults(r0), f = RULES[r.type];
     if (!f) { all.problems.push(`unknown hardware "${r.type}"`); return; }
     const o = f(r, get, ctx);
-    o.fittings.forEach(x => { x.rule = r.id; });
+    o.fittings.forEach(x => { x.rule = r.id; x.stage = x.stage || "fit"; });
+    o.holes.forEach(h => { h.stage = h.stage || "drill"; });
     all.byRule.set(r.id, o);
     all.holes.push(...o.holes); all.fittings.push(...o.fittings); all.problems.push(...o.problems);
     Object.entries(o.parts).forEach(([k, v]) => { all.parts[k] = (all.parts[k] || 0) + v; });

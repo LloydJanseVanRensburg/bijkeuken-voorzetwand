@@ -2,7 +2,7 @@
  "format": "workshop/1",
  "id": "fridge-cupboard",
  "name": "Fridge cupboard",
- "updated": 1797607066878,
+ "updated": 1797608090673,
  "room": {
   "w": 2605,
   "d": 3400,
@@ -82,7 +82,8 @@
    ],
    "tape": [
     "W+"
-   ]
+   ],
+   "up": "x+"
   },
   {
    "id": "p-S2",
@@ -107,7 +108,8 @@
    ],
    "tape": [
     "W+"
-   ]
+   ],
+   "up": "x-"
   },
   {
    "id": "p-S3",
@@ -132,7 +134,8 @@
    ],
    "tape": [
     "W+"
-   ]
+   ],
+   "up": "x-"
   },
   {
    "id": "p-BL",
@@ -304,7 +307,8 @@
     662,
     1596,
     50
-   ]
+   ],
+   "up": "z+"
   },
   {
    "id": "p-L1",
@@ -382,7 +386,8 @@
     "W+",
     "L-",
     "L+"
-   ]
+   ],
+   "up": "z-"
   },
   {
    "id": "p-D2",
@@ -410,7 +415,8 @@
     "W+",
     "L-",
     "L+"
-   ]
+   ],
+   "up": "z-"
   },
   {
    "id": "p-D3",
@@ -438,7 +444,8 @@
     "W+",
     "L-",
     "L+"
-   ]
+   ],
+   "up": "z-"
   },
   {
    "id": "p-D4",
@@ -466,7 +473,8 @@
     "W+",
     "L-",
     "L+"
-   ]
+   ],
+   "up": "z-"
   },
   {
    "id": "p-F",
@@ -491,7 +499,8 @@
    ],
    "tape": [
     "W+"
-   ]
+   ],
+   "up": "z+"
   },
   {
    "id": "p-P",
@@ -513,7 +522,8 @@
     50,
     0,
     560
-   ]
+   ],
+   "up": "z+"
   },
   {
    "id": "p-V",
@@ -535,6 +545,11 @@
     50,
     2400,
     592
+   ],
+   "up": "z+",
+   "cutDims": [
+    1240,
+    80
    ]
   },
   {
@@ -580,57 +595,838 @@
     692,
     118,
     40
-   ]
+   ],
+   "from": "s-20"
   }
  ],
  "steps": [
   {
    "id": "s-1",
    "title": "Sort and label every piece",
-   "text": "Lay all the pieces out on cardboard, grouped as shown. Measure each against the cut list: within 1 is fine.\nPut masking tape on each piece and write its code. Sides: S1 (exterior-wall side), S2 (middle), S3 (dryer side), with an arrow to the top end.\nMark the front edge of every carcass piece: the one that faces the room. On BR, FR and TR it's a 610 edge; their missing 50 goes at the back, for air.\nOn the back of each door, mark the hinge edge: D1 and D3 on the exterior-wall side, D2 and D4 on the dryer side.\nCheck: Nothing missing: 3 S, 3 L-panels, 3 R-panels, AC, L1, L2, 4 doors, F, P, V. (H, the hatch, belongs to the worktop job.)",
-   "pieces": []
+   "text": "Lay all the pieces out on cardboard, grouped as shown. Measure each against the cut list: within 1 is fine.\nPut masking tape on each piece and write its code. Sides: **S1** (exterior-wall side), **S2** (middle), **S3** (dryer side), with an arrow to the **top** end.\nMark the **front edge** of every carcass piece: the one that faces the room. On BR, FR and TR it's a 610 edge; their missing 50 goes at the back, for air.\nOn the back of each door, mark the **hinge edge**: D1 and D3 on the exterior-wall side, D2 and D4 on the dryer side.\nCheck: Nothing missing: 3 S, 3 L-panels, 3 R-panels, AC, L1, L2, 4 doors, F, P, V. (H, the hatch, belongs to the worktop job.)",
+   "pieces": [],
+   "play": {
+    "phase": "A",
+    "sub": "4 sheets of parts + the plinth board",
+    "parts": [
+     "masking tape",
+     "pencil",
+     "tape measure"
+    ],
+    "pose": "lying",
+    "view": [
+     0.2,
+     1,
+     0.75
+    ],
+    "note": [
+     [
+      3000,
+      0,
+      1500,
+      "work floor: positions are only a suggestion"
+     ]
+    ],
+    "focus": null
+   }
   },
   {
    "id": "s-2",
    "title": "Iron on the edge tape",
-   "text": "Lightly sand each edge so it's flat and clean.\nLay the tape on glue side down, overhanging both faces. Iron slowly (cotton, no steam), keeping the iron moving.\nPress it down with a wood block while it cools: a few seconds per stretch.\nTrim both faces flush with the trimmer, cut the ends with a sharp knife, and take the sharp corner off with fine paper at an angle.\nDo the hatch H too while the iron is hot.",
-   "pieces": []
+   "text": "Lightly sand each edge so it's flat and clean.\nLay the tape on glue side down, overhanging both faces. Iron slowly (cotton, no steam), keeping the iron moving.\nPress it down with a wood block while it cools: a few seconds per stretch.\nTrim both faces flush with the trimmer, cut the ends with a sharp knife, and take the sharp corner off with fine paper at an angle.\nDo the hatch H too while the iron is hot.\nCareful: Tape before you drill anything: all the marks in step 3 are measured from the taped front edge.",
+   "pieces": [],
+   "play": {
+    "phase": "A",
+    "sub": "≈ 31 m of 22 mm white tape",
+    "parts": [
+     "**~31 m** tape",
+     "iron",
+     "trimmer",
+     "wood block",
+     "fine paper"
+    ],
+    "view": [
+     0.25,
+     1,
+     0.55
+    ],
+    "note": [
+     [
+      3000,
+      0,
+      1500,
+      "blue = edge tape"
+     ]
+    ],
+    "focus": [
+     "S1",
+     "S2",
+     "S3",
+     "D1",
+     "D2"
+    ]
+   }
   },
   {
    "id": "s-3",
    "title": "Mark the three sides",
    "text": "Lay the sides flat. Draw the panel lines first, measured from the bottom edge, with a square off the front edge.\nMark the confirmat centres on the face you'll drill from: S1 and S3 on their outside faces, S2 mostly on its left face (only the FL screws go in from its right face).\nMark the hinge-plate lines on the inside faces of S1 and S3 only. The middle side gets no hinges: both doors close onto it with their handles.\nDon't drill the confirmats yet: they're drilled with each panel clamped in place, in steps 7 to 9.\nCheck: Lay S1 and S3 side by side, inside faces up: the hinge lines must match, or the doors won't line up.",
-   "pieces": []
+   "pieces": [],
+   "play": {
+    "phase": "A",
+    "sub": "the drill map",
+    "parts": [
+     "square",
+     "pencil",
+     "tape measure"
+    ],
+    "view": [
+     0.25,
+     1,
+     0.55
+    ],
+    "dims": [
+     {
+      "on": "S1",
+      "a": [
+       50,
+       100,
+       610
+      ],
+      "b": [
+       50,
+       1587,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       120
+      ]
+     },
+     {
+      "on": "S1",
+      "a": [
+       50,
+       100,
+       610
+      ],
+      "b": [
+       50,
+       2391,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       240
+      ]
+     },
+     {
+      "on": "S1",
+      "a": [
+       50,
+       100,
+       610
+      ],
+      "b": [
+       50,
+       109,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       120
+      ],
+      "text": "9"
+     },
+     {
+      "on": "S1",
+      "a": [
+       50,
+       100,
+       610
+      ],
+      "b": [
+       50,
+       100,
+       560
+      ],
+      "off": [
+       0,
+       -120,
+       0
+      ]
+     },
+     {
+      "on": "S1",
+      "a": [
+       50,
+       100,
+       610
+      ],
+      "b": [
+       50,
+       100,
+       305
+      ],
+      "off": [
+       0,
+       -220,
+       0
+      ]
+     },
+     {
+      "on": "S1",
+      "a": [
+       50,
+       100,
+       610
+      ],
+      "b": [
+       50,
+       100,
+       50
+      ],
+      "off": [
+       0,
+       -320,
+       0
+      ]
+     },
+     {
+      "on": "S3",
+      "a": [
+       1290,
+       100,
+       610
+      ],
+      "b": [
+       1290,
+       100,
+       560
+      ],
+      "off": [
+       0,
+       -120,
+       0
+      ]
+     },
+     {
+      "on": "S3",
+      "a": [
+       1290,
+       100,
+       610
+      ],
+      "b": [
+       1290,
+       100,
+       330
+      ],
+      "off": [
+       0,
+       -220,
+       0
+      ]
+     },
+     {
+      "on": "S3",
+      "a": [
+       1290,
+       100,
+       610
+      ],
+      "b": [
+       1290,
+       100,
+       100
+      ],
+      "off": [
+       0,
+       -320,
+       0
+      ]
+     }
+    ],
+    "note": [
+     [
+      2400,
+      0,
+      1300,
+      "S1 and S3 outside faces up, S2 left face up"
+     ]
+    ],
+    "flip": {
+     "S1": "x-",
+     "S3": "x+",
+     "S2": "x-"
+    },
+    "focus": [
+     "S1",
+     "S2",
+     "S3"
+    ]
+   }
   },
   {
    "id": "s-4",
    "title": "Shelf-pin holes and hinge plates",
-   "text": "Set the depth stop on the 5 mm bit: 10 mm into the board, plus the jig's thickness.\nDrill the shelf-pin rows in the top-cupboard zone: 12 holes per row, every 32, two rows per face (see the table in the written guide, step 3).\nOn S2's right face and S3, start 16 higher than on S1 and S2's left face.\nScrew the hinge mounting plates onto S1 and S3's inside faces, centred on the hinge lines, their holes 37 from the front edge. Use the screws from the hinge box, or 4 × 16.",
-   "pieces": []
+   "text": "Set the depth stop on the 5 mm bit: 10 mm into the board, plus the jig's thickness.\nDrill the shelf-pin rows in the top-cupboard zone: 12 holes per row, every 32, two rows per face (see the table in the written guide, step 3).\nOn S2's right face and S3, start 16 higher than on S1 and S2's left face.\nScrew the hinge mounting plates onto S1 and S3's inside faces, centred on the hinge lines, their holes 37 from the front edge. Use the screws from the hinge box, or 4 × 16.\nCareful: Hold the jig tight against the taped front edge for every row, or the shelves will rock.",
+   "pieces": [],
+   "play": {
+    "phase": "A",
+    "sub": "while the sides lie flat",
+    "parts": [
+     "**10×** mounting plate",
+     "**20×** 4 × 16",
+     "pin jig + 5 mm bit"
+    ],
+    "view": [
+     0.25,
+     1,
+     0.55
+    ],
+    "dims": [
+     {
+      "on": "S1",
+      "a": [
+       68,
+       100,
+       610
+      ],
+      "b": [
+       68,
+       1828,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       120
+      ],
+      "text": "1728"
+     },
+     {
+      "on": "S1",
+      "a": [
+       68,
+       1828,
+       610
+      ],
+      "b": [
+       68,
+       1860,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       60
+      ],
+      "text": "32"
+     },
+     {
+      "on": "S1",
+      "a": [
+       68,
+       1828,
+       610
+      ],
+      "b": [
+       68,
+       1828,
+       510
+      ],
+      "off": [
+       0,
+       -1900,
+       0
+      ]
+     },
+     {
+      "on": "S1",
+      "a": [
+       68,
+       1828,
+       610
+      ],
+      "b": [
+       68,
+       1828,
+       80
+      ],
+      "off": [
+       0,
+       -2000,
+       0
+      ]
+     },
+     {
+      "on": "S3",
+      "a": [
+       1272,
+       100,
+       610
+      ],
+      "b": [
+       1272,
+       203,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       120
+      ]
+     },
+     {
+      "on": "S3",
+      "a": [
+       1272,
+       100,
+       610
+      ],
+      "b": [
+       1272,
+       839,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       220
+      ]
+     },
+     {
+      "on": "S3",
+      "a": [
+       1272,
+       100,
+       610
+      ],
+      "b": [
+       1272,
+       1475,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       320
+      ]
+     },
+     {
+      "on": "S3",
+      "a": [
+       1272,
+       100,
+       610
+      ],
+      "b": [
+       1272,
+       1681,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       420
+      ]
+     },
+     {
+      "on": "S3",
+      "a": [
+       1272,
+       100,
+       610
+      ],
+      "b": [
+       1272,
+       2297,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       520
+      ]
+     },
+     {
+      "on": "S3",
+      "a": [
+       1272,
+       2297,
+       610
+      ],
+      "b": [
+       1272,
+       2297,
+       573
+      ],
+      "off": [
+       0,
+       120,
+       0
+      ]
+     }
+    ],
+    "flip": {
+     "S1": "x+",
+     "S3": "x-",
+     "S2": "x-"
+    },
+    "focus": [
+     "S1",
+     "S2",
+     "S3"
+    ]
+   }
   },
   {
    "id": "s-5",
    "title": "Drill the hinge cups in the doors",
    "text": "Practise one cup on an offcut first and clip a hinge into it.\nLay each door face down on a blanket, hinge edge towards you.\nDrill the cups with the jig clamped to the door, slowly, letting the bit cut. Stop at the depth stop.\nPress each hinge into its cup with the arm square to the edge, and screw it down (2 screws).",
-   "pieces": []
+   "pieces": [],
+   "play": {
+    "phase": "A",
+    "sub": "35 mm Forstner and the hinge jig",
+    "parts": [
+     "**10×** hinge",
+     "**20×** 4 × 16 or the hinge screws",
+     "35 mm Forstner + jig"
+    ],
+    "view": [
+     0.25,
+     1,
+     0.55
+    ],
+    "dims": [
+     {
+      "on": "D1",
+      "a": [
+       53,
+       203,
+       610
+      ],
+      "b": [
+       75.5,
+       203,
+       610
+      ],
+      "off": [
+       0,
+       -60,
+       0
+      ]
+     },
+     {
+      "on": "D1",
+      "a": [
+       75.5,
+       103,
+       610
+      ],
+      "b": [
+       75.5,
+       203,
+       610
+      ],
+      "off": [
+       -120,
+       0,
+       0
+      ]
+     },
+     {
+      "on": "D1",
+      "a": [
+       75.5,
+       103,
+       610
+      ],
+      "b": [
+       75.5,
+       839,
+       610
+      ],
+      "off": [
+       -200,
+       0,
+       0
+      ]
+     },
+     {
+      "on": "D1",
+      "a": [
+       75.5,
+       1475,
+       610
+      ],
+      "b": [
+       75.5,
+       1575,
+       610
+      ],
+      "off": [
+       -120,
+       0,
+       0
+      ]
+     },
+     {
+      "on": "D3",
+      "a": [
+       75.5,
+       1581,
+       610
+      ],
+      "b": [
+       75.5,
+       1681,
+       610
+      ],
+      "off": [
+       -120,
+       0,
+       0
+      ]
+     },
+     {
+      "on": "D3",
+      "a": [
+       75.5,
+       2297,
+       610
+      ],
+      "b": [
+       75.5,
+       2397,
+       610
+      ],
+      "off": [
+       -120,
+       0,
+       0
+      ]
+     }
+    ],
+    "focus": [
+     "D1",
+     "D2",
+     "D3",
+     "D4"
+    ]
+   }
   },
   {
    "id": "s-6",
    "title": "Drill the handle holes",
    "text": "Make a template from an offcut: two 5 mm holes at the handle spacing (320 and 160), 40 from one edge.\nClamp a scrap block behind the door where the drill comes out, so the back face doesn't splinter.\nDrill straight through from the front. Don't fit the handles yet.\nCheck: D1's handle stays slim (under 35 deep): it has to clear the exterior wall when the door opens.",
-   "pieces": []
+   "pieces": [],
+   "play": {
+    "phase": "A",
+    "sub": "5 mm, from the front",
+    "parts": [
+     "offcut template",
+     "scrap block",
+     "5 mm bit"
+    ],
+    "view": [
+     0.25,
+     1,
+     0.55
+    ],
+    "dims": [
+     {
+      "on": "D1",
+      "a": [
+       650,
+       1100,
+       628
+      ],
+      "b": [
+       610,
+       1100,
+       628
+      ],
+      "off": [
+       0,
+       -80,
+       0
+      ]
+     },
+     {
+      "on": "D1",
+      "a": [
+       610,
+       103,
+       628
+      ],
+      "b": [
+       610,
+       1100,
+       628
+      ],
+      "off": [
+       -120,
+       0,
+       0
+      ]
+     },
+     {
+      "on": "D1",
+      "a": [
+       610,
+       103,
+       628
+      ],
+      "b": [
+       610,
+       1420,
+       628
+      ],
+      "off": [
+       -220,
+       0,
+       0
+      ]
+     },
+     {
+      "on": "D3",
+      "a": [
+       610,
+       1581,
+       628
+      ],
+      "b": [
+       610,
+       1620,
+       628
+      ],
+      "off": [
+       -120,
+       0,
+       0
+      ]
+     },
+     {
+      "on": "D3",
+      "a": [
+       610,
+       1581,
+       628
+      ],
+      "b": [
+       610,
+       1780,
+       628
+      ],
+      "off": [
+       -220,
+       0,
+       0
+      ]
+     }
+    ],
+    "flip": {
+     "D1": "z+",
+     "D2": "z+",
+     "D3": "z+",
+     "D4": "z+"
+    },
+    "focus": [
+     "D1",
+     "D2",
+     "D3",
+     "D4"
+    ]
+   }
   },
   {
    "id": "s-7",
    "title": "Build the fridge column",
-   "text": "Work on blankets with the carcass lying on its back (front edges up). Put its top end towards the wall where it will stand: then it faces the room when you stand it up.\nStand S2 on its back edge. Clamp BR to it, flush at the bottom and the front. Drill the 3 confirmats from S2's left face, drive them, then do TR the same way.\nClamp AC between BR and TR, 50 in from the back edge (cut a 50 spacer block). Drill and screw from S2's left face, 3×.\nPut S3 on the other ends of BR, TR and AC and screw from its outside face: 3 into each.\nDrive each confirmat with the clutch low and do the last turn by hand: stop as soon as the head is flush.",
+   "text": "Work on blankets with the carcass lying on its back (front edges up). Put its top end towards the wall where it will stand: then it faces the room when you stand it up.\nStand S2 on its back edge. Clamp BR to it, flush at the bottom and the front. Drill the 3 confirmats from S2's left face, drive them, then do TR the same way.\nClamp AC between BR and TR, 50 in from the back edge (cut a 50 spacer block). Drill and screw from S2's left face, 3×.\nPut S3 on the other ends of BR, TR and AC and screw from its outside face: 3 into each.\nDrive each confirmat with the clutch low and do the last turn by hand: stop as soon as the head is flush.\nCareful: Run a finger over each joint before drilling: the front edges must be dead flush. A step there shows behind every door gap.",
    "pieces": [
     "p-S2",
     "p-S3",
     "p-BR",
     "p-TR",
     "p-AC"
-   ]
+   ],
+   "play": {
+    "phase": "B",
+    "sub": "S2 + S3 with BR, TR and AC",
+    "parts": [
+     "S2",
+     "S3",
+     "BR",
+     "TR",
+     "AC",
+     "**18×** confirmat 7 × 50",
+     "**4×** clamp",
+     "50 spacer"
+    ],
+    "pose": "lying",
+    "view": [
+     -0.55,
+     1,
+     0.75
+    ],
+    "dims": [
+     {
+      "a": [
+       662,
+       118,
+       610
+      ],
+      "b": [
+       1272,
+       118,
+       610
+      ],
+      "off": [
+       0,
+       -150,
+       0
+      ]
+     },
+     {
+      "a": [
+       1272,
+       1596,
+       0
+      ],
+      "b": [
+       1272,
+       1596,
+       50
+      ],
+      "off": [
+       0,
+       0,
+       0
+      ],
+      "text": "50 air gap"
+     }
+    ],
+    "note": [
+     [
+      680,
+      0,
+      2650,
+      "bottom end"
+     ],
+     [
+      680,
+      0,
+      -150,
+      "top end, towards the wall"
+     ]
+    ],
+    "focus": null
+   }
   },
   {
    "id": "s-8",
@@ -638,7 +1434,40 @@
    "text": "Clamp FL to S2's left face on its band (top at 1596 from the floor, so 1496 up from S2's bottom edge), flush at the front.\nDrill and screw from inside the fridge column through S2 into FL's edge: 3 confirmats.\nProp FL's free end level while you work.",
    "pieces": [
     "p-FL"
-   ]
+   ],
+   "play": {
+    "phase": "B",
+    "sub": "screwed from the fridge side",
+    "parts": [
+     "FL",
+     "**3×** confirmat"
+    ],
+    "view": [
+     -0.55,
+     1,
+     0.75
+    ],
+    "dims": [
+     {
+      "a": [
+       662,
+       100,
+       610
+      ],
+      "b": [
+       662,
+       1596,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       120
+      ]
+     }
+    ],
+    "focus": null
+   }
   },
   {
    "id": "s-9",
@@ -648,31 +1477,320 @@
     "p-BL",
     "p-TL",
     "p-S1"
-   ]
+   ],
+   "play": {
+    "phase": "B",
+    "sub": "BL and TL, then S1",
+    "parts": [
+     "S1",
+     "BL",
+     "TL",
+     "**9×** confirmat",
+     "**4×** bracket",
+     "**16×** 4 × 16"
+    ],
+    "view": [
+     -0.55,
+     1,
+     0.75
+    ],
+    "dims": [
+     {
+      "a": [
+       68,
+       118,
+       610
+      ],
+      "b": [
+       644,
+       118,
+       610
+      ],
+      "off": [
+       0,
+       -150,
+       0
+      ]
+     },
+     {
+      "a": [
+       644,
+       118,
+       610
+      ],
+      "b": [
+       644,
+       118,
+       510
+      ],
+      "off": [
+       0,
+       0,
+       0
+      ],
+      "text": "100"
+     },
+     {
+      "a": [
+       644,
+       118,
+       610
+      ],
+      "b": [
+       644,
+       118,
+       110
+      ],
+      "off": [
+       0,
+       0,
+       0
+      ],
+      "text": "500"
+     }
+    ],
+    "focus": null
+   }
   },
   {
    "id": "s-10",
    "title": "Square it and brace the back",
    "text": "Measure both diagonals across the front corners. They should both be 2613. If one is longer, push that corner in until they match.\nScrew 4 offcut plates across the back edges (two per column, near the top and bottom) with 4 × 30. Pre-drill so the edges don't split.\nThese stay on until the carcass is about to go against the wall in step 14.\nCheck: Diagonals within 2. There's no back panel, so these plates are what keeps it square while you lift it.",
-   "pieces": []
+   "pieces": [],
+   "play": {
+    "phase": "B",
+    "sub": "diagonals equal, then lock them",
+    "parts": [
+     "**4×** offcut ~600 × 200",
+     "**16×** 4 × 30"
+    ],
+    "view": [
+     -0.4,
+     1,
+     0.3
+    ],
+    "dims": [
+     {
+      "a": [
+       50,
+       100,
+       610
+      ],
+      "b": [
+       1290,
+       2400,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "a": [
+       1290,
+       100,
+       610
+      ],
+      "b": [
+       50,
+       2400,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       0
+      ]
+     }
+    ],
+    "focus": [
+     "S1",
+     "S3"
+    ]
+   }
   },
   {
    "id": "s-11",
    "title": "Screw on the leg plates",
    "text": "Screw the leg mounting plates to the underside, on the positions shown: 4 screws each.\nDon't push the legs in yet: with legs on, the carcass won't tilt up under the ceiling.",
-   "pieces": []
+   "pieces": [],
+   "play": {
+    "phase": "B",
+    "sub": "plates now, legs after it stands",
+    "parts": [
+     "**6×** leg plate",
+     "**24×** 4 × 16"
+    ],
+    "view": [
+     -0.5,
+     0.6,
+     1
+    ],
+    "dims": [
+     {
+      "a": [
+       50,
+       100,
+       610
+      ],
+      "b": [
+       80,
+       100,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       120
+      ]
+     },
+     {
+      "a": [
+       80,
+       100,
+       610
+      ],
+      "b": [
+       80,
+       100,
+       530
+      ],
+      "off": [
+       -150,
+       0,
+       0
+      ]
+     },
+     {
+      "a": [
+       80,
+       100,
+       0
+      ],
+      "b": [
+       80,
+       100,
+       80
+      ],
+      "off": [
+       -150,
+       0,
+       0
+      ]
+     }
+    ],
+    "focus": [
+     "BL",
+     "BR"
+    ]
+   }
   },
   {
    "id": "s-12",
    "title": "Stand it up",
-   "text": "One person stands on the bottom end so it can't slide. The other lifts the top end and walks it up hand over hand.\nKeep the bottom end on the floor the whole way: it pivots on its back bottom edge.\nOnce it's upright, turn it to face the room if it isn't already.",
-   "pieces": []
+   "text": "One person stands on the bottom end so it can't slide. The other lifts the top end and walks it up hand over hand.\nKeep the bottom end on the floor the whole way: it pivots on its back bottom edge.\nOnce it's upright, turn it to face the room if it isn't already.\nCareful: Lift with your legs and keep it upright once it's up: ≈ 75 kg of chipboard on a 610 base tips easily.",
+   "pieces": [],
+   "play": {
+    "phase": "C",
+    "sub": "two people, no legs",
+    "parts": [
+     "2 people",
+     "blanket under the pivot"
+    ],
+    "pose": "floor",
+    "view": [
+     -1,
+     0.3,
+     0.12
+    ],
+    "arcs": [
+     {
+      "x": 1290,
+      "c": [
+       0,
+       2400
+      ],
+      "r": 2380,
+      "a": [
+       75,
+       166
+      ],
+      "text": "2380 without legs: clears"
+     },
+     {
+      "x": 1290,
+      "c": [
+       0,
+       2400
+      ],
+      "r": 2458,
+      "a": [
+       76,
+       104
+      ],
+      "text": "2458 with legs: hits",
+      "bad": true
+     }
+    ],
+    "focusBox": [
+     0,
+     1300,
+     0,
+     2600,
+     -200,
+     3100
+    ],
+    "ceiling": true,
+    "duration": 3200,
+    "focus": null
+   }
   },
   {
    "id": "s-13",
    "title": "Legs in and level",
    "text": "Tip the carcass a few degrees to one side (it only rises about 90, still clear of the ceiling) and push the legs into the plates on the other side. Then the same the other way.\nTurn each leg until the underside is 100 off the floor.\nLevel it side to side on the bottoms and the top, and front to back on the sides. Adjust the legs, not by pushing on the carcass.",
-   "pieces": []
+   "pieces": [],
+   "play": {
+    "phase": "C",
+    "sub": "100 under the carcass",
+    "parts": [
+     "**6×** leg",
+     "waterpas"
+    ],
+    "pose": "legs",
+    "view": [
+     -0.62,
+     0.55,
+     1
+    ],
+    "dims": [
+     {
+      "a": [
+       1290,
+       0,
+       610
+      ],
+      "b": [
+       1290,
+       100,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       120
+      ]
+     }
+    ],
+    "focus": [
+     "BL",
+     "BR",
+     "S1",
+     "S3"
+    ]
+   }
   },
   {
    "id": "s-14",
@@ -680,13 +1798,163 @@
    "text": "With the carcass still out in the room, screw 2 brackets to S1's outside face at the front edge, 400 and 2000 from the floor.\nHold F against them, its back face flush with the carcass front (lay a straight offcut across both), standing on the floor. Screw through the brackets into F's back with 4 × 16.\nTake the 4 bracing plates off the back. Check the diagonals once more.\nSlide the carcass back until it meets the OSB and F touches the exterior wall. Check it's plumb on the front and side; adjust the legs.\nCheck: F should clear the ceiling by about 5. If the ceiling is lower there, trim F's top before fitting it.",
    "pieces": [
     "p-F"
-   ]
+   ],
+   "play": {
+    "phase": "C",
+    "sub": "F on two brackets, then against the walls",
+    "parts": [
+     "F",
+     "**2×** bracket",
+     "**8×** 4 × 16"
+    ],
+    "pose": "final",
+    "view": [
+     -0.62,
+     0.55,
+     1
+    ],
+    "dims": [
+     {
+      "a": [
+       25,
+       0,
+       628
+      ],
+      "b": [
+       25,
+       400,
+       628
+      ],
+      "off": [
+       0,
+       0,
+       120
+      ]
+     },
+     {
+      "a": [
+       25,
+       0,
+       628
+      ],
+      "b": [
+       25,
+       2000,
+       628
+      ],
+      "off": [
+       0,
+       0,
+       240
+      ]
+     }
+    ],
+    "focusBox": [
+     -100,
+     1400,
+     0,
+     2450,
+     0,
+     3100
+    ],
+    "duration": 2200,
+    "focus": null
+   }
   },
   {
    "id": "s-15",
    "title": "Fix it to the wall",
    "text": "Screw each bracket to the side with 4 × 16, then into the OSB with 4 × 30.\nS1 and S2: inside the storage column at 1190, and inside the top cupboard at 1820, tight in the back corner.\nS3: inside the fridge column at 300 and 1190, in the back corner. Do these now: the fridge covers them later.\nIf a side doesn't touch the OSB, pack the gap before screwing, so the bracket doesn't pull the carcass out of plumb.",
-   "pieces": []
+   "pieces": [],
+   "play": {
+    "phase": "C",
+    "sub": "6 brackets into the OSB",
+    "parts": [
+     "**6×** bracket",
+     "**12×** 4 × 16",
+     "**12×** 4 × 30"
+    ],
+    "view": [
+     0.3,
+     0.45,
+     1
+    ],
+    "dims": [
+     {
+      "a": [
+       68,
+       0,
+       0
+      ],
+      "b": [
+       68,
+       1190,
+       0
+      ],
+      "off": [
+       0,
+       0,
+       300
+      ]
+     },
+     {
+      "a": [
+       68,
+       0,
+       0
+      ],
+      "b": [
+       68,
+       1820,
+       0
+      ],
+      "off": [
+       0,
+       0,
+       420
+      ]
+     },
+     {
+      "a": [
+       1272,
+       0,
+       0
+      ],
+      "b": [
+       1272,
+       300,
+       0
+      ],
+      "off": [
+       0,
+       0,
+       300
+      ]
+     },
+     {
+      "a": [
+       1272,
+       0,
+       0
+      ],
+      "b": [
+       1272,
+       1190,
+       0
+      ],
+      "off": [
+       0,
+       0,
+       420
+      ]
+     }
+    ],
+    "focus": [
+     "S1",
+     "S2",
+     "S3"
+    ]
+   }
   },
   {
    "id": "s-16",
@@ -696,18 +1964,198 @@
     "p-FR",
     "p-L1",
     "p-L2"
-   ]
+   ],
+   "play": {
+    "phase": "D",
+    "sub": "FR on brackets, L1 and L2 on pins",
+    "parts": [
+     "FR",
+     "L1",
+     "L2",
+     "**4×** bracket",
+     "**16×** 4 × 16",
+     "**8×** shelf pin"
+    ],
+    "view": [
+     0.62,
+     0.5,
+     1
+    ],
+    "dims": [
+     {
+      "a": [
+       662,
+       100,
+       610
+      ],
+      "b": [
+       662,
+       1578,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       150
+      ]
+     },
+     {
+      "a": [
+       1272,
+       1587,
+       0
+      ],
+      "b": [
+       1272,
+       1587,
+       50
+      ],
+      "off": [
+       0,
+       0,
+       0
+      ],
+      "text": "50"
+     },
+     {
+      "a": [
+       662,
+       1578,
+       610
+      ],
+      "b": [
+       662,
+       1578,
+       550
+      ],
+      "off": [
+       0,
+       -60,
+       0
+      ],
+      "text": "60"
+     },
+     {
+      "a": [
+       662,
+       1578,
+       610
+      ],
+      "b": [
+       662,
+       1578,
+       110
+      ],
+      "off": [
+       0,
+       -140,
+       0
+      ],
+      "text": "500"
+     }
+    ],
+    "focus": null
+   }
   },
   {
    "id": "s-17",
    "title": "Hang the doors",
-   "text": "Screw the handles on while the doors are on the bench.\nHold each door up to the carcass and clip its hinges onto the plates: hook the front, push the back until it clicks.\nAdjust: height first so the top and bottom gaps are 3; then side, so there's 6 between the doors and 3 at the filler; then depth, so the door faces are flush.\nOpen each door fully. D1 must clear the exterior wall; D2 must clear the dryer (check it opens past 90°).",
+   "text": "Screw the handles on while the doors are on the bench.\nHold each door up to the carcass and clip its hinges onto the plates: hook the front, push the back until it clicks.\nAdjust: height first so the top and bottom gaps are 3; then side, so there's 6 between the doors and 3 at the filler; then depth, so the door faces are flush.\nOpen each door fully. D1 must clear the exterior wall; D2 must clear the dryer (check it opens past 90°).\nCareful: If D2 can't open past 90° without touching the dryer, it needs to hinge on the middle side instead, with half-overlay hinges. That's the open question in the plan: check it before drilling D2's cups in step 5.",
    "pieces": [
     "p-D1",
     "p-D2",
     "p-D3",
     "p-D4"
-   ]
+   ],
+   "play": {
+    "phase": "D",
+    "sub": "handles on first, then clip and adjust",
+    "parts": [
+     "D1–D4",
+     "**4×** handle",
+     "PZ2 screwdriver"
+    ],
+    "view": [
+     0.15,
+     0.25,
+     1
+    ],
+    "dims": [
+     {
+      "a": [
+       650,
+       800,
+       628
+      ],
+      "b": [
+       656,
+       800,
+       628
+      ],
+      "off": [
+       0,
+       0,
+       0
+      ],
+      "text": "6"
+     },
+     {
+      "a": [
+       300,
+       1575,
+       628
+      ],
+      "b": [
+       300,
+       1581,
+       628
+      ],
+      "off": [
+       0,
+       0,
+       0
+      ],
+      "text": "6"
+     },
+     {
+      "a": [
+       300,
+       2397,
+       628
+      ],
+      "b": [
+       300,
+       2400,
+       628
+      ],
+      "off": [
+       0,
+       0,
+       0
+      ],
+      "text": "3"
+     },
+     {
+      "a": [
+       50,
+       1200,
+       628
+      ],
+      "b": [
+       53,
+       1200,
+       628
+      ],
+      "off": [
+       0,
+       0,
+       0
+      ],
+      "text": "3"
+     }
+    ],
+    "focus": null
+   }
   },
   {
    "id": "s-18",
@@ -715,7 +2163,59 @@
    "text": "Hold the grille against P, centred 917 from P's left end (seen from the room), and trace it. Cut inside the line with the jigsaw; check the fit.\nScrew the 3 clips to the back of P at 30, 603 and 1210 from the left end.\nPress P onto the front legs so its face is 50 behind the door faces. Fit the grille.",
    "pieces": [
     "p-P"
-   ]
+   ],
+   "play": {
+    "phase": "D",
+    "sub": "P clipped to the front legs",
+    "parts": [
+     "P",
+     "**3×** plinth clip",
+     "**6×** 4 × 16",
+     "grille"
+    ],
+    "view": [
+     0.3,
+     0.35,
+     1
+    ],
+    "dims": [
+     {
+      "a": [
+       50,
+       100,
+       578
+      ],
+      "b": [
+       967,
+       100,
+       578
+      ],
+      "off": [
+       0,
+       120,
+       0
+      ]
+     },
+     {
+      "a": [
+       1290,
+       50,
+       578
+      ],
+      "b": [
+       1290,
+       50,
+       628
+      ],
+      "off": [
+       100,
+       0,
+       0
+      ]
+     }
+    ],
+    "focus": null
+   }
   },
   {
    "id": "s-19",
@@ -723,13 +2223,141 @@
    "text": "Measure the gap from the carcass top to the ceiling at both ends (about 50 at the wall, 70 at the dryer side). Mark those on V and join them; cut with the jigsaw, a little proud, and plane or sand to fit.\nCut the grille hole centred 917 from V's left end, at most 40 high.\nStand V on top of the carcass, flush with its front edge. Pre-drill 3 mm up through TL and TR and screw up into V's bottom edge with 4 × 30, at 150, 560 and 1190 from the left.\nFit the grille.",
    "pieces": [
     "p-V"
-   ]
+   ],
+   "play": {
+    "phase": "D",
+    "sub": "scribed to the slope",
+    "parts": [
+     "V",
+     "**3×** 4 × 30",
+     "grille",
+     "jigsaw"
+    ],
+    "view": [
+     0.3,
+     0.1,
+     1
+    ],
+    "dims": [
+     {
+      "a": [
+       50,
+       2450,
+       610
+      ],
+      "b": [
+       200,
+       2450,
+       610
+      ],
+      "off": [
+       0,
+       80,
+       0
+      ]
+     },
+     {
+      "a": [
+       50,
+       2450,
+       610
+      ],
+      "b": [
+       610,
+       2450,
+       610
+      ],
+      "off": [
+       0,
+       160,
+       0
+      ]
+     },
+     {
+      "a": [
+       50,
+       2450,
+       610
+      ],
+      "b": [
+       1240,
+       2450,
+       610
+      ],
+      "off": [
+       0,
+       240,
+       0
+      ]
+     }
+    ],
+    "ceiling": true,
+    "focus": null
+   }
   },
   {
    "id": "s-20",
    "title": "Fridge in, and finish",
    "text": "Check the fridge's plug reaches a socket, then slide it in on BR until it's 40 off the wall (a 40 block on the wall as a stop). Level its feet.\nLook up behind it with a torch: nothing should block the gap behind FR, AC and TR.\nPress white caps onto every confirmat head you can see.\nFit the broom clips and hooks in the storage column.\nOpen all doors together: everything stays inside the 1300 free-floor line.\nCheck: Done. Take a photo for the journal.",
-   "pieces": []
+   "pieces": [],
+   "play": {
+    "phase": "D",
+    "sub": "air path, caps, last checks",
+    "parts": [
+     "fridge",
+     "**~15×** cover cap",
+     "broom clips + hooks"
+    ],
+    "view": [
+     0.62,
+     0.5,
+     1
+    ],
+    "dims": [
+     {
+      "a": [
+       967,
+       1000,
+       0
+      ],
+      "b": [
+       967,
+       1000,
+       40
+      ],
+      "off": [
+       0,
+       0,
+       0
+      ],
+      "text": "40"
+     },
+     {
+      "a": [
+       967,
+       1000,
+       600
+      ],
+      "b": [
+       967,
+       1000,
+       610
+      ],
+      "off": [
+       0,
+       0,
+       0
+      ],
+      "text": "10"
+     }
+    ],
+    "focus": [
+     "S1",
+     "S3",
+     "V",
+     "P"
+    ]
+   }
   }
  ],
  "hardware": [
@@ -737,49 +2365,58 @@
    "id": "h-1",
    "type": "joint",
    "a": "p-S2",
-   "b": "p-BR"
+   "b": "p-BR",
+   "mark": "s-3"
   },
   {
    "id": "h-2",
    "type": "joint",
    "a": "p-S2",
-   "b": "p-TR"
+   "b": "p-TR",
+   "mark": "s-3"
   },
   {
    "id": "h-3",
    "type": "joint",
    "a": "p-S3",
-   "b": "p-BR"
+   "b": "p-BR",
+   "mark": "s-3"
   },
   {
    "id": "h-4",
    "type": "joint",
    "a": "p-S3",
-   "b": "p-TR"
+   "b": "p-TR",
+   "mark": "s-3"
   },
   {
    "id": "h-5",
    "type": "joint",
    "a": "p-S2",
-   "b": "p-FL"
+   "b": "p-FL",
+   "mark": "s-3",
+   "step": "s-8"
   },
   {
    "id": "h-6",
    "type": "joint",
    "a": "p-S1",
-   "b": "p-BL"
+   "b": "p-BL",
+   "mark": "s-3"
   },
   {
    "id": "h-7",
    "type": "joint",
    "a": "p-S1",
-   "b": "p-FL"
+   "b": "p-FL",
+   "mark": "s-3"
   },
   {
    "id": "h-8",
    "type": "joint",
    "a": "p-S1",
-   "b": "p-TL"
+   "b": "p-TL",
+   "mark": "s-3"
   },
   {
    "id": "h-9",
@@ -787,7 +2424,8 @@
    "a": "p-S2",
    "b": "p-AC",
    "ends": 100,
-   "count": 3
+   "count": 3,
+   "mark": "s-3"
   },
   {
    "id": "h-10",
@@ -795,7 +2433,8 @@
    "a": "p-S3",
    "b": "p-AC",
    "ends": 100,
-   "count": 3
+   "count": 3,
+   "mark": "s-3"
   },
   {
    "id": "h-11",
@@ -806,7 +2445,8 @@
    "rows": [
     100,
     530
-   ]
+   ],
+   "step": "s-4"
   },
   {
    "id": "h-12",
@@ -817,7 +2457,8 @@
    "rows": [
     100,
     530
-   ]
+   ],
+   "step": "s-4"
   },
   {
    "id": "h-13",
@@ -828,7 +2469,8 @@
    "rows": [
     100,
     470
-   ]
+   ],
+   "step": "s-4"
   },
   {
    "id": "h-14",
@@ -839,31 +2481,48 @@
    "rows": [
     100,
     470
-   ]
+   ],
+   "step": "s-4"
   },
   {
    "id": "h-15",
    "type": "hinge",
    "door": "p-D1",
-   "side": "p-S1"
+   "side": "p-S1",
+   "steps": {
+    "plate": "s-4",
+    "door": "s-5"
+   }
   },
   {
    "id": "h-16",
    "type": "hinge",
    "door": "p-D2",
-   "side": "p-S3"
+   "side": "p-S3",
+   "steps": {
+    "plate": "s-4",
+    "door": "s-5"
+   }
   },
   {
    "id": "h-17",
    "type": "hinge",
    "door": "p-D3",
-   "side": "p-S1"
+   "side": "p-S1",
+   "steps": {
+    "plate": "s-4",
+    "door": "s-5"
+   }
   },
   {
    "id": "h-18",
    "type": "hinge",
    "door": "p-D4",
-   "side": "p-S3"
+   "side": "p-S3",
+   "steps": {
+    "plate": "s-4",
+    "door": "s-5"
+   }
   },
   {
    "id": "h-19",
@@ -871,7 +2530,10 @@
    "door": "p-D1",
    "edge": "right",
    "from": 997,
-   "c2c": 320
+   "c2c": 320,
+   "steps": {
+    "drill": "s-6"
+   }
   },
   {
    "id": "h-20",
@@ -879,7 +2541,10 @@
    "door": "p-D2",
    "edge": "left",
    "from": 997,
-   "c2c": 320
+   "c2c": 320,
+   "steps": {
+    "drill": "s-6"
+   }
   },
   {
    "id": "h-21",
@@ -887,7 +2552,10 @@
    "door": "p-D3",
    "edge": "right",
    "from": 39,
-   "c2c": 160
+   "c2c": 160,
+   "steps": {
+    "drill": "s-6"
+   }
   },
   {
    "id": "h-22",
@@ -895,7 +2563,10 @@
    "door": "p-D4",
    "edge": "left",
    "from": 39,
-   "c2c": 160
+   "c2c": 160,
+   "steps": {
+    "drill": "s-6"
+   }
   },
   {
    "id": "h-23",
@@ -1018,18 +2689,551 @@
     530
    ],
    "step": "s-11",
-   "stepLegs": "s-13"
+   "steps": {
+    "legs": "s-13"
+   }
   },
   {
    "id": "h-32",
    "type": "clips",
    "piece": "p-P",
    "step": "s-18"
+  },
+  {
+   "id": "h-33",
+   "type": "fitting",
+   "piece": "p-S2",
+   "items": [
+    {
+     "type": "cap",
+     "at": [
+      0,
+      9,
+      560
+     ],
+     "dir": "-x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      0,
+      9,
+      330
+     ],
+     "dir": "-x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      0,
+      9,
+      100
+     ],
+     "dir": "-x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      0,
+      2291,
+      560
+     ],
+     "dir": "-x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      0,
+      2291,
+      330
+     ],
+     "dir": "-x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      0,
+      2291,
+      100
+     ],
+     "dir": "-x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      0,
+      1596,
+      59
+     ],
+     "dir": "-x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      0,
+      1889,
+      59
+     ],
+     "dir": "-x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      0,
+      2182,
+      59
+     ],
+     "dir": "-x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      18,
+      1487,
+      560
+     ],
+     "dir": "+x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      18,
+      1487,
+      305
+     ],
+     "dir": "+x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      18,
+      1487,
+      50
+     ],
+     "dir": "+x"
+    }
+   ],
+   "step": "s-20",
+   "buy": "Confirmat cover cap, white"
+  },
+  {
+   "id": "h-34",
+   "type": "fitting",
+   "piece": "p-S3",
+   "items": [
+    {
+     "type": "cap",
+     "at": [
+      18,
+      2291,
+      560
+     ],
+     "dir": "+x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      18,
+      2291,
+      330
+     ],
+     "dir": "+x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      18,
+      2291,
+      100
+     ],
+     "dir": "+x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      18,
+      1596,
+      59
+     ],
+     "dir": "+x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      18,
+      1889,
+      59
+     ],
+     "dir": "+x"
+    },
+    {
+     "type": "cap",
+     "at": [
+      18,
+      2182,
+      59
+     ],
+     "dir": "+x"
+    }
+   ],
+   "step": "s-20",
+   "buy": "Confirmat cover cap, white"
+  },
+  {
+   "id": "h-35",
+   "type": "fitting",
+   "piece": "p-S1",
+   "items": [
+    {
+     "type": "pin",
+     "at": [
+      18,
+      1885,
+      510
+     ],
+     "dir": "+x"
+    },
+    {
+     "type": "pin",
+     "at": [
+      18,
+      1885,
+      80
+     ],
+     "dir": "+x"
+    }
+   ],
+   "step": "s-16",
+   "buy": "Shelf pin 5 mm"
+  },
+  {
+   "id": "h-36",
+   "type": "fitting",
+   "piece": "p-S2",
+   "items": [
+    {
+     "type": "pin",
+     "at": [
+      0,
+      1885,
+      510
+     ],
+     "dir": "-x"
+    },
+    {
+     "type": "pin",
+     "at": [
+      0,
+      1885,
+      80
+     ],
+     "dir": "-x"
+    },
+    {
+     "type": "pin",
+     "at": [
+      18,
+      1901,
+      510
+     ],
+     "dir": "+x"
+    },
+    {
+     "type": "pin",
+     "at": [
+      18,
+      1901,
+      140
+     ],
+     "dir": "+x"
+    }
+   ],
+   "step": "s-16",
+   "buy": "Shelf pin 5 mm"
+  },
+  {
+   "id": "h-37",
+   "type": "fitting",
+   "piece": "p-S3",
+   "items": [
+    {
+     "type": "pin",
+     "at": [
+      0,
+      1901,
+      510
+     ],
+     "dir": "-x"
+    },
+    {
+     "type": "pin",
+     "at": [
+      0,
+      1901,
+      140
+     ],
+     "dir": "-x"
+    }
+   ],
+   "step": "s-16",
+   "buy": "Shelf pin 5 mm"
+  },
+  {
+   "id": "h-38",
+   "type": "fitting",
+   "items": [
+    {
+     "type": "box",
+     "b": [
+      50,
+      650,
+      150,
+      350,
+      -18,
+      0
+     ],
+     "c": "timber",
+     "tip": "temporary bracing plate (offcut)"
+    },
+    {
+     "type": "box",
+     "b": [
+      50,
+      650,
+      2150,
+      2350,
+      -18,
+      0
+     ],
+     "c": "timber",
+     "tip": "temporary bracing plate (offcut)"
+    },
+    {
+     "type": "box",
+     "b": [
+      650,
+      1290,
+      500,
+      700,
+      -18,
+      0
+     ],
+     "c": "timber",
+     "tip": "temporary bracing plate (offcut)"
+    },
+    {
+     "type": "box",
+     "b": [
+      650,
+      1290,
+      1900,
+      2100,
+      -18,
+      0
+     ],
+     "c": "timber",
+     "tip": "temporary bracing plate (offcut)"
+    }
+   ],
+   "step": "s-10",
+   "until": "s-14"
+  },
+  {
+   "id": "h-39",
+   "type": "fitting",
+   "piece": "p-P",
+   "items": [
+    {
+     "type": "box",
+     "b": [
+      797,
+      1037,
+      25,
+      75,
+      18,
+      21
+     ],
+     "c": "dark",
+     "tip": "vent grille (size is a guess)"
+    }
+   ],
+   "step": "s-18",
+   "buy": "Vent grille for the plinth, white (size is a guess)"
+  },
+  {
+   "id": "h-40",
+   "type": "fitting",
+   "piece": "p-V",
+   "items": [
+    {
+     "type": "box",
+     "b": [
+      797,
+      1037,
+      5,
+      45,
+      18,
+      21
+     ],
+     "c": "dark",
+     "tip": "vent grille (size is a guess)"
+    }
+   ],
+   "step": "s-19",
+   "buy": "Vent grille, white, at most 40 high (size is a guess)"
+  },
+  {
+   "id": "h-41",
+   "type": "fitting",
+   "piece": "p-V",
+   "items": [
+    {
+     "type": "cyl",
+     "at": [
+      150,
+      -18,
+      9
+     ],
+     "dir": "+y",
+     "r": 2,
+     "len": 30,
+     "c": "fix",
+     "tip": "screw 4 × 30"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      560,
+      -18,
+      9
+     ],
+     "dir": "+y",
+     "r": 2,
+     "len": 30,
+     "c": "fix",
+     "tip": "screw 4 × 30"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      1190,
+      -18,
+      9
+     ],
+     "dir": "+y",
+     "r": 2,
+     "len": 30,
+     "c": "fix",
+     "tip": "screw 4 × 30"
+    }
+   ],
+   "step": "s-19",
+   "buy": "Screw 4 × 30 (vent strip)"
   }
  ],
  "cut": {
   "kerf": 4,
   "trim": 0,
   "rotate": false
+ },
+ "play": {
+  "place": "Bijkeuken · laundry corner",
+  "guide": "cupboard-build.html",
+  "plan": "cupboard.html",
+  "storeKey": "kastbouw:done",
+  "tapeStep": 2,
+  "layout": {
+   "origin": [
+    1500,
+    900
+   ],
+   "width": 4800,
+   "gap": 120
+  },
+  "person": [
+   2950,
+   500
+  ],
+  "poses": {
+   "pivot": [
+    0,
+    100,
+    0
+   ],
+   "lying": {
+    "rot": -90,
+    "at": [
+     0,
+     -100,
+     2400
+    ]
+   },
+   "floor": {
+    "rot": 0,
+    "at": [
+     0,
+     -100,
+     2400
+    ]
+   },
+   "legs": {
+    "rot": 0,
+    "at": [
+     0,
+     0,
+     2400
+    ]
+   },
+   "final": {
+    "rot": 0,
+    "at": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "phases": {
+   "A": "Prepare the parts",
+   "B": "Build the carcass (lying on its back)",
+   "C": "Stand it up and fix it",
+   "D": "Fit it out"
+  },
+  "walls": [
+   {
+    "name": "OSB wall (painted)",
+    "plane": "z",
+    "at": 0,
+    "span": [
+     0,
+     2605,
+     0,
+     2465
+    ],
+    "c": "osb"
+   },
+   {
+    "name": "Exterior wall",
+    "plane": "x",
+    "at": 0,
+    "span": [
+     0,
+     3400,
+     0,
+     2465
+    ],
+    "c": "brick"
+   }
+  ],
+  "ceiling": {
+   "y": 2450,
+   "span": [
+    0,
+    2605,
+    0,
+    3400
+   ],
+   "label": "ceiling · lowest point 2450"
+  }
  }
 }

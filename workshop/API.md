@@ -24,13 +24,15 @@ Every item is an axis-aligned box. Its `pos` is the corner nearest the left wall
           walls: { back, left, right, front } },    // true = there's a wall
   stock: [{ id, name, kind: "sheet" | "timber", t, w, l, color, note, price }],
   items: [
-    { id, kind: "piece", name, note, stock, dims: [L, W, T], axes: [axis of L, axis of W, axis of T], pos: [x, y, z] },
-    { id, kind: "box",  name, size: [x, y, z], pos },            // something in the way: a machine, a cupboard
+    { id, kind: "piece", name, note, stock, dims: [L, W, T], axes: [axis of L, axis of W, axis of T], pos: [x, y, z],
+      tape, cutDims: [L, W], up },                                // optional: taped edges, cut bigger to scribe, face up when lying flat
+    { id, kind: "box",  name, size: [x, y, z], pos, from },      // something in the way: a machine, a cupboard (from: the step it appears in)
     { id, kind: "pipe", name, axis: 0 | 1 | 2, dia, len, pos }   // axis 0 = along x, 1 = up, 2 = out
   ],
-  steps: [{ id, title, text, pieces: [item ids] }],  // text: one instruction per line
-  hardware: [{ id, type, … }],                       // hinges, joints, shelf pins, handles, holes: see below
-  cut: { kerf, trim, rotate }                         // saw cut, edge trim, may pieces turn on the sheet
+  steps: [{ id, title, text, pieces: [item ids], play }],  // text: one instruction per line; play: see "The 3D walkthrough"
+  hardware: [{ id, type, … }],                       // hinges, joints, shelf pins, handles, brackets, legs, …: see below
+  cut: { kerf, trim, rotate },                        // saw cut, edge trim, may pieces turn on the sheet
+  play                                                // optional extras for the 3D walkthrough: see below
 }
 ```
 
@@ -40,6 +42,8 @@ How `dims` and `axes` work for a piece:
 - `axes` say which room axis each of those lies along.
 
 For example, a side panel standing up against the back wall, 2300 tall and 610 deep, is `dims: [2300, 610, 18], axes: [1, 2, 0]`. That puts its length up (y), its width out (z) and its thickness along the wall (x). Its size in the room is then x 18, y 2300, z 610.
+
+`cutDims` is for a piece that's cut bigger than it ends up and scribed to fit on site, like a strip against a sloping ceiling: `dims` is its finished size (what the 3D view and the drilling use), `cutDims` the size on the cut sheet.
 
 It's easier to give a size in room axes and let the page work out `dims` and `axes`: `add({ stock, size: [18, 2300, 610], pos })`. The side that matches the stock's thickness becomes T. For timber, the side matching the stock's width becomes W.
 
@@ -57,10 +61,13 @@ Hardware is stored as **rules**. `workshop/hardware.js` works out every hole and
 | `bracket` | `a`, `faceA` (e.g. "-x": the face of A looking towards −x), `b` (a piece, or "wall:back", "wall:left", "wall:right", "floor"), `faceB` (not needed for a wall), `at` (positions along the corner from the left, bottom or front) or `count` 2 + `ends` 100 | Small steel corner brackets in the inside corner between the two faces |
 | `legs` | `pieces` (the boards whose undersides sit on the legs, all at the same height), `x` (from the group's left), `z` (rows from its front; default 80 and depth − 80) | Plates, adjustable legs and feet down to the floor |
 | `clips` | `piece` (the plinth), `legs` (a legs rule id; default the first) | A clip on the back of the plinth at each leg of the nearest row |
+| `fitting` | `piece` (or none: room coordinates), `items` (3D page items, see below, measured from the piece's `pos`), `buy` (shopping-list name), `qty` (default one per item), `until` (step id it comes off again) | Anything else: cover caps, shelf pins, grilles, screws, a temporary bracing plate |
 
-Any rule can also have `step: "<step id>"`, the Workshop step it's fitted in (legs also take `stepLegs`). The 3D build page then shows it from that step; without it, from the step its board goes in.
+**When it happens on the 3D page.** Every hole and fitting has a stage: `drill` (holes), `plate` (hinge plates and their pilots), `door` (hinge cups and arms), `fit` (everything else that's fitted), `legs` (the legs themselves). A rule's `step: "<step id>"` sets all of them; `steps: { drill: "s-6" }` sets one stage. Without either, it shows from the step its board goes in. A joint's `mark` is the step its centres are pencilled. The fridge cupboard uses all of these.
 
 **Edge tape** lives on the piece: `tape: ["W+", "L-"]`. `W±` are the two long edges (the ends of the width axis) and `L±` the two ends. Set it with `update(name, { tape: [...] })` or the checkboxes on the Piece tab. The Cuts tab adds up the metres per tape width (board thickness + 4).
+
+**Cuts.** `workshop/cutting.js` packs the pieces (guillotine cuts on sheets, first fit on planks) and keeps every saw cut, so the Cuts tab lists the order to saw each sheet in: each cut runs right across the part being cut, at a distance from its left or top edge. `node tests/run.mjs` checks the cutting on thousands of random layouts (every piece at its exact size, a saw cut between any two, nothing off the sheet, the cuts end in exactly the drawn pieces) and the fridge cupboard against its written plan.
 
 On a board, positions are measured from the left, from the bottom, and from the front edge. The Cuts tab draws a drilling sheet for every board with holes and adds up the hardware to buy. It also flags two holes that run into each other, such as a confirmat from each face of a board at the same spot.
 
@@ -75,7 +82,7 @@ On a board, positions are measured from the left, from the bottom, and from the 
 | `list()` | Every item: id, name, kind, note, stock, dims, size in room axes, pos |
 | `find(nameOrId)` | One item |
 | `issues()` | `[{ name, problems }]`: overlaps, through a wall, the floor or the ceiling, too long or wide for the stock |
-| `cutList()` | Per wood: what to buy and the pieces grouped by size |
+| `cutList()` | Per wood: what to buy, the pieces grouped by cut size (`scribeTo` when cut bigger), and per sheet the layout and the saw order |
 | `hardware()` | The rules, the hardware to buy, the number of holes, problems |
 | `drilling(nameOrId)` | The drilling list for one board, as text |
 
@@ -113,8 +120,43 @@ workshop.add({ name: "L3", note: "Loose shelf · low", stock: "spaan-wit-18", si
 workshop.issues()   // [] if it fits
 ```
 
+## The 3D walkthrough (`play`)
+
+`builder.html?d=<id>` plays a site design and `builder.html?w=<id>` one from this browser (a newer browser copy of a site design wins there too). `workshop/to-project.js` turns the design into steps: each Workshop step's pieces fly in, its text lines become the instructions (`**word**` is bold; a line starting `Check:` or `Careful:` becomes the check or the warning), and the hardware appears in its stage's step.
+
+A design can add what only the walkthrough needs. Everything is in millimetres and room coordinates; a box is `[x0, x1, y0, y1, z0, z1]`.
+
+```js
+play: {
+  place, guide, plan,          // subtitle, links to the written guide and the plan
+  storeKey,                    // localStorage key for the "done" ticks (shared with a written guide)
+  tapeStep,                    // step where edge tape appears
+  layout: { origin: [x, z], width, gap },   // where loose parts lie flat on the floor
+  person: [x, z],              // where the 1.80 m person stands
+  poses: { pivot: [x, y, z], <name>: { rot, at: [dx, dy, dz] } },
+    // carcass poses: rot = degrees about the x axis through pivot, then moved by at
+  phases: { A: "…" },
+  walls: [{ name, plane: "x"|"z", at, span, c }], ceiling: { y, span, label }   // instead of the room's own
+}
+steps[i].play: {
+  phase, sub, parts: [],       // phase letter, the line under the title, the chips (tools, materials)
+  pose, duration,              // carcass pose from this step on, and how long the move takes (ms)
+  flip: { id: "x-" },          // turn a loose part over for this step
+  view: [x, y, z], focus: [ids] | focusBox: box,   // camera direction and what to frame
+  dims: [{ a, b, off, on, text }],                 // dimension lines (on: part id)
+  note: [[x, y, z, "text"]], arcs: [{ x, c: [y, z], r, a: [deg0, deg1], text, bad }],
+  ceiling: true                // switch the ceiling on from this step
+}
+```
+
+`pose` carries forward until a later step sets another, and `ceiling` stays on once switched on. Everything else is for that step only. A piece's `up` says which face points up when it lies flat before it's used. Dimension lines and notes are in room coordinates, so move them too if you move the pieces they measure.
+
+Fitting items (for the `fitting` rule) use the 3D page's types: box `{ b, c }`, cyl `{ at, dir, r, len, c }`, cap `{ at, dir }`, pin `{ at, dir }`, with `tip` for the hover text; `dir` is "+x", "-y", … and `c` is steel, dark, timber, fix or white.
+
+In the 3D page's console, `builder.go(7)` jumps to step 7, and `builder.parts`, `builder.items` and `builder.camera` are there to poke at.
+
 ## From the design to the other pages
 
-- **Steps tab → Open in 3D build** plays the design on `builder.html?w=<id>`. The conversion is `workshop/to-project.js`.
-- **Export project file** writes a `projects/<id>.js` to keep on the site.
-- `workshop/from-project.js` goes the other way: it turned the fridge cupboard project into `designs/fridge-cupboard.workshop.json`. Run it with `node workshop/from-project.js fridge-cupboard`.
+- **Steps tab → Open in 3D build** plays the design on `builder.html?w=<id>`.
+- To keep a design on the site, save it as `designs/<id>.workshop.json` and add a line to `designs/index.js`. It then shows on the 3D build page's Project menu (`builder.html?d=<id>`) and in the Workshop's File tab.
+- After changing a design file, run `node tests/run.mjs`.

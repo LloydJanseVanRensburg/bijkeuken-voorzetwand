@@ -1,8 +1,9 @@
 // 3D build tool: plays a project's build steps at real size (1 unit = 1 mm).
-// Reads projects/<id>.js (see projects/README.md). three.js from vendor/, nothing else.
+// Plays Workshop designs: the ones kept on the site (designs/, ?d=<id>) and the ones in this browser
+// (?w=<id>), turned into steps by workshop/to-project.js. three.js from vendor/, nothing else.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
-import { PROJECTS } from "../projects/index.js";
+import { DESIGNS } from "../designs/index.js";
 import { toProject } from "../workshop/to-project.js";
 
 const root = document.getElementById("builder");
@@ -15,15 +16,20 @@ const params = new URLSearchParams(location.search);
 // Workshop designs live in this browser; ?w=<design id> turns one into a project on the fly.
 const wsDesigns = (() => { try { return JSON.parse(localStorage.getItem("workshop:designs") || "{}"); } catch (e) { return {}; } })();
 const wsId = params.get("w");
-let entry, P;
+let entry, P, yours = false;
 try {
   if (wsId) {
     if (!wsDesigns[wsId]) throw new Error("that Workshop design isn't in this browser");
     P = toProject(wsDesigns[wsId]);
-    entry = { id: P.id, title: P.title };
+    entry = { id: wsId, title: P.title };
   } else {
-    entry = PROJECTS.find(p => p.id === params.get("p")) || PROJECTS[0];
-    P = (await import(`../projects/${entry.id}.js`)).default;
+    // ?p= is the old address of the same thing
+    entry = DESIGNS.find(d => d.id === (params.get("d") || params.get("p"))) || DESIGNS[0];
+    const res = await fetch(`designs/${entry.id}.workshop.json`, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`designs/${entry.id}.workshop.json: ${res.status}`);
+    const file = await res.json(), mine = wsDesigns[entry.id];
+    yours = !!(mine && mine.updated > file.updated);           // your newer copy from the Workshop wins, as it does there
+    P = toProject(yours ? mine : file);
   }
 } catch (e) {
   root.classList.add("b-fail");
@@ -32,20 +38,20 @@ try {
 }
 document.title = `3D build · ${P.title}`;
 $("#b-title").textContent = P.title;
-$("#b-place").textContent = P.place || "";
+$("#b-place").textContent = (P.place || "") + (yours ? " · your copy from the Workshop" : "");
 const sel = $("#b-proj");
-PROJECTS.forEach(p => sel.add(new Option(p.title, "p:" + p.id, false, !wsId && p.id === entry.id)));
-const wsList = Object.values(wsDesigns).filter(d => (d.items || []).some(i => i.kind === "piece")).sort((a, b) => b.updated - a.updated);
+const site = new Set(DESIGNS.map(d => d.id));
+const g1 = document.createElement("optgroup"); g1.label = "Projects";
+DESIGNS.forEach(d => g1.appendChild(new Option(d.name, "d:" + d.id, false, !wsId && d.id === entry.id)));
+sel.appendChild(g1);
+const wsList = Object.values(wsDesigns).filter(d => !site.has(d.id) && (d.items || []).some(i => i.kind === "piece")).sort((a, b) => b.updated - a.updated);
 if (wsList.length) {
-  const g = document.createElement("optgroup"); g.label = "Workshop designs";
+  const g = document.createElement("optgroup"); g.label = "Your designs (this browser)";
   wsList.forEach(d => g.appendChild(new Option(d.name, "w:" + d.id, false, d.id === wsId)));
   sel.appendChild(g);
 }
-sel.addEventListener("change", () => { const [k, id] = [sel.value.slice(0, 1), sel.value.slice(2)]; location.href = k === "w" ? `?w=${encodeURIComponent(id)}` : `?p=${id}`; });
-if (wsId) {
-  $("#b-links").insertAdjacentHTML("beforeend", `<a href="workshop.html">Edit in the Workshop</a>`);
-  document.querySelectorAll(".sn-sub a[aria-current]").forEach(a => a.removeAttribute("aria-current"));   // not the fridge cupboard
-}
+sel.addEventListener("change", () => { const [k, id] = [sel.value.slice(0, 1), sel.value.slice(2)]; location.href = `?${k}=${encodeURIComponent(id)}`; });
+$("#b-links").insertAdjacentHTML("beforeend", `<a href="workshop.html?${wsId ? "w" : "d"}=${encodeURIComponent(entry.id)}">Edit in the Workshop</a>`);
 const links = $("#b-links");
 if (P.guide) links.insertAdjacentHTML("beforeend", `<a href="${P.guide}">Written guide</a>`);
 if (P.plan) links.insertAdjacentHTML("beforeend", `<a href="${P.plan}">Plan & cut list</a>`);
@@ -478,7 +484,7 @@ function applyStep(n, animate) {
   frameCamera(s, n, finalRig, animate && prev);
   syncNow();
   renderPanel();
-  history.replaceState(null, "", `${wsId ? `?w=${encodeURIComponent(wsId)}` : `?p=${entry.id}`}#${n}`);
+  history.replaceState(null, "", `${wsId ? `?w=${encodeURIComponent(wsId)}` : `?d=${entry.id}`}#${n}`);
 }
 
 function syncNow() {

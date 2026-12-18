@@ -1,8 +1,13 @@
-# Bijkeuken build journal
+# Klusboek
 
-Photo journal and build plans for the bijkeuken: an insulated stud wall, then a fridge cupboard and laundry corner. Served by GitHub Pages.
+Home building projects, planned at real size before anything gets cut: plans, cut lists, photos, a design tool and step-by-step 3D builds. Served by GitHub Pages. No build step: plain HTML, CSS and JavaScript.
 
-- `index.html`: home: the journey, with photos per part and links to the plans
+- `index.html`: home: the projects, and the two tools
+- `tests/run.mjs`: `node tests/run.mjs` checks that cuts are exact and that the fridge cupboard design matches its written plan
+
+## Bijkeuken (the first project)
+
+- `bijkeuken.html`: the project page: the journey, with photos per part, the 3D model of the finished room and links to the plans
 
 **Part 1 · Stud wall**
 - `wall.html`: plan and cut list: frame and OSB layout to scale, Hornbach cut lists, shopping list, connection details, step-by-step build
@@ -15,15 +20,13 @@ Photo journal and build plans for the bijkeuken: an insulated stud wall, then a 
 - `cupboard.html`: plan of the fridge cupboard, worktop, hatch and BOAXEL shelving from the measured sizes, with cut list, sheet plan and shopping list
 - `cupboard-build.html`: step-by-step build guide for the cupboard, flat-pack style: drill maps, assembly order, drawings drawn in the page, and links to background reading
 
-**3D build tool** (for this and later home projects)
-- `builder.html`: plays a project's build steps in 3D at real size (1 unit = 1 mm): parts move from the floor into place, with dimension lines, a snapping tape measure, a 1.80 m person for scale and see-through boards. `builder.html?p=<id>` picks the project.
-- `builder/builder.js`: the tool (three.js)
-- `projects/`: one file per project, listed in `projects/index.js`; `projects/README.md` explains the format. `fridge-cupboard.js` is the first.
+## Tools (for every project)
 
-- `workshop.html` + `workshop/workshop.js`: design freely at real size. Set up a room (sizes, sloped ceiling, walls, blocks and pipes in the way), cut pieces from a wood list (Hornbach sheet and timber sizes), and drag, turn, stack and type exact positions. It flags overlaps, pieces through a wall or the ceiling, and pieces longer than the stock. The Cuts tab packs the pieces onto sheets (guillotine cuts, with the saw kerf) and planks, draws each sheet like a store cut sheet, and says how many to buy, with prices if you fill them in; the big view prints. Hardware (hinges, confirmat joints, shelf-pin rows, handles, corner and wall brackets, legs, plinth clips) and edge tape are added per board on the Piece tab and place themselves; the Cuts tab then shows a drilling sheet per board and the hardware to buy. The Steps tab puts the pieces in a build order (or suggests one from the floor up), previews each step in the view, and opens the design in the 3D build page; it can also export it as a `projects/` file. Designs are kept in the browser and can be exported as `.workshop.json` files.
-- `designs/`: Workshop designs kept on the site, listed in `designs/index.js` and opened with `workshop.html?d=<id>`. `fridge-cupboard.workshop.json` is the fridge cupboard, made from its 3D build project by `workshop/from-project.js`.
-- `workshop/API.md`: how Claude (or any AI) works on a design: edit the file in `designs/`, paste it as text (File → Copy for Claude), or call `window.workshop` in the page.
+- `workshop.html` + `workshop/`: design a build at real size. Set up a room (sizes, sloped ceiling, walls, blocks and pipes in the way), cut pieces from a wood list (Hornbach sheet and timber sizes), and drag, turn, stack and type exact positions. It flags overlaps, pieces through a wall or the ceiling, and pieces too big for the stock. Hardware (hinges, confirmat joints, shelf-pin rows, handles, corner and wall brackets, legs, plinth clips, caps, pins, grilles) and edge tape are added per board and place themselves. The Cuts tab packs the pieces onto sheets and planks (`workshop/cutting.js`), draws each sheet like a store cut sheet with the order to saw it in, shows a drilling sheet per board, and says what to buy. The Steps tab sets the build order.
+- `builder.html` + `builder/builder.js`: walks through a build in 3D at real size (1 unit = 1 mm): parts move from the floor into place, with dimension lines, a snapping tape measure, a 1.80 m person for scale and see-through boards. `builder.html?d=<id>` plays a design from `designs/`, `?w=<id>` one from this browser.
+- `designs/`: the builds kept on the site, one `.workshop.json` file each, listed in `designs/index.js`. Each is the only copy of that build: the Workshop edits it and the 3D page plays it. `fridge-cupboard.workshop.json` is the bijkeuken's fridge cupboard.
+- `workshop/API.md`: the design format, the 3D walkthrough fields, and how Claude (or any AI) works on a design.
 
-**3D model**
-- `model.js`: the 3D model of the planned bijkeuken on the home page (three.js)
+**Shared**
+- `model.js`: the 3D model of the planned bijkeuken on its project page (three.js)
 - `vendor/`: three.js r160 (MIT licence), kept in the repo so the site loads nothing from other servers except Google Fonts
