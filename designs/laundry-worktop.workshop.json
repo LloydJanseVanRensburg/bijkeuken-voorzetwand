@@ -2,7 +2,7 @@
  "format": "workshop/1",
  "id": "laundry-worktop",
  "name": "Worktop and hatch",
- "updated": 1797620858305,
+ "updated": 1798402245745,
  "source": "designs/laundry-worktop.workshop.json",
  "room": {
   "w": 2605,
@@ -111,11 +111,11 @@
    "name": "Spaanplaat wit 18 (offcut)",
    "kind": "sheet",
    "t": 18,
-   "w": 672,
-   "l": 1096,
+   "w": 690,
+   "l": 710,
    "color": "#f2f1ec",
    "saw": false,
-   "note": "The 1096 × 672 offcut of the cupboard's sheet 4: nothing to buy."
+   "note": "The 710 × 690 offcut of the cupboard's sheet 5: nothing to buy."
   }
  ],
  "items": [
@@ -274,7 +274,7 @@
    "pieces": [
     "p-WT"
    ],
-   "text": "Cut **WT** to fit between S3 and the kitchen wall, and put an edge strip on the cut end.\nScrew 3 small brackets to S3 and 3 to the OSB with their tops at 880.\nLay WT on the brackets and the ledge.\nCheck: The washer and dryer slide out underneath (25 clear over the washer).",
+   "text": "Cut **WT** to fit between 2R and the kitchen wall, and put an edge strip on the cut end.\nScrew 3 small brackets to 2R and 3 to the OSB with their tops at 880.\nLay WT on the brackets and the ledge.\nCheck: The washer and dryer slide out underneath (25 clear over the washer).",
    "play": {
     "sub": "918 high (guess)",
     "parts": [
@@ -333,7 +333,7 @@
    "pieces": [
     "p-H"
    ],
-   "text": "Cut **H** from the offcut of sheet 4 and tape all four edges.\nScrew the hinge plates to the side of stud V6 inside the bay, hang H, and set it flush with the OSB.\nFit the small knob.\nCheck: H opens clear of the worktop, and the tap and sockets are easy to reach.",
+   "text": "Cut **H** from the 710 × 690 offcut of the cupboard's sheet 5 and tape all four edges.\nScrew the hinge plates to the side of stud V6 inside the bay, hang H, and set it flush with the OSB.\nFit the small knob.\nCheck: H opens clear of the worktop, and the tap and sockets are easy to reach.",
    "play": {
     "sub": "inside the open bay",
     "parts": [
@@ -356,7 +356,7 @@
  },
  "play": {
   "place": "Bijkeuken · laundry corner",
-  "plan": "cupboard.html",
+  "plan": "bijkeuken.html",
   "storeKey": "build:worktop:done",
   "person": [
    2300,

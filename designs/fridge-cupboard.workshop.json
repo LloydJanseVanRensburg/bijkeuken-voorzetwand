@@ -2,7 +2,7 @@
  "format": "workshop/1",
  "id": "fridge-cupboard",
  "name": "Fridge cupboard",
- "updated": 1798398494277,
+ "updated": 1798401962107,
  "room": {
   "w": 2605,
   "d": 3400,
@@ -220,6 +220,58 @@
    ]
   },
   {
+   "id": "p-W1",
+   "kind": "piece",
+   "name": "W1",
+   "note": "Box 1 (storage) · wall rail, under the top",
+   "stock": "spaan-wit-18",
+   "dims": [
+    558,
+    240,
+    18
+   ],
+   "axes": [
+    0,
+    1,
+    2
+   ],
+   "pos": [
+    68,
+    1358,
+    0
+   ],
+   "tape": [
+    "W-"
+   ],
+   "up": "z+"
+  },
+  {
+   "id": "p-W2",
+   "kind": "piece",
+   "name": "W2",
+   "note": "Box 1 (storage) · wall rail, on the bottom",
+   "stock": "spaan-wit-18",
+   "dims": [
+    558,
+    240,
+    18
+   ],
+   "axes": [
+    0,
+    1,
+    2
+   ],
+   "pos": [
+    68,
+    118,
+    0
+   ],
+   "tape": [
+    "W+"
+   ],
+   "up": "z+"
+  },
+  {
    "id": "p-2L",
    "kind": "piece",
    "name": "2L",
@@ -424,6 +476,32 @@
    ]
   },
   {
+   "id": "p-W3",
+   "kind": "piece",
+   "name": "W3",
+   "note": "Box 3 (top left) · wall rail, under the top",
+   "stock": "spaan-wit-18",
+   "dims": [
+    558,
+    240,
+    18
+   ],
+   "axes": [
+    0,
+    1,
+    2
+   ],
+   "pos": [
+    68,
+    2142,
+    0
+   ],
+   "tape": [
+    "W-"
+   ],
+   "up": "z+"
+  },
+  {
    "id": "p-4L",
    "kind": "piece",
    "name": "4L",
@@ -555,7 +633,7 @@
    "note": "Loose shelf · box 3",
    "stock": "spaan-wit-18",
    "dims": [
-    590,
+    580,
     556,
     18
    ],
@@ -567,7 +645,7 @@
    "pos": [
     69,
     1995,
-    10
+    20
    ],
    "tape": [
     "L+"
@@ -774,7 +852,7 @@
    "stock": "meubelpaneel-wit-18",
    "dims": [
     1290,
-    100,
+    97,
     18
    ],
    "axes": [
@@ -787,7 +865,10 @@
     0,
     560
    ],
-   "up": "z+"
+   "up": "z+",
+   "tape": [
+    "W-"
+   ]
   },
   {
    "id": "p-V",
@@ -867,7 +948,7 @@
   {
    "id": "s-1",
    "title": "Bring the boards home",
-   "text": "Fold the rear bench and lay the passenger seat as flat as it goes. Measure from the closed tailgate to the dashboard: you need **1530 clear, 650 wide**.\nLongest boards at the bottom, flat: 1L, 1R, 2L, 2R, D2, D1. The shorter ones end to end on top. The stack is about 270 high and 150 kg.\nTowels between the boards and anything they touch. Strap the stack so it can't slide forward or into the gear lever.\nCareful: Keep the boards clear of the windscreen, the gear lever and your view of the mirrors.",
+   "text": "Fold the rear bench and lay the passenger seat as flat as it goes. Measure from the closed tailgate to the dashboard: you need **1530 clear, 650 wide**.\nLongest boards at the bottom, flat: 1L, 1R, 2L, 2R, D2, D1. The shorter ones end to end on top. The stack is about 290 high and 155 kg.\nTowels between the boards and anything they touch. Strap the stack so it can't slide forward or into the gear lever.\nCareful: Keep the boards clear of the windscreen, the gear lever and your view of the mirrors.",
    "pieces": [],
    "play": {
     "phase": "A",
@@ -883,7 +964,7 @@
   {
    "id": "s-2",
    "title": "Sort, label and cut the strips",
-   "text": "Measure every piece against the cut list: within 1 is fine. Write its code on masking tape, with an arrow to the **top** on the sides.\nMark the **front edge** of every box piece. On 2B, 2T, 4B and 4T it's a 610 edge: their missing 50 goes at the back, for air.\nCut F1, F2, P and V from the two lengths of meubelpaneel, with a guide clamped on. They're too narrow for the store's saw.\nCheck: Nothing missing: 8 sides, 8 bottoms and tops, AC, L1, L2, 4 doors, F1, F2, P, V.",
+   "text": "Measure every piece against the cut list: within 1 is fine. Write its code on masking tape, with an arrow to the **top** on the sides.\nStand 1B, 1T, 3B, 3T and the rails W1, W2 and W3 next to each other: their 558 has to be **exactly the same**, or the boxes can't be square. Sand or plane a longer one down now.\nMark the **front edge** of every box piece. On 2B, 2T, 4B and 4T it's a 610 edge: their missing 50 goes at the back, for air.\nCut F1, F2, P and V from the two lengths of meubelpaneel, with a guide clamped on. They're too narrow for the store's saw.\nCheck: Nothing missing: 8 sides, 8 bottoms and tops, AC, W1, W2, W3, L1, L2, 4 doors, F1, F2, P, V.",
    "pieces": [],
    "play": {
     "phase": "A",
@@ -898,11 +979,11 @@
   {
    "id": "s-3",
    "title": "Iron on the edge tape",
-   "text": "Lightly sand each edge so it's flat and clean.\nIron slowly (cotton, no steam), then press with a wood block while it cools.\nTrim both faces flush and take the sharp corner off with fine paper.\nCareful: Tape before you drill anything: all the marks are measured from the taped front edge.",
+   "text": "Lightly sand each edge so it's flat and clean.\nIron slowly (cotton, no steam), then press with a wood block while it cools.\nTrim both faces flush and take the sharp corner off with fine paper.\nTape the bottom edge of P too: it stands on the floor of a laundry room, and bare chipboard swells when it gets wet.\nCareful: Tape before you drill anything: all the marks are measured from the taped front edge.",
    "pieces": [],
    "play": {
     "phase": "A",
-    "sub": "about 32 m of 22 mm white tape",
+    "sub": "about 35 m of 20 mm white tape",
     "view": [
      0.55,
      0.45,
@@ -913,7 +994,7 @@
   {
    "id": "s-4",
    "title": "Mark and drill the sides",
-   "text": "Mark the confirmat centres on the **outside** face of every side: 9 from the bottom and the top. Don't drill them yet.\nDrill the shelf-pin rows on the inside faces of 3L, 3R, 4L and 4R: the first hole 216 up, 12 holes every 32, 10 deep.\nScrew the hinge plates inside **1L, 2R, 3L and 4R**, their holes 37 from the front edge.\nCareful: Decide which way the fridge door opens first. If the dryer is in the way, put D2's plates on 2L and D4's on 4L instead.",
+   "text": "Mark the confirmat centres on the **outside** face of every side: 9 from the bottom and the top, and 9 from the back edge for the wall rails. Don't drill them yet.\nDrill the shelf-pin rows on the inside faces of 3L, 3R, 4L and 4R: the first hole 216 up, 12 holes every 32, 10 deep.\nDrill the hinge-plate holes inside **1L, 2R, 3L and 4R**: two per plate, 5 mm wide and 12 deep, 16 above and 16 below the line, 37 from the front edge. Screw the plates on with the screws that sit in them.\nCareful: Decide which way the fridge door opens first. If the dryer is in the way, put D2's plates on 2L and D4's on 4L instead.",
    "pieces": [],
    "play": {
     "phase": "A",
@@ -928,7 +1009,7 @@
   {
    "id": "s-5",
    "title": "Drill the hinge cups in the doors",
-   "text": "Practise one cup on an offcut first.\nDoor face down, jig clamped on: cups 22.5 in from the hinge edge, 100 from each end, and one in the middle (755) of D1 and D2.\nPress each hinge in square and screw it down.",
+   "text": "Test first: drill one cup in an offcut, **21.5** from its edge and 13 deep, and clip that hinge onto a plate on 1L. The offcut should cover the front edge of the side by **15**. More than 2 off? Change the cup distance before you touch a door.\nDoor face down, jig clamped on: every cup 21.5 in from the hinge edge. Up from the door's bottom: D1 at 100, 755 and 1410. D2 at 95, 535, 975 and 1415. D3 and D4 at 100 and 678.\nPress each hinge in square and screw it down.\nCareful: Set the depth stop at 13. The board is 18, so 5 is all that's left under the cup.",
    "pieces": [],
    "play": {
     "phase": "A",
@@ -943,7 +1024,7 @@
   {
    "id": "s-6",
    "title": "Drill the handle holes",
-   "text": "Make a template from an offcut: two holes at the handle spacing (320 and 160), 40 from one edge.\nClamp a scrap block behind the door and drill straight through from the front.\nCheck: D1's handle is under 35 deep: it has to clear the exterior wall.",
+   "text": "Make a template from an offcut: two holes at the handle spacing (320 and 160), 40 from one edge.\nClamp a scrap block behind the door and drill straight through from the front.\nCheck: D1's handle sticks out less than 40. With D1 open at 90° there's about 50 to the exterior wall.",
    "pieces": [],
    "play": {
     "phase": "A",
@@ -958,7 +1039,7 @@
   {
    "id": "s-7",
    "title": "Build the two tall boxes",
-   "text": "Work on blankets, the box lying on its back. The 3D view shows it standing, where it ends up.\nClamp the bottom between the two sides, flush at the front and the end. Drill through the side into the edge and drive 3 confirmats. The same at the top, then the other side.\nBox 2: keep 2B and 2T flush at the front, so the 50 gap is at the back.\nDo the last turn by hand and sink every head flush: the boxes stand tight against each other.",
+   "text": "Work on blankets on a flat floor, the box lying on its **front**: the front edges line up by themselves and you can reach the back. The 3D view shows it standing, where it ends up.\nClamp the bottom between the two sides, flush at the front and the end. Drill 5 mm through the side into the edge, about 43 deep in all. Then widen the hole to 7 mm **in the side only**, and countersink it. A confirmat step drill does this in one go.\nDrive 3 confirmats. The same at the top, then the other side.\nBox 1: clamp the wall rails between the sides, flush with the back edges: W1 against the top, W2 on the bottom. 2 confirmats into each end. They keep the box square, and they're what you screw to the wall.\nBox 2: keep 2B and 2T flush at the front, so the 50 gap is at the back.\nDo the last turn by hand and sink every head flush: the boxes stand tight against each other.",
    "pieces": [
     "p-1L",
     "p-1R",
@@ -967,7 +1048,9 @@
     "p-2L",
     "p-2R",
     "p-2B",
-    "p-2T"
+    "p-2T",
+    "p-W1",
+    "p-W2"
    ],
    "play": {
     "phase": "B",
@@ -982,12 +1065,13 @@
   {
    "id": "s-8",
    "title": "Build the two top boxes",
-   "text": "Box 3 goes together like box 1.\nBox 4: join 4L to 4B and 4T, clamp AC in on a 50 spacer from the back edge, then close it with 4R. 3 confirmats into each end of AC.",
+   "text": "Box 3 goes together like box 1, with one wall rail: W3, against the top.\nBox 4: join 4L to 4B and 4T, clamp AC in on a 50 spacer from the back edge, then close it with 4R. 3 confirmats into each end of AC.",
    "pieces": [
     "p-3L",
     "p-3R",
     "p-3B",
     "p-3T",
+    "p-W3",
     "p-4L",
     "p-4R",
     "p-4B",
@@ -1007,7 +1091,7 @@
   {
    "id": "s-9",
    "title": "Square and brace them",
-   "text": "Measure both diagonals of every box. If one is longer, push that corner in until they match.\nScrew offcuts across the back edges with 4 × 30: two on box 1, two on box 2, one on box 3. AC already keeps box 4 square.\nCheck: Diagonals within 2. There's no back panel, so these keep the boxes square while you lift them.",
+   "text": "Measure both diagonals of every box. If one is longer, push that corner in until they match, and tighten the confirmats again.\nBoxes 1 and 3 stay square on their rails, and box 4 on AC. Box 2 has an open back, so screw two offcuts across its back edges with 4 × 40. Drill 3 mm first.\nCheck: Diagonals within 2. Box 2 keeps its offcuts on until it goes into its place.",
    "pieces": [],
    "play": {
     "phase": "B",
@@ -1022,7 +1106,7 @@
   {
    "id": "s-10",
    "title": "Legs under boxes 1 and 2",
-   "text": "Screw the leg plates to the underside. Box 2 gets an extra pair in the middle, where the fridge stands.\nPush the legs in, then stand each box up. They're low enough to tilt with the legs on.",
+   "text": "Screw the leg plates to the underside. Box 2 gets an extra pair in the middle, where the fridge stands.\nTurn every leg all the way in (100) and push it onto its plate.\nLift each box upright with two people. Don't tip it over its legs or drag it: they're strong downwards, not sideways.",
    "pieces": [],
    "play": {
     "phase": "B",
@@ -1055,7 +1139,7 @@
   {
    "id": "s-12",
    "title": "Set boxes 1 and 2 in place",
-   "text": "Take the braces off. Slide box 1 back to the OSB until F1 touches the exterior wall, then box 2 against it.\nTurn the legs until both undersides are 100 off the floor, the tops are level with each other and the fronts are flush.\nClamp the sides together and join them with 4 screws, 4 × 30, from inside box 1.\nScrew 6 brackets into the OSB: two each on 1L, 1R and 2R.\nCheck: Measure the diagonals once more before the brackets go in.",
+   "text": "Find the highest spot of the floor with the level. Leave the legs there all the way in, and turn the others out until the box is level.\nBox 1 first: slide it back to the OSB until F1 touches the exterior wall. Level it both ways and check that the sides are plumb.\nScrew it to the OSB through its rails with 4 × 40: 4 in W1 and 4 in W2. If there's a gap behind a rail, slip a shim in first, or the screw pulls the box crooked.\nTake the offcuts off box 2 and slide it against box 1. Turn its legs until the tops are level and the fronts flush, and measure its diagonals again.\nClamp 1R and 2L together. From inside box 1, drill four 8 mm holes through both sides: 150 and 1350 up from the bottom of the box, 50 from the front and 100 from the back. Clamp a scrap block on the far side so the white layer doesn't chip.\nPut a sleeve in from one side and an M6 bolt from the other, and tighten the four by hand.\nFix 2R to the OSB with 3 brackets, at 300, 850 and 1450 from the floor, with 4 × 16.\nCheck: Tops level, fronts flush, and box 2's diagonals equal before its brackets go in.",
    "pieces": [],
    "play": {
     "phase": "C",
@@ -1070,11 +1154,11 @@
   {
    "id": "s-13",
    "title": "Lift boxes 3 and 4 on top",
-   "text": "Take the brace off box 3. Lift it onto box 1, slide it back and line up the front. Then box 4 onto box 2.\nScrew each one down through its bottom with 4 screws, 4 × 30. Join 3R to 4L with 4 more.\nScrew 4 brackets into the OSB: two each on 3L and 3R.\nCareful: Hold on to each box until its screws are in, and put nothing in them before that.",
+   "text": "Lift box 3 onto box 1, slide it back and line up the front. Clamp the two together at the front.\nDrill four 8 mm holes down through 3B and 1T: 100 in from the sides, 50 from the front and 100 from the back. Four M6 bolts with their sleeves.\nScrew W3 to the OSB with 4 screws, 4 × 40.\nLift box 4 onto box 2 and bolt 4B to 2T the same way. Leave these four a turn loose.\nClamp 3R and 4L flush at the front and bolt them together with 4 more: 130 and 680 up from the bottom of the box, 50 from the front and 100 from the back. Then tighten everything.\nCareful: Two people for each box, and hold on to it until its bolts are in. Put nothing in them before that.",
    "pieces": [],
    "play": {
     "phase": "C",
-    "sub": "two people",
+    "sub": "two people for each box",
     "view": [
      0.55,
      0.45,
@@ -1123,7 +1207,7 @@
   {
    "id": "s-16",
    "title": "Plinth with its vent",
-   "text": "Cut the vent opening in P, centred 967 from its left end: 500 × 50, or the size of your grille. The grille needs at least 200 cm² open.\nScrew 5 clips to the back of P and press it onto the front legs, its left end against the exterior wall.",
+   "text": "Cut the vent opening in P, centred 967 from its left end: 500 × 50, or the size of your grille. The grille needs at least 200 cm² open.\nScrew 5 clips to the back of P and press it onto the front legs, its left end against the exterior wall. P is 97 high, so it slides under the boxes without jamming.",
    "pieces": [
     "p-P"
    ],
@@ -1140,7 +1224,7 @@
   {
    "id": "s-17",
    "title": "Strip at the ceiling",
-   "text": "Measure the gap to the ceiling at both ends of V and scribe it to fit.\nStand it on box 3, flush with the front, and screw it up through 3T with 2 screws, 4 × 30.\nCareful: Leave the gap over box 4 open: that's where the fridge's warm air leaves.",
+   "text": "Measure the gap to the ceiling at both ends of V and scribe it to fit.\nStand it on box 3, flush with the front, and screw it up through 3T with 2 screws, 4 × 40. Drill 3 mm first, so the edge of V doesn't split.\nCareful: Leave the gap over box 4 open: that's where the fridge's warm air leaves.",
    "pieces": [
     "p-V"
    ],
@@ -1158,7 +1242,7 @@
   {
    "id": "s-18",
    "title": "Fridge in, and finish",
-   "text": "Check the fridge's plug reaches a socket. Two people lift the fridge level onto 2B and slide it in until it's 40 off the wall. It can't be tipped in: tilted, it's taller than the opening.\nPress white caps onto the confirmat heads you can see.\nFit the broom clips and hooks in box 1.\nCheck: Look up behind the fridge with a torch: the 50 gap is open all the way to the ceiling.",
+   "text": "Check the fridge's plug reaches a socket. Two people lift the fridge level onto 2B and slide it in until it's 40 off the wall. It can't be tipped in: tilted, it's taller than the opening.\nPress white caps onto the confirmat heads you can see.\nFit the broom clips and hooks in box 1. W1 is a good solid place for them.\nCheck: Look up behind the fridge with a torch: the 50 gap is open all the way to the ceiling. The fridge's own door opens fully with D2 open.",
    "pieces": [],
    "play": {
     "phase": "D",
@@ -1339,6 +1423,66 @@
    "step": "s-8"
   },
   {
+   "id": "h-54",
+   "type": "joint",
+   "a": "p-1L",
+   "b": "p-W1",
+   "count": 2,
+   "len": 40,
+   "mark": "s-4",
+   "step": "s-7"
+  },
+  {
+   "id": "h-55",
+   "type": "joint",
+   "a": "p-1R",
+   "b": "p-W1",
+   "count": 2,
+   "len": 40,
+   "mark": "s-4",
+   "step": "s-7"
+  },
+  {
+   "id": "h-56",
+   "type": "joint",
+   "a": "p-1L",
+   "b": "p-W2",
+   "count": 2,
+   "len": 40,
+   "mark": "s-4",
+   "step": "s-7"
+  },
+  {
+   "id": "h-57",
+   "type": "joint",
+   "a": "p-1R",
+   "b": "p-W2",
+   "count": 2,
+   "len": 40,
+   "mark": "s-4",
+   "step": "s-7"
+  },
+  {
+   "id": "h-58",
+   "type": "joint",
+   "a": "p-3L",
+   "b": "p-W3",
+   "count": 2,
+   "len": 40,
+   "mark": "s-4",
+   "step": "s-8"
+  },
+  {
+   "id": "h-59",
+   "type": "joint",
+   "a": "p-3R",
+   "b": "p-W3",
+   "count": 2,
+   "len": 40,
+   "mark": "s-4",
+   "step": "s-8"
+  },
+  {
    "id": "h-19",
    "type": "pins",
    "piece": "p-3L",
@@ -1394,7 +1538,10 @@
    "steps": {
     "plate": "s-4",
     "door": "s-5"
-   }
+   },
+   "cupIn": 21.5,
+   "plateD": 5,
+   "plateDepth": 12
   },
   {
    "id": "h-24",
@@ -1404,7 +1551,12 @@
    "steps": {
     "plate": "s-4",
     "door": "s-5"
-   }
+   },
+   "cupIn": 21.5,
+   "plateD": 5,
+   "plateDepth": 12,
+   "count": 4,
+   "ends": 95
   },
   {
    "id": "h-25",
@@ -1414,7 +1566,10 @@
    "steps": {
     "plate": "s-4",
     "door": "s-5"
-   }
+   },
+   "cupIn": 21.5,
+   "plateD": 5,
+   "plateDepth": 12
   },
   {
    "id": "h-26",
@@ -1424,7 +1579,10 @@
    "steps": {
     "plate": "s-4",
     "door": "s-5"
-   }
+   },
+   "cupIn": 21.5,
+   "plateD": 5,
+   "plateDepth": 12
   },
   {
    "id": "h-27",
@@ -1501,30 +1659,6 @@
    "step": "s-11"
   },
   {
-   "id": "h-33",
-   "type": "bracket",
-   "a": "p-1L",
-   "faceA": "+x",
-   "b": "wall:back",
-   "at": [
-    300,
-    1090
-   ],
-   "step": "s-12"
-  },
-  {
-   "id": "h-34",
-   "type": "bracket",
-   "a": "p-1R",
-   "faceA": "-x",
-   "b": "wall:back",
-   "at": [
-    300,
-    1090
-   ],
-   "step": "s-12"
-  },
-  {
    "id": "h-35",
    "type": "bracket",
    "a": "p-2R",
@@ -1532,33 +1666,11 @@
    "b": "wall:back",
    "at": [
     200,
-    1090
+    750,
+    1350
    ],
-   "step": "s-12"
-  },
-  {
-   "id": "h-36",
-   "type": "bracket",
-   "a": "p-3L",
-   "faceA": "+x",
-   "b": "wall:back",
-   "at": [
-    204,
-    600
-   ],
-   "step": "s-13"
-  },
-  {
-   "id": "h-37",
-   "type": "bracket",
-   "a": "p-3R",
-   "faceA": "-x",
-   "b": "wall:back",
-   "at": [
-    204,
-    600
-   ],
-   "step": "s-13"
+   "step": "s-12",
+   "screw": "Spaanplaat screw 4 × 16"
   },
   {
    "id": "h-38",
@@ -1603,23 +1715,75 @@
       560
      ],
      "dir": "+x",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      -2,
+      150,
+      560
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      36,
+      150,
+      560
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     },
     {
      "type": "cyl",
      "at": [
       0,
       150,
-      60
+      100
      ],
      "dir": "+x",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      -2,
+      150,
+      100
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      36,
+      150,
+      100
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     },
     {
      "type": "cyl",
@@ -1629,27 +1793,80 @@
       560
      ],
      "dir": "+x",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      -2,
+      1350,
+      560
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      36,
+      1350,
+      560
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     },
     {
      "type": "cyl",
      "at": [
       0,
       1350,
-      60
+      100
      ],
      "dir": "+x",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      -2,
+      1350,
+      100
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      36,
+      1350,
+      100
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     }
    ],
    "step": "s-12",
-   "buy": "Screw 4 × 30 (box to box)"
+   "buy": "Connector bolt M6 with sleeve (box to box)",
+   "qty": 4
   },
   {
    "id": "h-41",
@@ -1664,23 +1881,75 @@
       560
      ],
      "dir": "+x",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      -2,
+      130,
+      560
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      36,
+      130,
+      560
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     },
     {
      "type": "cyl",
      "at": [
       0,
       130,
-      60
+      100
      ],
      "dir": "+x",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      -2,
+      130,
+      100
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      36,
+      130,
+      100
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     },
     {
      "type": "cyl",
@@ -1690,27 +1959,80 @@
       560
      ],
      "dir": "+x",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      -2,
+      680,
+      560
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      36,
+      680,
+      560
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     },
     {
      "type": "cyl",
      "at": [
       0,
       680,
-      60
+      100
      ],
      "dir": "+x",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      -2,
+      680,
+      100
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      36,
+      680,
+      100
+     ],
+     "dir": "+x",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     }
    ],
    "step": "s-13",
-   "buy": "Screw 4 × 30 (box to box)"
+   "buy": "Connector bolt M6 with sleeve (box to box)",
+   "qty": 4
   },
   {
    "id": "h-42",
@@ -1725,10 +2047,36 @@
       560
      ],
      "dir": "-y",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      100,
+      20,
+      560
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      100,
+      -18,
+      560
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     },
     {
      "type": "cyl",
@@ -1738,40 +2086,119 @@
       560
      ],
      "dir": "-y",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      458,
+      20,
+      560
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      458,
+      -18,
+      560
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     },
     {
      "type": "cyl",
      "at": [
       100,
       18,
-      60
+      100
      ],
      "dir": "-y",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      100,
+      20,
+      100
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      100,
+      -18,
+      100
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     },
     {
      "type": "cyl",
      "at": [
       458,
       18,
-      60
+      100
      ],
      "dir": "-y",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      458,
+      20,
+      100
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      458,
+      -18,
+      100
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     }
    ],
    "step": "s-13",
-   "buy": "Screw 4 × 30 (box to box)"
+   "buy": "Connector bolt M6 with sleeve (box to box)",
+   "qty": 4
   },
   {
    "id": "h-43",
@@ -1786,10 +2213,36 @@
       510
      ],
      "dir": "-y",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      100,
+      20,
+      510
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      100,
+      -18,
+      510
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     },
     {
      "type": "cyl",
@@ -1799,40 +2252,119 @@
       510
      ],
      "dir": "-y",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      510,
+      20,
+      510
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      510,
+      -18,
+      510
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     },
     {
      "type": "cyl",
      "at": [
       100,
       18,
-      60
+      50
      ],
      "dir": "-y",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      100,
+      20,
+      50
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      100,
+      -18,
+      50
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     },
     {
      "type": "cyl",
      "at": [
       510,
       18,
-      60
+      50
      ],
      "dir": "-y",
-     "r": 2,
-     "len": 30,
-     "c": "fix",
-     "tip": "screw 4 × 30"
+     "r": 4,
+     "len": 36,
+     "c": "steel",
+     "tip": "connector bolt M6"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      510,
+      20,
+      50
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt head"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      510,
+      -18,
+      50
+     ],
+     "dir": "-y",
+     "r": 8,
+     "len": 2,
+     "c": "white",
+     "tip": "connector bolt sleeve"
     }
    ],
    "step": "s-13",
-   "buy": "Screw 4 × 30 (box to box)"
+   "buy": "Connector bolt M6 with sleeve (box to box)",
+   "qty": 4
   },
   {
    "id": "h-44",
@@ -1848,9 +2380,9 @@
      ],
      "dir": "+y",
      "r": 2,
-     "len": 30,
+     "len": 40,
      "c": "fix",
-     "tip": "screw 4 × 30"
+     "tip": "screw 4 × 40"
     },
     {
      "type": "cyl",
@@ -1861,13 +2393,13 @@
      ],
      "dir": "+y",
      "r": 2,
-     "len": 30,
+     "len": 40,
      "c": "fix",
-     "tip": "screw 4 × 30"
+     "tip": "screw 4 × 40"
     }
    ],
    "step": "s-17",
-   "buy": "Screw 4 × 30 (ceiling strip)"
+   "buy": "Screw 4 × 40 (ceiling strip)"
   },
   {
    "id": "h-45",
@@ -2159,32 +2691,6 @@
     {
      "type": "box",
      "b": [
-      50,
-      644,
-      200,
-      392,
-      -18,
-      0
-     ],
-     "c": "timber",
-     "tip": "temporary bracing plate (offcut)"
-    },
-    {
-     "type": "box",
-     "b": [
-      50,
-      644,
-      1350,
-      1542,
-      -18,
-      0
-     ],
-     "c": "timber",
-     "tip": "temporary bracing plate (offcut)"
-    },
-    {
-     "type": "box",
-     "b": [
       649,
       1285,
       200,
@@ -2213,32 +2719,194 @@
    "until": "s-12"
   },
   {
-   "id": "h-53",
+   "id": "h-60",
    "type": "fitting",
+   "piece": "p-W1",
    "items": [
     {
-     "type": "box",
-     "b": [
-      50,
-      644,
-      1950,
-      2154,
-      -18,
-      0
+     "type": "cyl",
+     "at": [
+      60,
+      60,
+      18
      ],
-     "c": "timber",
-     "tip": "temporary bracing plate (offcut)"
+     "dir": "-z",
+     "r": 2,
+     "len": 40,
+     "c": "fix",
+     "tip": "screw 4 × 40 into the OSB"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      498,
+      60,
+      18
+     ],
+     "dir": "-z",
+     "r": 2,
+     "len": 40,
+     "c": "fix",
+     "tip": "screw 4 × 40 into the OSB"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      60,
+      180,
+      18
+     ],
+     "dir": "-z",
+     "r": 2,
+     "len": 40,
+     "c": "fix",
+     "tip": "screw 4 × 40 into the OSB"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      498,
+      180,
+      18
+     ],
+     "dir": "-z",
+     "r": 2,
+     "len": 40,
+     "c": "fix",
+     "tip": "screw 4 × 40 into the OSB"
     }
    ],
-   "step": "s-9",
-   "until": "s-13"
+   "step": "s-12",
+   "buy": "Screw 4 × 40 (rail to the wall)"
+  },
+  {
+   "id": "h-61",
+   "type": "fitting",
+   "piece": "p-W2",
+   "items": [
+    {
+     "type": "cyl",
+     "at": [
+      60,
+      60,
+      18
+     ],
+     "dir": "-z",
+     "r": 2,
+     "len": 40,
+     "c": "fix",
+     "tip": "screw 4 × 40 into the OSB"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      498,
+      60,
+      18
+     ],
+     "dir": "-z",
+     "r": 2,
+     "len": 40,
+     "c": "fix",
+     "tip": "screw 4 × 40 into the OSB"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      60,
+      180,
+      18
+     ],
+     "dir": "-z",
+     "r": 2,
+     "len": 40,
+     "c": "fix",
+     "tip": "screw 4 × 40 into the OSB"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      498,
+      180,
+      18
+     ],
+     "dir": "-z",
+     "r": 2,
+     "len": 40,
+     "c": "fix",
+     "tip": "screw 4 × 40 into the OSB"
+    }
+   ],
+   "step": "s-12",
+   "buy": "Screw 4 × 40 (rail to the wall)"
+  },
+  {
+   "id": "h-62",
+   "type": "fitting",
+   "piece": "p-W3",
+   "items": [
+    {
+     "type": "cyl",
+     "at": [
+      60,
+      60,
+      18
+     ],
+     "dir": "-z",
+     "r": 2,
+     "len": 40,
+     "c": "fix",
+     "tip": "screw 4 × 40 into the OSB"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      498,
+      60,
+      18
+     ],
+     "dir": "-z",
+     "r": 2,
+     "len": 40,
+     "c": "fix",
+     "tip": "screw 4 × 40 into the OSB"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      60,
+      180,
+      18
+     ],
+     "dir": "-z",
+     "r": 2,
+     "len": 40,
+     "c": "fix",
+     "tip": "screw 4 × 40 into the OSB"
+    },
+    {
+     "type": "cyl",
+     "at": [
+      498,
+      180,
+      18
+     ],
+     "dir": "-z",
+     "r": 2,
+     "len": 40,
+     "c": "fix",
+     "tip": "screw 4 × 40 into the OSB"
+    }
+   ],
+   "step": "s-13",
+   "buy": "Screw 4 × 40 (rail to the wall)"
   }
  ],
  "cut": {
   "kerf": 4,
   "trim": 0,
   "rotate": false,
-  "note": "Please keep the offcuts for me: the 1272 × 690 from sheet 5 is for a hatch, the strips from sheets 1 to 3 for bracing."
+  "note": "Please keep the offcuts for me: the 636 long strips are for bracing, the rest for test holes."
  },
  "play": {
   "place": "Bijkeuken · laundry corner",

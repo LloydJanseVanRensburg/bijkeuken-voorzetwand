@@ -27,7 +27,7 @@ export const hingeCount = len => len <= 1000 ? 2 : len <= 1600 ? 3 : len <= 2200
 
 // defaults per rule type; a rule only stores what differs
 export const DEFAULTS = {
-  hinge: { count: 0, ends: 100, cupIn: 22.5, plateBack: 37 },
+  hinge: { count: 0, ends: 100, cupIn: 22.5, plateBack: 37, plateD: 2.5, plateDepth: 10 },
   joint: { ends: 50, gap: 300, count: 0, len: 50 },
   pins: { face: "+", from: 0, count: 12, pitch: 32, rows: [37], d: 5, depth: 10 },
   handle: { edge: "right", in: 40, from: 0, c2c: 160 },
@@ -63,7 +63,7 @@ function hinge(r, get) {
   ys.forEach(y => {
     const P = (vals) => { const p = [0, 0, 0]; Object.entries(vals).forEach(([a, v]) => { p[a] = v; }); return p; };
     out.holes.push({ on: door.id, at: P({ [tS]: cup, [u]: y, [tD]: back }), dir: dirS(tD, into), d: 35, depth: 13, what: "hinge cup", rule: r.id, stage: "door" });
-    [-16, 16].forEach(dy => out.holes.push({ on: side.id, at: P({ [tS]: face, [u]: y + dy, [tD]: plate }), dir: dirS(tS, -fs), d: 2.5, depth: 10, what: "pilot for a hinge-plate screw", rule: r.id, stage: "plate" }));
+    [-16, 16].forEach(dy => out.holes.push({ on: side.id, at: P({ [tS]: face, [u]: y + dy, [tD]: plate }), dir: dirS(tS, -fs), d: r.plateD, depth: r.plateDepth, what: "pilot for a hinge-plate screw", rule: r.id, stage: "plate" }));
     const R = (a, b, c) => { const q = []; q[tS] = a; q[u] = b; q[tD] = c; return B(q); };
     const pf = face + fs * 10;                                     // the plate's outer face
     out.fittings.push({ type: "cyl", on: door.id, at: P({ [tS]: cup, [u]: y, [tD]: back }), dir: dirS(tD, -into), r: 18, len: 2, c: "steel", tip: "hinge cup, Ø35", stage: "door" });
@@ -72,7 +72,7 @@ function hinge(r, get) {
     out.fittings.push({ type: "box", on: door.id, b: R(rng(Math.min(cup, pf) - 8, Math.max(cup, pf) + 8), [y - 8, y + 8], rng(back - into * 12, back - into * 2)), c: "steel", tip: "hinge", stage: "door" });
   });
   out.parts["Hinge, cup Ø35, with mounting plate"] = n;
-  out.parts["Spaanplaat screw 4 × 16 (hinges)"] = n * 4;
+  out.parts["Spaanplaat screw 4 × 16 (hinges)"] = n * (r.plateD >= 5 ? 2 : 4);   // plates for Ø5 holes come with their own screws
   return out;
 }
 
@@ -185,7 +185,7 @@ function bracket(r, get, ctx) {
   });
   out.parts["Corner bracket, small steel (~30 × 30)"] = at.length;
   out.parts["Spaanplaat screw 4 × 16"] = (wall ? 1 : 2) * at.length;
-  if (wall) out.parts["Screw 4 × 30 (into the wall)"] = at.length;
+  if (wall) { const s = r.screw || "Screw 4 × 30 (into the wall)"; out.parts[s] = (out.parts[s] || 0) + at.length; }
   return out;
 }
 

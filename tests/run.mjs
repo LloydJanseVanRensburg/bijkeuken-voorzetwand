@@ -150,10 +150,8 @@ const bounds = it => { const s = sizeOf(it); return [0, 1, 2].map(a => [it.pos[a
 // every cut size in the plan's cut list (cupboard.html) is the size the Workshop cuts
 const html = fs.readFileSync(new URL("cupboard.html", root), "utf8");
 const rows = [...html.matchAll(/<tr><td class="code">([A-Z0-9]+)<\/td><td class="num mono">(\d+) × (\d+)<\/td><td class="num mono">(\d+)<\/td>/g)].map(m => ({ code: m[1], a: +m[2], b: +m[3], qty: +m[4] }));
-check(rows.length === 28, `read the plan's cut list (${rows.length} rows)`);
-const notHere = new Set(["H"]);                                   // the hatch belongs to the worktop job
+check(rows.length === 30, `read the plan's cut list (${rows.length} rows)`);
 rows.forEach(r => {
-  if (notHere.has(r.code)) return;
   const ps = pieces.filter(p => p.name === r.code);
   check(ps.length === r.qty, `plan: ${r.qty}× ${r.code}, design has ${ps.length}`);
   ps.forEach(p => {
@@ -164,9 +162,9 @@ rows.forEach(r => {
 });
 check(pieces.every(p => rows.some(r => r.code === p.name)), "every piece in the design is on the plan's cut list");
 
-// the plan's heights and widths (cupboard.html): plinth 0–100, tall boxes 100–1616, top boxes 1616–2400, 1290 wide
+// the plan's heights and widths (cupboard.html): plinth 0–97, tall boxes 100–1616, top boxes 1616–2400, 1290 wide
 const d = n => bounds(byName[n]);
-check(d("P")[1][0] === 0 && d("P")[1][1] === 100 && d("P")[0][0] === 0 && d("P")[0][1] === 1290, "plinth 0–100, from the wall to the end of the boxes");
+check(d("P")[1][0] === 0 && d("P")[1][1] === 97 && d("P")[0][0] === 0 && d("P")[0][1] === 1290, "plinth 0–97, 3 under the boxes, from the wall to the end of the boxes");
 [["1", 50, 644, 100, 1616, 0], ["2", 644, 1290, 100, 1616, 50], ["3", 50, 644, 1616, 2400, 0], ["4", 644, 1290, 1616, 2400, 50]].forEach(([b, x0, x1, y0, y1, back]) => {
   const L = d(b + "L"), R = d(b + "R"), B = d(b + "B"), T = d(b + "T");
   check(L[0][0] === x0 && R[0][1] === x1 && [L, R].every(s => s[1][0] === y0 && s[1][1] === y1), `box ${b}: ${x0}–${x1} wide, ${y0}–${y1} high`);
@@ -174,6 +172,14 @@ check(d("P")[1][0] === 0 && d("P")[1][1] === 100 && d("P")[0][0] === 0 && d("P")
 });
 check(d("2T")[1][0] - d("2B")[1][1] === 1480 && d("2R")[0][0] - d("2L")[0][1] === 610, "fridge niche 610 × 1480");
 check(d("AC")[2][0] === 50 && d("AC")[1][0] === d("4B")[1][1] && d("AC")[1][1] === d("4T")[1][0], "AC 50 off the wall, between 4B and 4T");
+// the wall rails: between the sides, against the OSB, W1 and W3 right under the top, W2 on the bottom, and L1 clears W3 at every height
+[["W1", "1", "T"], ["W2", "1", "B"], ["W3", "3", "T"]].forEach(([w, b, e]) => {
+  const q = d(w), E = d(b + e);
+  check(q[0][0] === d(b + "L")[0][1] && q[0][1] === d(b + "R")[0][0] && q[2][0] === 0 && q[2][1] === 18, `${w} fits between the sides of box ${b}, against the wall`);
+  check(e === "T" ? q[1][1] === E[1][0] : q[1][0] === E[1][1], `${w} touches ${b + e}`);
+  check(byName[w].dims[0] === cutSize(byName[b + e])[1], `${w} is exactly as long as ${b + e} is wide, so the box is square`);
+});
+check(d("L1")[2][0] >= d("W3")[2][1], "L1 passes in front of W3");
 check(d("F1")[0][0] === 0 && d("F1")[0][1] === 50 && d("F2")[1][0] === d("F1")[1][1], "fillers 0–50 against the exterior wall, one on the other");
 check(d("V")[0][1] === 644, "the ceiling strip leaves the gap over box 4 open for air");
 // everything fits the car, and the store's saw takes every piece it has to cut (500 × 230 is its smallest)
@@ -188,6 +194,11 @@ check(d("D1")[1][0] === 103 && d("D3")[1][1] === 2397, "doors 3 in from the bott
 for (let i = 0; i < pieces.length; i++) for (let j = i + 1; j < pieces.length; j++) {
   const a = bounds(pieces[i]), b = bounds(pieces[j]);
   check(![0, 1, 2].every(k => a[k][0] < b[k][1] - 0.5 && b[k][0] < a[k][1] - 0.5), `${pieces[i].name} overlaps ${pieces[j].name}`);
+}
+// the shopping list's prices add up to its total
+{
+  const list = html.slice(html.indexOf("Everything to buy"), html.indexOf(">Measured<")), eur = [...list.matchAll(/class="price">€([\d.]+)</g)].map(m => +m[1]), total = +list.match(/Total €([\d.]+)/)[1];
+  check(eur.length === 22 && Math.abs(eur.reduce((a, b) => a + b, 0) - total) < 0.005, `shopping list: ${eur.length} articles, ${eur.reduce((a, b) => a + b, 0).toFixed(2)} against ${total}`);
 }
 // buying: 5 sheets of spaanplaat and 1 meubelpaneel (cupboard.html shopping list), and the layouts are valid
 ["spaan-wit-18", "meubelpaneel-wit-18"].forEach((id, k) => {
@@ -210,22 +221,39 @@ proj.parts.forEach(p => {
 const H = hardwareOf(D);
 check(!H.problems.length, "no hardware problems: " + H.problems.join("; "));
 const parts = H.parts;
-check(parts["Confirmat 7 × 40"] === 54, "54 confirmats, 7 × 40");
-check(parts["Hinge, cup Ø35, with mounting plate"] === 10, "10 hinges");
+check(parts["Confirmat 7 × 40"] === 66, "66 confirmats, 7 × 40");
+check(parts["Hinge, cup Ø35, with mounting plate"] === 11, "11 hinges");
 check(parts["Adjustable cabinet leg, 100 mm"] === 10 && parts["Plinth clip"] === 5, "10 legs and 5 plinth clips");
-check(parts["Corner bracket, small steel (~30 × 30)"] === 14, "14 corner brackets in the cupboard (24 bought: 6 more for the worktop, 4 spare)");
-check(parts["Screw 4 × 30 (box to box)"] === 16, "16 screws between the boxes");
+check(parts["Corner bracket, small steel (~30 × 30)"] === 7, "7 corner brackets: 4 for the fillers, 3 on 2R");
+check(parts["Connector bolt M6 with sleeve (box to box)"] === 16, "16 connector bolts between the boxes");
+check(parts["Screw 4 × 40 (rail to the wall)"] === 12 && parts["Screw 4 × 40 (ceiling strip)"] === 2, "12 screws through the rails into the OSB, 2 into V");
+// the bolts: right through exactly two boards, 40 or more from every board edge, clear of every other hole
+const shafts = H.fittings.filter(f => f.tip === "connector bolt M6");
+check(shafts.length === 16, "16 bolt shafts");
+shafts.forEach(f => {
+  const k = "xyz".indexOf(f.dir[1]), a = f.at[k], e = a + (f.dir[0] === "+" ? f.len : -f.len), lo = Math.min(a, e), hi = Math.max(a, e), o = [0, 1, 2].filter(i => i !== k);
+  const through = pieces.filter(p => { const b = bounds(p); return b[k][0] >= lo && b[k][1] <= hi && o.every(i => f.at[i] - b[i][0] >= 40 && b[i][1] - f.at[i] >= 40); });
+  check(through.length === 2, `bolt at ${f.at}: goes through ${through.map(p => p.name).join(" and ")}, 40 or more from their edges`);
+  check(!pieces.some(p => !through.includes(p) && bounds(p).every((r, i) => i === k ? r[0] < hi + 10 && r[1] > lo - 10 : r[0] < f.at[i] + 10 && r[1] > f.at[i] - 10)), `bolt at ${f.at}: nothing in the way of its head`);
+  H.holes.filter(h => through.some(p => p.id === h.on)).forEach(h => {                          // both are straight along an axis: compare their boxes
+    const m = "xyz".indexOf(h.dir[1]), h1 = h.at[m] + (h.dir[0] === "+" ? h.depth : -h.depth);
+    const gap = i => { const A = i === k ? [lo, hi] : [f.at[i] - 4, f.at[i] + 4], Bh = i === m ? [Math.min(h.at[m], h1), Math.max(h.at[m], h1)] : [h.at[i] - h.d / 2, h.at[i] + h.d / 2]; return Math.max(A[0] - Bh[1], Bh[0] - A[1]); };
+    check(Math.max(gap(0), gap(1), gap(2)) >= 8, `bolt at ${f.at}: 8 or more from the ${h.what.split(":")[0]} hole at ${h.at}`);
+  });
+});
 check(parts["Confirmat cover cap, white"] === 15 && parts["Shelf pin 5 mm"] === 8, "15 cover caps and 8 shelf pins");
 const cups = n => H.holes.filter(h => h.on === byName[n].id && h.what === "hinge cup");
 check(JSON.stringify(cups("D1").map(h => h.at[1])) === "[203,858,1513]", "D1 hinges 100 from each end and in the middle");
-check(cups("D1").every(h => near(h.at[0], 53 + 22.5)) && cups("D2").every(h => near(h.at[0], 1287 - 22.5)), "cups 22.5 in from the hinge edge");
+check(["D1", "D3"].every(n => cups(n).every(h => near(h.at[0], 53 + 21.5))) && ["D2", "D4"].every(n => cups(n).every(h => near(h.at[0], 1287 - 21.5))), "cups 21.5 in from the hinge edge (Hettich Sensys leaflet)");
+check(JSON.stringify(cups("D2").map(h => h.at[1])) === "[198,638,1078,1518]" && cups("D3").length === 2 && cups("D4").length === 2, "D2 has four hinges, D3 and D4 two each");
+check(H.fittings.filter(f => f.tip === "hinge mounting plate").every(f => ["L1", "L2"].every(n => { const b = d(n); return !(f.b[0] < b[0][1] && f.b[1] > b[0][0] && f.b[2] < b[1][1] && f.b[3] > b[1][0] && f.b[4] < b[2][1] && f.b[5] > b[2][0]); })), "no hinge plate where a shelf sits");
 check(H.holes.filter(h => h.what.startsWith("pilot for a hinge-plate")).every(h => h.at[2] === 610 - 37), "hinge plates 37 back from the front edge");
 const pins = H.holes.filter(h => h.on === byName["3L"].id && h.what === "shelf-pin hole").map(h => h.at[1]);
 check(Math.min(...pins) === 1616 + 216 && pins.length === 24, "3L's shelf-pin rows start 216 above the bottom of the side, 12 per row");
 const legs = [...new Set(H.fittings.filter(f => f.tip === "adjustable leg").map(f => f.at[0]))].sort((a, b) => a - b);
 check(JSON.stringify(legs) === "[80,604,684,967,1260]", "legs under both sides of each tall box, and in the middle under the fridge");
 const tapeM = Object.values(H.tape || {}).reduce((a, b) => a + b, 0) / 1000;
-check(tapeM > 31 && tapeM < 32, `edge tape ${tapeM.toFixed(1)} m (plan: about 33 m with the hatch)`);
+check(tapeM > 34 && tapeM < 35, `edge tape ${tapeM.toFixed(1)} m (plan: about 35 m, 40 m bought)`);
 
 // ---------------- 6. the 3D walkthrough: every step and fitting where the written guide has it ----------------
 check(proj.steps.length === 18 && Object.keys(proj.phases).join("") === "ABCD", "18 steps in phases A–D");
@@ -233,12 +261,13 @@ const guide = fs.readFileSync(new URL("cupboard-build.html", root), "utf8");
 D.steps.forEach((s, i) => check(guide.includes(`t: ${JSON.stringify(s.title)}`), `step ${i + 1} "${s.title}" is in the written guide`));
 pieces.forEach(p => check(guide.includes(`"${p.name}": [${bounds(p).flat().join(", ")}]`), `${p.name} is drawn at its real place in the written guide`));
 const at = (tip, step) => proj.items.filter(i => i.tip === tip && i.step === step).length;
-check(at("hinge mounting plate", 4) === 10 && at("hinge cup, Ø35", 5) === 10, "hinge plates go on in step 4, cups in step 5");
+check(at("hinge mounting plate", 4) === 11 && at("hinge cup, Ø35", 5) === 11, "hinge plates go on in step 4, cups in step 5");
 check(at("adjustable leg", 10) === 10 && at("plinth clip", 16) === 5, "legs in step 10, plinth clips in step 16");
-check(at("wall bracket", 12) === 12 && at("wall bracket", 13) === 8, "wall brackets in steps 12 and 13");
-check(at("screw 4 × 30", 12) === 4 && at("screw 4 × 30", 13) === 12, "the boxes are joined in steps 12 and 13");
-check(proj.items.filter(i => i.tip?.startsWith("temporary bracing") && i.step === 9 && [12, 13].includes(i.until)).length === 5, "5 braces on in step 9, off before each box goes in");
-check(proj.items.filter(i => i.type === "confirmat" && i.mark === 4).length === 54, "every confirmat marked in step 4");
+check(at("wall bracket", 12) === 6 && at("wall bracket", 13) === 0, "3 wall brackets on 2R in step 12");
+check(at("screw 4 × 40 into the OSB", 12) === 8 && at("screw 4 × 40 into the OSB", 13) === 4, "the rails are screwed to the wall in steps 12 and 13");
+check(at("connector bolt M6", 12) === 4 && at("connector bolt M6", 13) === 12, "the boxes are bolted together in steps 12 and 13");
+check(proj.items.filter(i => i.tip?.startsWith("temporary bracing") && i.step === 9 && i.until === 12).length === 2, "2 offcuts on box 2 in step 9, off in step 12");
+check(proj.items.filter(i => i.type === "confirmat" && i.mark === 4).length === 66, "every confirmat marked in step 4");
 check(proj.storeKey === "kastbouw4:done" && guide.includes('"kastbouw4:"'), "the done ticks are shared with the written guide");
 check(proj.steps.every(s => s.title && s.do?.length), "every step has a title and instructions");
 

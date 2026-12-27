@@ -17,7 +17,7 @@ Home building projects, planned at real size before anything gets cut: plans, cu
 - `pipes.html`: how the frame clears the water pipe along the floor
 
 **Part 2 · Laundry corner**
-- `cupboard.html`: plan of the fridge cupboard, worktop, hatch and BOAXEL shelving from the measured sizes, with cut list, sheet plan and shopping list
+- `cupboard.html`: plan of the fridge cupboard from the measured sizes: how it holds together, cut list, sheet plan, the Hornbach shopping list and what to check before anything is cut
 - `cupboard-build.html`: step-by-step build guide for the cupboard, flat-pack style: drill maps, assembly order, drawings drawn in the page, and links to background reading
 
 ## Tools (for every project)
