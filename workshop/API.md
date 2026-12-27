@@ -26,7 +26,7 @@ Every item is an axis-aligned box. Its `pos` is the corner nearest the left wall
           plan: [{ x, z, name, c, hide }, …],       // the floor plan, corners in order: see "The floor plan"
           w, d,                                     // kept by the page: the plan's far corner (max x, max z)
           features: [ … ] },                        // windows, doors, recesses, build-outs: see "The room's walls"
-  stock: [{ id, name, kind: "sheet" | "timber", t, w, l, color, note, price, saw }],   // saw: false = cut at home, left off the saw's list (storeCut: "…" prints one instruction for it on the cut sheet)
+  stock: [{ id, name, kind: "sheet" | "timber", t, w, l, color, note, price, saw, from, code }],   // saw: false = cut at home, left off the saw's list (storeCut: "…" prints one instruction for it on the cut sheet). from: another stock's id = this board is itself cut from that stock, as one piece called `code` (a wide strip from the store, ripped into narrow pieces at home)
   items: [
     { id, kind: "piece", name, note, stock, dims: [L, W, T], axes: [axis of L, axis of W, axis of T], pos: [x, y, z],
       tape, cutDims: [L, W], up },                                // optional: taped edges, cut bigger to scribe, face up when lying flat
@@ -193,7 +193,7 @@ Hardware is stored as **rules**. `workshop/hardware.js` works out every hole and
 
 **Edge tape** lives on the piece: `tape: ["W+", "L-"]`. `W±` are the two long edges (the ends of the width axis) and `L±` the two ends. Set it with `update(name, { tape: [...] })` or the checkboxes on the Piece tab. The Cuts tab adds up the metres per tape width (board thickness + 4).
 
-**Cuts.** `workshop/cutting.js` packs the pieces (guillotine cuts on sheets, first fit on planks) and keeps every saw cut, so the Cuts tab lists the order to saw each sheet in: each cut runs right across the part being cut, at a distance from its left or top edge. `node tests/run.mjs` checks the cutting on thousands of random layouts (every piece at its exact size, a saw cut between any two, nothing off the sheet, the cuts end in exactly the drawn pieces) and the fridge cupboard against its written plan. `cutsheet.html?d=<id>` prints the same plan for the saw desk (layouts, saw order, a pieces checklist), from the same functions.
+**Cuts.** `workshop/cutting.js` packs the pieces (guillotine cuts on sheets, first fit on planks; of two layouts the one with fewer sheets, then fewer cuts) and keeps every saw cut, so the Cuts tab lists the order to saw each sheet in: each cut runs right across the part being cut, at a distance from its left or top edge. `node tests/run.mjs` checks the cutting on thousands of random layouts (every piece at its exact size, a saw cut between any two, nothing off the sheet, the cuts end in exactly the drawn pieces) and the fridge cupboard against its written plan. `cutsheet.html?d=<id>` prints the same plan for the saw desk (layouts, saw order, a pieces checklist), from the same functions.
 
 On a board, positions are measured from the left, from the bottom, and from the front edge. The Cuts tab draws a drilling sheet for every board with holes and adds up the hardware to buy. It also flags two holes that run into each other, such as a confirmat from each face of a board at the same spot.
 

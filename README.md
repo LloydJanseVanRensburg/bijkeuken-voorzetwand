@@ -18,7 +18,7 @@ Home building projects, planned at real size before anything gets cut: plans, cu
 
 **Part 2 · Laundry corner**
 - `cupboard.html`: plan of the fridge cupboard from the measured sizes: how it holds together, cut list, sheet plan, the Hornbach shopping list and what to check before anything is cut
-- `cupboard-build.html`: step-by-step build guide for the cupboard, flat-pack style: drill maps, assembly order, drawings drawn in the page, and links to background reading
+- `cupboard-build.html`: step-by-step build guide for the cupboard, flat-pack style: which drill bit for which hole, drill maps, a small drawing for every action (made with `shots.js`), and links to background reading
 
 ## Tools (for every project)
 

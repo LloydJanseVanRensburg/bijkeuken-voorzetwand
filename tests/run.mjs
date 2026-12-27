@@ -4,7 +4,7 @@
 // written plan (cupboard.html): every cut size, every height, every gap, and where the hardware lands.
 
 import fs from "node:fs";
-import { packSheets, packBars, cutOrder, cutSize, treeLeaves } from "../workshop/cutting.js";
+import { packSheets, packBars, cutOrder, cutSize, treeLeaves, stockPieces } from "../workshop/cutting.js";
 import { hardwareOf } from "../workshop/hardware.js";
 import { toProject } from "../workshop/to-project.js";
 import { sizeOf, boundsOf, r1 } from "../workshop/geom.js";
@@ -200,13 +200,22 @@ for (let i = 0; i < pieces.length; i++) for (let j = i + 1; j < pieces.length; j
   const list = html.slice(html.indexOf("Everything to buy"), html.indexOf(">Measured<")), eur = [...list.matchAll(/class="price">€([\d.]+)</g)].map(m => +m[1]), total = +list.match(/Total €([\d.]+)/)[1];
   check(eur.length === 22 && Math.abs(eur.reduce((a, b) => a + b, 0) - total) < 0.005, `shopping list: ${eur.length} articles, ${eur.reduce((a, b) => a + b, 0).toFixed(2)} against ${total}`);
 }
-// buying: 5 sheets of spaanplaat and 1 meubelpaneel (cupboard.html shopping list), and the layouts are valid
-["spaan-wit-18", "meubelpaneel-wit-18"].forEach((id, k) => {
-  const s = D.stock.find(x => x.id === id), ps = pieces.filter(p => p.stock === id), cfg = { kerf: 4, trim: 0, rotate: false, ...D.cut };
-  const res = packSheets(s, ps, cfg);
-  check(res.sheets.length === [5, 1][k] && !res.tooBig.length, `${s.name}: buy ${[5, 1][k]} (got ${res.sheets.length})`);
+// buying: 5 sheets of spaanplaat (cupboard.html shopping list); board S comes out of them and holds the narrow strips
+["spaan-wit-18", "strook-wit-18"].forEach((id, k) => {
+  const cfg = { kerf: 4, trim: 0, rotate: false, ...D.cut }, s = D.stock.find(x => x.id === id), ps = stockPieces(D, s, cfg), res = packSheets(s, ps, cfg);
+  check(res.sheets.length === [5, 1][k] && !res.tooBig.length, `${s.name}: ${[5, 1][k]} (got ${res.sheets.length})`);
   checkSheets(`fridge ${s.name}`, s, ps, cfg, res);
+  if (k) return;
+  const S = ps.find(p => p.name === "S"), cuts = res.sheets.reduce((n, sh) => n + cutOrder(s, sh, cfg).length, 0);
+  check(S && cutSize(S)[0] >= 500 && cutSize(S)[1] >= 230 && cutSize(S)[0] <= 1516, "board S is cut from the sheets, big enough for the store's saw and short enough for the car");
+  check(cuts === 40 && html.includes("40 cuts in all") && html.includes(`€${((cuts - 10) * 0.5).toFixed(2)}</span><small>The first 10 cuts per customer are free`), `${cuts} saw cuts, priced on the plan`);
+  check(res.sheets.some(sh => sh.free.some(f => f.w === 1304 && f.h === 520)), "the 1304 × 520 offcut for the braces and blocks is there");
 });
+// of two layouts the packing takes the one with fewer sheets, then fewer cuts
+{
+  const s = { l: 2500, w: 1250, t: 18 }, ps = Array.from({ length: 8 }, (_, i) => ({ name: "r" + i, dims: [610, 560, 18] })), cfg = { kerf: 4, trim: 0, rotate: false }, r = packSheets(s, ps, cfg);
+  check(r.sheets.length === 1 && cutOrder(s, r.sheets[0], cfg).length === 10, "8 equal pieces in two rows: 2 long cuts and 4 across each row");
+}
 
 // ---------------- 4. real scale: the 3D page gets exactly the design's sizes ----------------
 const proj = toProject(D);
@@ -224,7 +233,7 @@ const parts = H.parts;
 check(parts["Confirmat 7 × 40"] === 66, "66 confirmats, 7 × 40");
 check(parts["Hinge, cup Ø35, with mounting plate"] === 11, "11 hinges");
 check(parts["Adjustable cabinet leg, 100 mm"] === 10 && parts["Plinth clip"] === 5, "10 legs and 5 plinth clips");
-check(parts["Corner bracket, small steel (~30 × 30)"] === 7, "7 corner brackets: 4 for the fillers, 3 on 2R");
+check(parts["Corner bracket, small steel (40 × 40)"] === 7, "7 corner brackets: 4 for the fillers, 3 on 2R");
 check(parts["Connector bolt M6 with sleeve (box to box)"] === 16, "16 connector bolts between the boxes");
 check(parts["Screw 4 × 40 (rail to the wall)"] === 12 && parts["Screw 4 × 40 (ceiling strip)"] === 2, "12 screws through the rails into the OSB, 2 into V");
 // the bolts: right through exactly two boards, 40 or more from every board edge, clear of every other hole
@@ -244,10 +253,12 @@ shafts.forEach(f => {
 check(parts["Confirmat cover cap, white"] === 15 && parts["Shelf pin 5 mm"] === 8, "15 cover caps and 8 shelf pins");
 const cups = n => H.holes.filter(h => h.on === byName[n].id && h.what === "hinge cup");
 check(JSON.stringify(cups("D1").map(h => h.at[1])) === "[203,858,1513]", "D1 hinges 100 from each end and in the middle");
-check(["D1", "D3"].every(n => cups(n).every(h => near(h.at[0], 53 + 21.5))) && ["D2", "D4"].every(n => cups(n).every(h => near(h.at[0], 1287 - 21.5))), "cups 21.5 in from the hinge edge (Hettich Sensys leaflet)");
+check(["D1", "D3"].every(n => cups(n).every(h => near(h.at[0], 53 + 21.5))) && ["D2", "D4"].every(n => cups(n).every(h => near(h.at[0], 1287 - 21.5))), "cups 21.5 in from the hinge edge (Hettich Intermat leaflet)");
 check(JSON.stringify(cups("D2").map(h => h.at[1])) === "[198,638,1078,1518]" && cups("D3").length === 2 && cups("D4").length === 2, "D2 has four hinges, D3 and D4 two each");
 check(H.fittings.filter(f => f.tip === "hinge mounting plate").every(f => ["L1", "L2"].every(n => { const b = d(n); return !(f.b[0] < b[0][1] && f.b[1] > b[0][0] && f.b[2] < b[1][1] && f.b[3] > b[1][0] && f.b[4] < b[2][1] && f.b[5] > b[2][0]); })), "no hinge plate where a shelf sits");
 check(H.holes.filter(h => h.what.startsWith("pilot for a hinge-plate")).every(h => h.at[2] === 610 - 37), "hinge plates 37 back from the front edge");
+const grips = n => H.holes.filter(h => h.on === byName[n].id && h.what.startsWith("handle")).map(h => h.at[1] - d(n)[1][0]);
+check(["D1", "D2"].every(n => JSON.stringify(grips(n)) === "[1000,1128]") && ["D3", "D4"].every(n => JSON.stringify(grips(n)) === "[39,167]"), "handle holes 128 apart, where the guide has them");
 const pins = H.holes.filter(h => h.on === byName["3L"].id && h.what === "shelf-pin hole").map(h => h.at[1]);
 check(Math.min(...pins) === 1616 + 216 && pins.length === 24, "3L's shelf-pin rows start 216 above the bottom of the side, 12 per row");
 const legs = [...new Set(H.fittings.filter(f => f.tip === "adjustable leg").map(f => f.at[0]))].sort((a, b) => a - b);
@@ -259,6 +270,13 @@ check(tapeM > 34 && tapeM < 35, `edge tape ${tapeM.toFixed(1)} m (plan: about 35
 check(proj.steps.length === 18 && Object.keys(proj.phases).join("") === "ABCD", "18 steps in phases A–D");
 const guide = fs.readFileSync(new URL("cupboard-build.html", root), "utf8");
 D.steps.forEach((s, i) => check(guide.includes(`t: ${JSON.stringify(s.title)}`), `step ${i + 1} "${s.title}" is in the written guide`));
+{ // the small drawings: every action is drawn, and the bit chart counts the holes the design has
+  const n = (guide.match(/^\s+shot\(/gm) || []).length;
+  check(n >= 107, `the guide draws every action (${n})`);
+  const conf = parts["Confirmat 7 × 40"], hinges = parts["Hinge, cup Ø35, with mounting plate"];
+  check(guide.includes(`["Ø7", "wood bit", "${conf} holes"`) && guide.includes(`["", "countersink", "${conf} holes"`), "the bit chart has the design's confirmat holes");
+  check(guide.includes(`["Ø5", "wood bit", "${conf + 2 * hinges + 4 * 24 + 8} holes"`), "the bit chart has the design's 5 mm holes");
+}
 pieces.forEach(p => check(guide.includes(`"${p.name}": [${bounds(p).flat().join(", ")}]`), `${p.name} is drawn at its real place in the written guide`));
 const at = (tip, step) => proj.items.filter(i => i.tip === tip && i.step === step).length;
 check(at("hinge mounting plate", 4) === 11 && at("hinge cup, Ø35", 5) === 11, "hinge plates go on in step 4, cups in step 5");

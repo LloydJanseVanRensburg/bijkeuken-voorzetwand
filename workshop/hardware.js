@@ -183,7 +183,7 @@ function bracket(r, get, ctx) {
     const c = [0, 0, 0]; c[ia] = ca; c[ib] = cb; c[run] = v;
     bracketBoxes(c, fa, fb).forEach(b => out.fittings.push({ type: "box", on: A.id, b, c: "steel", tip: wall ? "wall bracket" : `bracket ${A.name}–${Bp.name}` }));
   });
-  out.parts["Corner bracket, small steel (~30 × 30)"] = at.length;
+  out.parts["Corner bracket, small steel (40 × 40)"] = at.length;
   out.parts["Spaanplaat screw 4 × 16"] = (wall ? 1 : 2) * at.length;
   if (wall) { const s = r.screw || "Screw 4 × 30 (into the wall)"; out.parts[s] = (out.parts[s] || 0) + at.length; }
   return out;

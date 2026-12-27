@@ -246,9 +246,9 @@ function init() {
   const yL = 1.995;
   cube(xL + T + 0.001, yL, 0.0, STORE_IN - 0.002, T, 0.59, M.carcass, cup);
   cube(xM + T + 0.001, yL, AIR + T + 0.002, NICHE_W - 0.002, T, 0.52, M.carcass, cup);
-  // plinth (set back 5 cm) with a grille under the fridge
+  // plinth (set back 5 cm) with an open slot under the fridge
   cube(0, 0, DEPTH - 0.05, CUP_R, PLINTH, T, M.white, cup);
-  for (let i = 0; i < 14; i++) cube(xM + 0.08 + i * 0.03, 0.03, DEPTH - 0.032, 0.012, 0.04, 0.002, M.dark, cup, false);
+  cube(0.717, 0.025, DEPTH - 0.032, 0.5, 0.05, 0.002, M.dark, cup, false);
   // strip at the ceiling over the storage side; the gap over box 4 stays open for the fridge's warm air
   cube(0, yTop, DEPTH - T, xM, SLOT, T, M.white, cup);
 
@@ -280,15 +280,15 @@ function init() {
     cube(local, y0, 0, w, y1 - y0, T, M.white, piv);
     const hx = hingeLeft ? w - 0.045 : -w + 0.045;
     cube(hx - 0.006, handleY[0], T + 0.018, 0.012, handleY[1] - handleY[0], 0.012, M.handle, piv);
-    [handleY[0] + 0.02, handleY[1] - 0.02].forEach(y => cube(hx - 0.005, y - 0.005, T, 0.01, 0.01, 0.018, M.handle, piv));
+    [handleY[0] + 0.0045, handleY[1] - 0.0045].forEach(y => cube(hx - 0.005, y - 0.005, T, 0.01, 0.01, 0.018, M.handle, piv));
     cup.add(piv);
     doors.push({ piv, dir: hingeLeft ? -1 : 1, max: hingeLeft ? 90 : 105 });  // left doors stop at 90°: the exterior wall
   }
   const mid = xM;   // doors meet with 6 mm between them, in front of where the boxes meet
-  door(xL + 0.003, mid - 0.003, PLINTH + 0.003, ySplit - 0.003, true, [1.1, 1.42]);
-  door(mid + 0.003, CUP_R - 0.003, PLINTH + 0.003, ySplit - 0.003, false, [1.1, 1.42]);
-  door(xL + 0.003, mid - 0.003, ySplit + 0.003, yTop - 0.003, true, [ySplit + 0.04, ySplit + 0.2]);
-  door(mid + 0.003, CUP_R - 0.003, ySplit + 0.003, yTop - 0.003, false, [ySplit + 0.04, ySplit + 0.2]);
+  door(xL + 0.003, mid - 0.003, PLINTH + 0.003, ySplit - 0.003, true, [1.0985, 1.2355]);
+  door(mid + 0.003, CUP_R - 0.003, PLINTH + 0.003, ySplit - 0.003, false, [1.0985, 1.2355]);
+  door(xL + 0.003, mid - 0.003, ySplit + 0.003, yTop - 0.003, true, [ySplit + 0.0375, ySplit + 0.1745]);
+  door(mid + 0.003, CUP_R - 0.003, ySplit + 0.003, yTop - 0.003, false, [ySplit + 0.0375, ySplit + 0.1745]);
 
   // ---- dryer + washer ----
   function machine(x0, label) {

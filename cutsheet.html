@@ -104,7 +104,7 @@ ol.saw b { font-family: var(--f-mono); }
 <div class="tools"><p id="c-src">Loading…</p><a class="btn ghost" id="c-back" href="workshop.html">Back to the Workshop</a><button type="button" class="btn" id="c-print">Print or save as PDF</button></div>
 <main class="doc" id="c-doc" aria-live="polite"></main>
 <script type="module">
-import { packSheets, packBars, cutOrder, cutSize } from "./workshop/cutting.js";
+import { packSheets, packBars, cutOrder, cutSize, stockPieces } from "./workshop/cutting.js";
 import { DESIGNS } from "./designs/index.js";
 import { openDesign } from "./workshop/store.js";
 import { esc, r1 } from "./workshop/geom.js";
@@ -135,7 +135,7 @@ const cfg = Object.assign({ kerf: 4, trim: 0, rotate: true }, D.cut || {});
 const home = (D.stock || []).filter(s => s.saw === false && D.items.some(i => i.kind === "piece" && i.stock === s.id));
 // stock marked saw: false is cut at home (a worktop cut to fit on site), so it isn't on the saw's list
 const plan = (D.stock || []).filter(s => s.saw !== false).map(s => {
-  const pcs = D.items.filter(i => i.kind === "piece" && i.stock === s.id);
+  const pcs = stockPieces(D, s, cfg);
   if (!pcs.length) return null;
   return Object.assign({ s, pcs }, s.kind === "sheet" ? packSheets(s, pcs, cfg) : packBars(s, pcs, cfg));
 }).filter(Boolean);

@@ -2,7 +2,7 @@
  "format": "workshop/1",
  "id": "laundry-worktop",
  "name": "Worktop and hatch",
- "updated": 1798402245745,
+ "updated": 1798403719116,
  "source": "designs/laundry-worktop.workshop.json",
  "room": {
   "w": 2605,
@@ -111,11 +111,11 @@
    "name": "Spaanplaat wit 18 (offcut)",
    "kind": "sheet",
    "t": 18,
-   "w": 690,
-   "l": 710,
+   "w": 288,
+   "l": 1304,
    "color": "#f2f1ec",
    "saw": false,
-   "note": "The 710 × 690 offcut of the cupboard's sheet 5: nothing to buy."
+   "note": "What's left of the 1304 × 520 offcut of the cupboard's sheet 5: nothing to buy."
   }
  ],
  "items": [
@@ -333,7 +333,7 @@
    "pieces": [
     "p-H"
    ],
-   "text": "Cut **H** from the 710 × 690 offcut of the cupboard's sheet 5 and tape all four edges.\nScrew the hinge plates to the side of stud V6 inside the bay, hang H, and set it flush with the OSB.\nFit the small knob.\nCheck: H opens clear of the worktop, and the tap and sockets are easy to reach.",
+   "text": "Cut **H** from what's left of the 1304 × 520 offcut of the cupboard's sheet 5 and tape all four edges.\nScrew the hinge plates to the side of stud V6 inside the bay, hang H, and set it flush with the OSB.\nFit the small knob.\nCheck: H opens clear of the worktop, and the tap and sockets are easy to reach.",
    "play": {
     "sub": "inside the open bay",
     "parts": [

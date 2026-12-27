@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { DESIGNS } from "../designs/index.js";
-import { packSheets as packS, packBars as packB, cutOrder, cutSize } from "./cutting.js";
+import { packSheets as packS, packBars as packB, cutOrder, cutSize, stockPieces } from "./cutting.js";
 import { isDark, recolour, onTheme } from "./theme3d.js";
 import { wallSolids, roomShell, placeProblem, solidsHit, ceilingAt, normalizeRoom, wallsOf, wallName, wallAngle, setWall, splitWall, removeCorner, settlePlan,
   PRESETS, KINDS, SURFACES, SLOPES, SWINGS, reach, openSpot, insidePlan, prismFaces, ceilingPolys, areaOf, planPoints, doorSwings, onWall } from "./room.js";
@@ -1294,7 +1294,7 @@ const packSheets = (s, pcs) => packS(s, pcs, cutCfg());
 const packBars = (s, pcs) => packB(s, pcs, cutCfg());
 function cutPlan() {
   return D.stock.map(s => {
-    const pcs = D.items.filter(i => i.kind === "piece" && i.stock === s.id);
+    const pcs = stockPieces(D, s, cutCfg());
     if (!pcs.length) return null;
     return Object.assign({ s, pcs }, s.kind === "sheet" ? packSheets(s, pcs) : packBars(s, pcs));
   }).filter(Boolean);
@@ -1356,7 +1356,7 @@ function renderCuts() {
   $("#w-cutcfg [name=kerf]").value = c.kerf; $("#w-cutcfg [name=trim]").value = c.trim; $("#w-cutcfg [name=rotate]").checked = c.rotate;
   if (!plan.length) { box.innerHTML = `<p class="hint">No pieces yet. Cut some on the Wood tab and they show up here.</p>`; $("#w-buy").innerHTML = ""; renderBig(plan); return; }
   let total = 0, priced = true;
-  $("#w-buy").innerHTML = `<table class="buy"><thead><tr><th>Wood</th><th>Buy</th><th>Price each</th><th>Cost</th></tr></thead><tbody>${plan.map(g => {
+  $("#w-buy").innerHTML = `<table class="buy"><thead><tr><th>Wood</th><th>Buy</th><th>Price each</th><th>Cost</th></tr></thead><tbody>${plan.filter(g => !g.s.from).map(g => {
     const n = g.sheets ? g.sheets.length : g.bars.length, unit = g.sheets ? (n === 1 ? "sheet" : "sheets") : (n === 1 ? "length" : "lengths");
     const cost = g.s.price ? g.s.price * n : null;
     if (cost === null) priced = false; else total += cost;
@@ -1367,7 +1367,7 @@ function renderCuts() {
     const rows = groupSizes(g.pcs).map(r => `<tr><td class="num">${r.names.length}×</td><td class="num">${sizeCell(g, r)}</td><td>${esc(r.names.join(", "))}</td></tr>`).join("");
     const pics = g.sheets ? g.sheets.map((sh, i) => sheetSvg(g.s, sh, i + 1, false) + `<details class="sawd"><summary>Saw order, sheet ${i + 1}</summary>${sawHtml(g.s, sh)}</details>`).join("") : g.bars.map((b, i) => barSvg(g.s, b, i + 1, false)).join("");
     const big = g.tooBig.length ? `<ul class="issues"><li>Doesn't fit on one ${g.s.kind === "sheet" ? "sheet" : "length"}: ${esc(g.tooBig.map(i => `${i.name} (${cutSize(i).slice(0, g.s.kind === "sheet" ? 2 : 1).map(r1).join(" × ")})`).join(", "))}</li></ul>` : "";
-    return `<section class="cg"><h3><i style="background:${esc(g.s.color)}"></i>${esc(g.s.name)}</h3><small>${g.s.kind === "sheet" ? `${g.s.t} thick` : `${g.s.t} × ${g.s.w}`} · ${g.pcs.length} piece${g.pcs.length === 1 ? "" : "s"}</small>
+    return `<section class="cg"><h3><i style="background:${esc(g.s.color)}"></i>${esc(g.s.name)}</h3><small>${g.s.kind === "sheet" ? `${g.s.t} thick` : `${g.s.t} × ${g.s.w}`} · ${g.pcs.length} piece${g.pcs.length === 1 ? "" : "s"}${g.s.from ? ` · ${esc(g.s.code || "this board")} is cut from the ${esc(D.stock.find(t => t.id === g.s.from)?.name || "sheets")}` : ""}</small>
       <table class="cl"><thead><tr><th>Qty</th><th>${g.s.kind === "sheet" ? "Length × width" : "Length"}</th><th>Pieces</th></tr></thead><tbody>${rows}</tbody></table>${big}${pics}</section>`;
   }).join("") + (HW.holes.length ? `<section class="cg"><h2>Drilling</h2>${HW.problems.length ? `<ul class="issues">${HW.problems.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}${drillHtml(false)}</section>` : "");
   renderBig(plan);
@@ -1411,7 +1411,7 @@ function renderBig(plan = cutPlan()) {
   const el = $("#w-big .sheets"); if (!el || $("#w-big").hidden) return;
   const c = cutCfg();
   el.innerHTML = `<header><h2>${esc(D.name)} · cut list</h2><p>All sizes in mm. Saw cut ${c.kerf} mm${c.trim ? `, ${c.trim} trimmed off each sheet edge` : ""}. ${c.rotate ? "Pieces may be turned on the sheet." : "Pieces keep their direction on the sheet."}</p></header>` +
-    (plan.length ? plan.map(g => `<section><h3>${esc(g.s.name)} · ${g.s.kind === "sheet" ? `${g.s.t} thick` : `${g.s.t} × ${g.s.w}`} · buy ${g.sheets ? g.sheets.length : g.bars.length}</h3>
+    (plan.length ? plan.map(g => `<section><h3>${esc(g.s.name)} · ${g.s.kind === "sheet" ? `${g.s.t} thick` : `${g.s.t} × ${g.s.w}`} · ${g.s.from ? "cut from the sheets" : `buy ${g.sheets ? g.sheets.length : g.bars.length}`}</h3>
       <table class="cl"><thead><tr><th>Qty</th><th>Size</th><th>Pieces</th></tr></thead><tbody>${groupSizes(g.pcs).map(r => `<tr><td class="num">${r.names.length}×</td><td class="num">${sizeCell(g, r)}</td><td>${esc(r.names.join(", "))}</td></tr>`).join("")}</tbody></table>
       <div class="pics">${g.sheets ? g.sheets.map((sh, i) => `<div class="sawp">${sheetSvg(g.s, sh, i + 1, true)}${sawHtml(g.s, sh)}</div>`).join("") : g.bars.map((b, i) => barSvg(g.s, b, i + 1, true)).join("")}</div></section>`).join("")
       : `<p>No pieces yet.</p>`) +
@@ -2027,7 +2027,7 @@ const api = {
   autoHardware: (type, ref) => { addRules(newRules(type, findItem(ref))); return describe(); },
   updateHardware(id, patch) { const r = (D.hardware || []).find(x => x.id === id); if (!r) throw new Error(`no hardware "${id}"`); Object.assign(r, clone(patch)); ["a", "b", "door", "side", "piece"].forEach(k => { if (patch[k] != null && !/^(wall:|floor)/.test(patch[k])) r[k] = findItem(patch[k]).id; }); if (patch.pieces) r.pieces = patch.pieces.map(x => findItem(x).id); return changed(); },
   removeHardware(...ids) { ids = ids.flat(); D.hardware = (D.hardware || []).filter(r => !ids.includes(r.id)); return changed(); },
-  cutList: () => cutPlan().map(g => ({ stock: g.s.id, name: g.s.name, buy: g.s.kind === "sheet" ? g.sheets.length : g.bars.length, unit: g.s.kind === "sheet" ? "sheet" : "length",
+  cutList: () => cutPlan().map(g => ({ stock: g.s.id, name: g.s.name, ...(g.s.from ? { from: g.s.from } : {}), buy: g.s.from ? 0 : g.s.kind === "sheet" ? g.sheets.length : g.bars.length, unit: g.s.kind === "sheet" ? "sheet" : "length",
     pieces: groupSizes(g.pcs).map(x => Object.assign({ qty: x.names.length, size: x.dims.slice(0, g.s.kind === "sheet" ? 2 : 1), names: x.names }, x.fit ? { scribeTo: x.fit.slice(0, 2) } : {})), tooBig: (g.tooBig || []).map(p => p.name),
     layout: g.sheets ? g.sheets.map(sh => ({ pieces: sh.parts.map(p => ({ name: p.it.name, at: [p.x, p.y], size: [p.w, p.h], turned: p.rot })), saw: cutOrder(g.s, sh, cutCfg()).map(c => c.trim ? c.text : `${c.along} cut on the ${c.of.join(" × ")} at ${c.at}: ${c.piece || c.keep.join(" × ")} | ${c.restPiece || (c.restOffcut ? "offcut " : "") + c.rest.join(" × ")}`) }))
       : g.bars.map(b => ({ pieces: b.parts.map(p => ({ name: p.it.name, at: p.x, length: p.w })) })) })),

@@ -8,16 +8,34 @@ import { r1 } from "./geom.js";
 export const cutSize = it => it.cutDims ? [it.cutDims[0], it.cutDims[1]] : [it.dims[0], it.dims[1]];
 const EPS = 1e-6;
 
+// The pieces to cut from one stock: its own, plus the boards that other stock is made of when that stock is
+// itself cut from this one (stock.from: a wide strip the store cuts, ripped into narrow pieces at home).
+export function stockPieces(D, s, opts) {
+  const own = D.items.filter(i => i.kind === "piece" && i.stock === s.id);
+  const made = (D.stock || []).filter(t => t.from === s.id).flatMap(t => {
+    const ps = D.items.filter(i => i.kind === "piece" && i.stock === t.id);
+    return ps.length ? packSheets(t, ps, opts).sheets.map((_, i, all) => ({ kind: "piece", id: `${t.id}-${i}`, name: (t.code || t.name) + (all.length > 1 ? i + 1 : ""), stock: s.id, dims: [t.l, t.w, t.t], axes: [0, 1, 2], pos: [0, 0, 0] })) : [];
+  });
+  return own.concat(made);
+}
+
 // ---------------- sheets ----------------
-// Guillotine packing: biggest pieces first, each into the free rectangle it fits most snugly (earlier
-// sheets first). Placing a piece splits its rectangle with at most two straight saw cuts, kerf wide, and
-// every cut is kept in a tree (sheet.tree), so the order to saw it in is exactly the order it was planned.
-export function packSheets(s, pcs, { kerf = 4, trim = 0, rotate = true } = {}) {
+// Two ways of laying the pieces out: longest first with the biggest offcut kept whole, and biggest first in
+// rows across the sheet. The one with the fewest sheets wins, then the one with the fewest saw cuts.
+export function packSheets(s, pcs, opts = {}) {
+  const a = packWay(s, pcs, opts, false), b = packWay(s, pcs, opts, true);
+  const cuts = r => r.sheets.reduce((n, sh) => n + cutOrder(s, sh, opts).length, 0);
+  return b.sheets.length < a.sheets.length || (b.sheets.length === a.sheets.length && cuts(b) < cuts(a)) ? b : a;
+}
+// Guillotine packing: each piece into the free rectangle it fits most snugly (earlier sheets first). Placing
+// a piece splits its rectangle with at most two straight saw cuts, kerf wide, and every cut is kept in a tree
+// (sheet.tree), so the order to saw it in is exactly the order it was planned.
+function packWay(s, pcs, { kerf = 4, trim = 0, rotate = true } = {}, rows = false) {
   const W = s.l - 2 * trim, H = s.w - 2 * trim;
   const sheets = [], tooBig = [];
   const order = pcs.slice().sort((a, b) => {
     const A = cutSize(a), B = cutSize(b);
-    return Math.max(B[0], B[1]) - Math.max(A[0], A[1]) || B[0] * B[1] - A[0] * A[1] || String(a.name).localeCompare(String(b.name));
+    return (rows ? B[0] * B[1] - A[0] * A[1] : 0) || Math.max(B[0], B[1]) - Math.max(A[0], A[1]) || B[0] * B[1] - A[0] * A[1] || String(a.name).localeCompare(String(b.name));
   });
   order.forEach(it => {
     const [L, Wd] = cutSize(it);
@@ -48,8 +66,8 @@ export function packSheets(s, pcs, { kerf = 4, trim = 0, rotate = true } = {}) {
       return [a, b];
     };
     let N = f.node, right = null, below = null;
-    // split along the shorter leftover first, so the bigger offcut stays in one piece
-    if (f.w - w < f.h - h) {
+    // split along the shorter leftover first, so the bigger offcut stays in one piece (or always across, for rows)
+    if (rows || f.w - w < f.h - h) {
       if (f.h - h > EPS) [N, below] = split(N, "y", f.y + h);          // across the whole width first
       if (f.w - w > EPS) [N, right] = split(N, "x", f.x + w);
     } else {

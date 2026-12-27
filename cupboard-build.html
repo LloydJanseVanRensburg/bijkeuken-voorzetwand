@@ -83,6 +83,7 @@ main > *, section > *, header > *, footer > * { min-width: 0; }
 .card b { display: block; font: 600 1.1rem/1.15 var(--f-display); }
 .card span { color: var(--ink-soft); font-size: .88rem; line-height: 1.35; display: block; }
 .kit { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.kit svg .t, .kit svg .tb { font-family: var(--f-mono); }
 .kit > div { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: grid; gap: 6px; justify-items: center; text-align: center; }
 .kit svg { width: 100%; max-width: 120px; height: 64px; }
 .kit b { font: 700 1.05rem/1 var(--f-mono); color: var(--marker); }
@@ -142,7 +143,6 @@ svg.d.iso, .figs svg.d { max-height: 640px; }
 .e-plate { fill: var(--marker); }
 .e-air { stroke: var(--fix); stroke-width: 2.4; fill: none; stroke-linejoin: round; }
 .e-cold { stroke: var(--marker); stroke-width: 2.4; fill: none; }
-.e-grille { fill: var(--w2); stroke: var(--ink); stroke-width: 1; }
 .e-x { stroke: var(--fix); stroke-width: 3; }
 .e-ok { stroke: var(--done); stroke-width: 3; fill: none; }
 .t { fill: var(--ink); }
@@ -184,11 +184,7 @@ svg.d.iso, .figs svg.d { max-height: 640px; }
 .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: start; }
 .figs.wide { grid-template-columns: 1fr; }
 .figs figure { background: var(--paper); border-color: transparent; }
-.s-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px 24px; align-items: start; }
-@media (max-width: 720px) { .s-body { grid-template-columns: 1fr; } .s-no { font-size: 2.6rem; } }
-ol.do { margin: 0; padding-left: 1.4rem; display: grid; gap: 8px; }
-ol.do li::marker { font: 700 .85rem var(--f-mono); color: var(--marker); }
-.side { display: grid; gap: 10px; align-content: start; }
+@media (max-width: 720px) { .step { padding: 14px 12px; } .s-head { grid-template-columns: auto 1fr; } .s-head .tick { grid-column: 1 / -1; justify-self: start; } .s-no { font-size: 2.6rem; } }
 .parts { display: flex; flex-wrap: wrap; gap: 6px; }
 .part { font: 500 .78rem/1.2 var(--f-mono); padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
 .part b { color: var(--marker); }
@@ -204,6 +200,44 @@ th { font: 600 .7rem/1.2 var(--f-mono); letter-spacing: .08em; text-transform: u
 td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .code { font: 600 .85rem/1 var(--f-mono); color: var(--marker); white-space: nowrap; }
 
+/* Pick up, and one drawing per action */
+.pick { display: grid; gap: 10px; }
+.pick h4 { margin: 0; font: 600 .7rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.uses > div { display: grid; gap: 4px; justify-items: center; align-content: start; text-align: center; padding: 8px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.uses svg { width: 84px; height: 45px; overflow: visible; }
+.uses span { font-size: .76rem; line-height: 1.2; }
+.shots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); gap: 12px; }
+.shot { display: grid; grid-template-rows: auto auto auto 1fr; gap: 6px; padding: 10px 10px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); min-width: 0; }
+section > .shots .shot { background: var(--sheet); }
+.shot > svg.d, .figs .shot > svg.d { width: 100%; height: auto; aspect-ratio: 8 / 5; max-height: none; background: var(--sheet); border-radius: 4px; }
+section > .shots .shot > svg.d { background: var(--paper); }
+.shot > div { display: flex; align-items: baseline; gap: 8px; }
+.shot .sh-no { font: 700 .95rem/1.2 var(--f-mono); color: var(--marker); white-space: nowrap; }
+.shot .sh-k { font: 500 .74rem/1.3 var(--f-mono); color: var(--fix); }
+.shot h4 { margin: 0; font: 600 1.15rem/1.15 var(--f-display); }
+.shot p { font-size: .9rem; line-height: 1.42; color: var(--ink-soft); }
+.shot p b { color: var(--ink); }
+.to3d { justify-self: start; font: 600 .8rem/1 var(--f-mono); padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; }
+.to3d:hover { border-color: var(--marker); }
+.e-chip { fill: color-mix(in srgb, var(--timber) 55%, var(--w1)); stroke: var(--ink); stroke-width: 1; }
+.e-face { fill: var(--w1); stroke: var(--ink); stroke-width: .8; }
+.e-wood { fill: var(--timber); stroke: var(--timber-edge); stroke-width: 1.2; }
+.e-osb { fill: var(--hatch); stroke: var(--timber-edge); stroke-width: 1.2; }
+.e-brick { fill: var(--brick); stroke: var(--ink); stroke-width: .8; }
+.e-void { fill: var(--sheet); stroke: var(--ink); stroke-width: 1; }
+.e-paper { fill: var(--sheet); stroke: none; }
+section > .shots .e-paper { fill: var(--paper); }
+.k-lt { fill: var(--w2); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+.k-mk { fill: var(--marker); stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
+.k-dk { fill: var(--ink-soft); stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
+.k-thin { stroke: var(--ink); stroke-width: .9; fill: none; }
+.k-tape { fill: color-mix(in srgb, #f2b705 60%, var(--sheet)); stroke: var(--ink); stroke-width: .9; }
+.k-ok { fill: var(--done); } .k-no { fill: var(--fix); }
+.k-okl { stroke: var(--sheet); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-body { stroke: var(--ink); stroke-width: 3.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-beam { fill: color-mix(in srgb, #f2b705 35%, transparent); }
+
 /* References footer */
 footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
 .ref-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px 28px; }
@@ -215,8 +249,8 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
 .src { font: 500 .7rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
 
 @media print {
-  .progress, .tick { display: none; }
-  .step, figure { break-inside: avoid; }
+  .progress, .tick, .to3d { display: none; }
+  .shot, figure { break-inside: avoid; }
   body { background: #fff; }
 }
 
@@ -260,8 +294,8 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
   <header>
     <span class="eyebrow">Part 2 · Laundry corner · build guide</span>
     <h1>Building the fridge cupboard</h1>
-    <p class="lede">Eighteen steps from the store to four boxes, stacked, levelled and bolted together, with the fridge in it, drawn like a flat-pack manual. Blue is what you add in each step; red is where a screw or a drill goes. All sizes in mm. Heights are from the floor unless a drawing says otherwise.</p>
-    <p class="note"><span>The parts, codes and sizes are the ones in the <a href="cupboard.html">cut list</a>. Print this page or keep it open next to you: each step says what to pick up, where every hole goes and what to check before you go on.</span></p>
+    <p class="lede">Eighteen steps from the store to four boxes, stacked, levelled and bolted together, with the fridge in it, drawn like a flat-pack manual. Each step starts with what to pick up, then shows every action in its own drawing, with the tool in red above it. Blue is what you add; red is a size, or where a screw or a drill goes. All sizes in mm. Heights are from the floor unless a drawing says otherwise.</p>
+    <p class="note"><span>The parts, codes and sizes are the ones in the <a href="cupboard.html">cut list</a>. Keep it open next to you. New to white board? Read <a href="#bits">the right bit for every hole</a> first, and make one practice joint in an offcut.</span></p>
   </header>
 
   <div class="progress" aria-live="polite"><div class="row"><span>Steps done</span><span id="total">0/18</span></div><div class="meter"><i id="bar"></i></div></div>
@@ -285,6 +319,16 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
     <h3>Hardware for the cupboard</h3>
     <p class="lede">Count it out into cups before you start, like the bag in a flat-pack box. These are the amounts this guide uses; the shopping list has a few spares.</p>
     <div class="kit" id="hardware"></div>
+  </section>
+
+  <section id="bits" aria-labelledby="h-bits" style="scroll-margin-top:140px">
+    <span class="eyebrow">Drill bits and technique</span>
+    <h2 id="h-bits">The right bit for every hole</h2>
+    <p class="lede">The boards are chipboard with a thin, hard white layer. Three things keep it clean: sharp wood bits, scrap behind every hole that goes through, and a start hole before any screw that goes into an edge. You need seven sizes and a countersink; nothing special beyond that.</p>
+    <ul class="shots" id="bit-cards"></ul>
+    <p class="note"><span><b>For the screws:</b> a 4 mm hex for the confirmats, a Torx bit for the 4 × 16 and 4 × 40 (the size is on the pack), PZ2 for the hinges and handles, and a wide flat screwdriver for the M6 bolts. The 4 × 16 screws need no hole in the face of a board: a dent from a nail is enough.</span></p>
+    <h3>Working with white board without chips</h3>
+    <ol class="shots" id="how-cards"></ol>
   </section>
 
   <section aria-labelledby="h-parts">
@@ -328,7 +372,9 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
           <li><span class="src">Popular Woodworking</span><a href="https://popularwoodworking.com/projects/iron-on-edge-banding">Iron-on edge banding</a><small>Tips on cutting it long and trimming the ends cleanly.</small></li>
           <li><span class="src">McFeely's</span><a href="https://www.mcfeelys.com/confirmat-assembly">Confirmat assembly</a><small>How confirmat (euroschroef) joints work in chipboard, and why the step drill matters.</small></li>
           <li><span class="src">DIY Kitchens</span><a href="https://advice.diy-kitchens.com/customer-questions/how-to-connect-kitchen-cabinets/">How to connect kitchen cabinets</a><small>Clamp, drill through both sides, bolt: the method in steps 12 and 13.</small></li>
-          <li><span class="src">Hettich</span><a href="https://media.hornbach.nl/hb/installationmanual/as.80877187.pdf">Sensys hinge leaflet (PDF)</a><small>The leaflet of the hinges on the list: 21.5 to the cup, 13 deep, plates at 37.</small></li>
+          <li><span class="src">Hettich</span><a href="https://media.hornbach.nl/hb/installationmanual/as.80877421.pdf">Intermat hinge leaflet (PDF)</a><small>The leaflet of the hinges on the list: 21.5 to the cup, plates at 37, how many hinges per door.</small></li>
+          <li><span class="src">Family Handyman</span><a href="https://www.familyhandyman.com/list/how-to-use-melamine/">How to use melamine</a><small>Cutting, drilling and screwing white board without chips.</small></li>
+          <li><span class="src">WOODWEB</span><a href="https://woodweb.com/knowledge_base/Melamine_Chipping_and_Drill_Bit_Selection.html">Melamine chipping and drill bits</a><small>Why the bit with a centre point and spurs wins.</small></li>
           <li><span class="src">Blum</span><a href="https://www.blum.com/xk/en/products/hingesystems/clip-top/assembly/">CLIP top hinge: fitting and adjusting</a><small>The maker's own pages on clipping doors on and the three adjustment screws. Most 35 mm hinges work the same way.</small></li>
           <li><span class="src">WOODWEB</span><a href="https://woodweb.com/knowledge_base/Blum_hinge_drilling_locations.html">Hinge drilling locations</a><small>Cabinetmakers on cup distance from the edge and where to put the plates.</small></li>
         </ul>
@@ -349,6 +395,7 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
   </footer>
 </main>
 
+<script src="shots.js"></script>
 <script>
 (function () {
   "use strict";
@@ -515,14 +562,14 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
   // ---- step 1: the stack in the car ----
   function figLoad() {
     let b = "";
-    const k = 0.5, X = x => 60 + x * k, H = 45, Y = i => 746 - (i + 1) * H;
+    const k = 0.5, X = x => 60 + x * k, H = 42, Y = i => 746 - (i + 1) * H;
     b += R(X(0), 746, 1530 * k, 10, "e-wall") + L(X(1530), 10, X(1530), 770, "e-redd") + T(X(1530) + 10, 25, "1530", 26, "tr", "start");
-    const rows = [[["1L", 1516]], [["1R", 1516]], [["2L", 1516]], [["2R", 1516]], [["D2", 1510]], [["D1", 1510]],
+    const rows = [[["1L", 1516]], [["1R", 1516]], [["2L", 1516]], [["2R", 1516]], [["D2", 1510]], [["D1", 1510]], [["S", 1516]],
       [["3L", 784], ["2B", 610]], [["3R", 784], ["2T", 610]], [["4L", 784], ["4B", 610]], [["4R", 784], ["4T", 610]], [["D4", 778], ["1B", 610]], [["D3", 778], ["1T", 610]],
       [["AC", 748], ["3B", 610]], [["L2", 608], ["3T", 610]], [["L1", 580], ["W1", 558]], [["W2", 558], ["W3", 558]]];
-    rows.forEach((r, i) => { let x = 0; r.forEach(([c, w]) => { b += R(X(x), Y(i), w * k, H - 4, i < 6 ? "e-new" : "e-board") + T(X(x + w / 2), Y(i) + 31, `${c} · ${w}`, 26, i < 6 ? "tb" : "ts"); x += w + 10; }); });
+    rows.forEach((r, i) => { let x = 0; r.forEach(([c, w]) => { b += R(X(x), Y(i), w * k, H - 4, i < 7 ? "e-new" : "e-board") + T(X(x + w / 2), Y(i) + 29, `${c} · ${w}`, 26, i < 7 ? "tb" : "ts"); x += w + 10; }); });
     b += T(X(0), 795, "tailgate", 26, "ts", "start") + T(X(1530), 795, "towards the dashboard", 26, "ts", "end");
-    return svg([30, 0, 890, 815], b, "The boards stacked flat: the six long ones at the bottom, the short ones end to end on top");
+    return svg([30, 0, 890, 815], b, "The boards stacked flat: the seven long ones at the bottom, the short ones end to end on top");
   }
 
   // ---- step 2: the pieces to scale, with the front edge marked ----
@@ -556,7 +603,7 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
     c += T(1700, 300, "red = hinge edge", 60, "tr", "start") + T(1700, 390, "(write it on the back)", 50, "ts", "start") + T(1700, 520, "blue = tape", 60, "tb", "start");
     const B = svg([-110, -40, 3140, 2490], c, "Doors, fillers, plinth and ceiling strip with their codes and hinge edges");
     return [`<figure><div class="scroll">${A}</div><figcaption><b>Box pieces</b><span>Drawn to scale. The number is the box, the letter is the place: L left, R right, B bottom, T top.</span></figcaption></figure>`,
-            `<figure>${B}<figcaption><b>Doors and trim</b><span>Doors as seen from the room. F1, F2, P and V come out of the narrow panel at home.</span></figcaption></figure>`];
+            `<figure>${B}<figcaption><b>Doors and trim</b><span>Doors as seen from the room. F1, F2, P and V come out of board S, at home.</span></figcaption></figure>`];
   }
 
   // ---- step 3: edge tape ----
@@ -638,7 +685,7 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
   function figConfirmat() {
     let b = "";
     const s = 4.4, Xs = 120, Y0 = 120, th = 18 * s;
-    b += R(Xs, 0, th, 420, "e-board") + R(Xs + th, Y0, 300, th, "e-board");
+    b += R(Xs, 0, th, 250, "e-board") + R(Xs + th, Y0, 300, th, "e-board");
     b += T(Xs + th / 2, -22, "side", 30, "t") + T(Xs + th + 160, Y0 - 22, "panel edge", 30, "t");
     const cy = Y0 + th / 2;
     b += PG([[Xs, cy - 22], [Xs + 14, cy - 15.5], [Xs + th, cy - 15.5], [Xs + th, cy - 11], [Xs + 40 * s, cy - 11], [Xs + 40 * s + 8, cy], [Xs + 40 * s, cy + 11], [Xs + th, cy + 11], [Xs + th, cy + 15.5], [Xs + 14, cy + 15.5], [Xs, cy + 22]], "e-board2");
@@ -697,10 +744,10 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
       b += dimV(Y(holes[0]), Y(holes[1]), handleRight ? x + w + 70 : x - 70, String(len), 42, handleRight);
       b += dimH(handleRight ? hx : x, handleRight ? x + w : hx, Y(holes[1]) - 70, "40", 40);
     };
-    door(220, 0, 588, 778, "D3", true, [39, 199], 160);
-    door(1060, 0, 640, 778, "D4", false, [39, 199], 160);
-    door(220, 1000, 588, 1510, "D1", true, [997, 1317], 320);
-    door(1060, 1000, 640, 1510, "D2", false, [997, 1317], 320);
+    door(220, 0, 588, 778, "D3", true, [39, 167], 128);
+    door(1060, 0, 640, 778, "D4", false, [39, 167], 128);
+    door(220, 1000, 588, 1510, "D1", true, [1000, 1128], 128);
+    door(1060, 1000, 640, 1510, "D2", false, [1000, 1128], 128);
     b += T(940, 920, "seen from the room · 5 mm holes", 40, "ts");
     return svg([-20, -40, 1990, 2600], b, "Handle hole positions on the four doors");
   }
@@ -765,10 +812,10 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
     [[50, 644, 100, 1616], [644, 1290, 100, 1616], [50, 644, 1616, 2400], [644, 1290, 1616, 2400]].forEach(([a, z, y0, y1]) => { c += R(M(z), Yf(y1), z - a, y1 - y0, "e-board"); });
     ["W1", "W2", "W3", "AC"].forEach(k => { const g = G[k]; c += R(M(g[1]), Yf(g[3]), g[1] - g[0], g[3] - g[2], "e-board2") + T(M((g[0] + g[1]) / 2), Yf((g[2] + g[3]) / 2) + 20, k, 52, "t"); });
     [[347, 858, "box 1"], [967, 858, "box 2"], [347, 1880, "box 3"], [967, 1880, "box 4"]].forEach(([x, y, t]) => { c += T(M(x), Yf(y) + 20, t, 52, "ts"); });
-    [[649, 1285, 200, 392], [649, 1285, 1350, 1542]].forEach(([a, z, y0, y1]) => { c += R(M(z), Yf(y1), z - a, y1 - y0, "e-new"); [a + 4, z - 4].forEach(x => [y0 + 45, y1 - 45].forEach(y => { c += C(M(x), Yf(y), 12, "e-redf"); })); });
-    const B = svg([-20, 60, 1380, 2390], c, "The backs: rails in boxes 1 and 3, AC in box 4, two temporary offcuts on box 2");
+    [[644, 1290, 200, 300], [644, 1290, 1400, 1500]].forEach(([a, z, y0, y1]) => { c += R(M(z), Yf(y1), z - a, y1 - y0, "e-new"); [a + 9, z - 9].forEach(x => [y0 + 25, y1 - 25].forEach(y => { c += C(M(x), Yf(y), 12, "e-redf"); })); });
+    const B = svg([-20, 60, 1380, 2390], c, "The backs: rails in boxes 1 and 3, AC in box 4, two temporary braces on box 2");
     return [`<figure>${A}<figcaption><b>Measure both diagonals</b><span>Corner to corner over the outside, each pair equal within 2.</span></figcaption></figure>`,
-            `<figure>${B}<figcaption><b>What keeps each box square</b><span>Seen from the back. The rails and AC are there for good. The two blue offcuts (636 long) on box 2 come off in step 12.</span></figcaption></figure>`];
+            `<figure>${B}<figcaption><b>What keeps each box square</b><span>Seen from the back. The rails and AC are there for good. The two blue braces on box 2, 646 × 100, come off in step 12.</span></figcaption></figure>`];
   }
   function figLegs() {
     let b = "";
@@ -792,7 +839,7 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
     c += R(Xc(50), Zc(520), 18 * s, 90 * s, "e-board") + T(Xc(59), Zc(560), "1L", 24, "ts");
     c += R(Xc(0), Zc(610), 50 * s, 18 * s, "e-new") + T(Xc(25), Zc(619) + 9, "F1", 24, "tb");
     c += R(Xc(53), Zc(610), 80 * s, 18 * s, "e-hid") + T(Xc(100), Zc(619) + 9, "D1 later", 20, "ts");
-    c += R(Xc(47), Zc(580), 3 * s, 30 * s, "e-steel") + R(Xc(20), Zc(607), 30 * s, 3 * s, "e-steel");
+    c += R(Xc(48), Zc(570), 2 * s, 40 * s, "e-steel") + R(Xc(10), Zc(608), 40 * s, 2 * s, "e-steel");
     c += T(Xc(24), Zc(565), "bracket", 22, "tr") + dimH(Xc(50), Xc(53), Zc(640), "3", 20, true) + dimH(Xc(0), Xc(50), Zc(645), "50", 20, true);
     c += L(Xc(68), Zc(610), Xc(140), Zc(610), "e-dim") + T(Xc(135), Zc(605), "front edge", 18, "ts", "end");
     const B = svg([30, -20, 700, 580], c, "Close-up from above: the filler held by a bracket on 1L");
@@ -869,7 +916,7 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
     let b = R(0, Yf(2400), 50, 2300, "e-board2");
     ["D1", "D2", "D3", "D4"].forEach(k => { const g = G[k]; b += box(g, "e-board", Yf) + T((g[0] + g[1]) / 2, Yf((g[2] + g[3]) / 2), k, 80, "tb"); });
     b += R(50, Yf(2400), 1240, 2300, "e-hid");
-    [601, 687].forEach(x => { b += L(x, Yf(1100), x, Yf(1420), "e-ink") + L(x, Yf(1658), x, Yf(1818), "e-ink"); });
+    [601, 687].forEach(x => { b += L(x, Yf(1098), x, Yf(1236), "e-ink") + L(x, Yf(1653), x, Yf(1791), "e-ink"); });
     const z = (x, y, t) => `<circle cx="${x}" cy="${Yf(y)}" r="55" class="e-red"/>` + T(x + 70, Yf(y) + 22, t, 66, "tr", "start");
     b += z(644, 1616, "6") + z(644, 800, "6") + z(1290, 101, "3") + z(1290, 2399, "3") + z(52, 1300, "3") + L(-100, Yf(0), 1450, Yf(0), "e-floor");
     const A = svg([-130, -40, 1630, 2560], b, "Door gaps: 3 at the edges, 6 between doors");
@@ -885,8 +932,7 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
   function figPlinth() {
     let b = "";
     const X = x => x + 10;
-    b += R(X(0), 0, 1290, 97, "e-board") + R(X(717), 22, 500, 50, "e-grille");
-    for (let x = 737; x <= 1200; x += 34) b += L(X(x), 30, X(x), 64, "e-ink");
+    b += R(X(0), 0, 1290, 97, "e-board") + R(X(717), 22, 500, 50, "e-void");
     b += dimH(X(0), X(967), -40, "967 to the middle of the opening", 32) + T(X(967), 128, "500 × 50", 26, "ts");
     LEGX.forEach((x, i) => { b += R(X(x) - 18, 140, 36, 26, "e-steel") + T(X(x), 205, String(x), 28, "tb"); });
     b += T(X(645), 255, "clip centres from the left end, as seen from the room", 28, "ts");
@@ -898,7 +944,7 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
     c += R(Zz(522), Yy(100), 16, 160, "e-steel") + T(Zz(510), Yy(60), "leg", 22, "ts", "end") + R(Zz(560), Yy(97), 18 * 0.9, 97 * 1.6, "e-new") + T(Zz(590), Yy(70), "P", 24, "tb");
     c += R(Zz(538), Yy(60), Zz(560) - Zz(538), 10, "e-steel") + dimH(Zz(578), Zz(628), Yy(0) + 30, "50", 22, true);
     const B = svg([Zz(360), -160, Zz(720) - Zz(360), 580], c, "Side section: plinth 50 back from the door face");
-    return [`<figure>${A}<figcaption><b>The opening under the fridge</b><span>Drill a hole in each corner, then saw between them with the jigsaw. With a grille, size it from the grille's back.</span></figcaption></figure>`,
+    return [`<figure>${A}<figcaption><b>The opening under the fridge</b><span>An open slot, 250 cm²: enough for the fridge without a grille.</span></figcaption></figure>`,
             `<figure>${B}<figcaption><b>Side cut</b><span>Clips on the back of P snap onto the front legs. P is 97 high: 3 of play under the boxes.</span></figcaption></figure>`];
   }
   function figStrip() {
@@ -918,7 +964,7 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
     b += R(0, Yf(2460), 220, 2460, "e-wall") + T(110, Yf(1300), "OSB", 54, "ts") + L(220, Yf(2456), 1000, Yf(2456), "e-ceil");
     [[100], [1598], [1616], [2382]].forEach(([y]) => { b += R(sZ(50), Yf(y + 18), 560, 18, "e-board"); });
     b += R(sZ(50), Yf(2382), 18, 748, "e-board2") + T(sZ(90), Yf(2000), "AC", 44, "ts", "start") + R(sZ(610), Yf(1613), 18, 1510, "e-board") + R(sZ(610), Yf(2397), 18, 778, "e-board");
-    b += R(sZ(560), Yf(97), 18, 97, "e-board2") + R(sZ(560) - 2, Yf(75), 22, 50, "e-grille") + R(sZ(40), Yf(1568), 560, 1450, "e-new") + T(sZ(320), Yf(900), "fridge", 70, "tb");
+    b += R(sZ(560), Yf(97), 18, 97, "e-board2") + R(sZ(560) - 2, Yf(75), 22, 50, "e-void") + R(sZ(40), Yf(1568), 560, 1450, "e-new") + T(sZ(320), Yf(900), "fridge", 70, "tb");
     b += PA(`M${sZ(740)} ${Yf(50)} L${sZ(20)} ${Yf(50)} L${sZ(20)} ${Yf(1300)}`, "e-cold") + PA(`M${sZ(20)} ${Yf(1300)} L${sZ(20)} ${Yf(2430)} L${sZ(740)} ${Yf(2430)}`, "e-air");
     b += dimH(sZ(0), sZ(40), Yf(1200), "40", 56) + dimH(sZ(600), sZ(610), Yf(1250), "10", 50) + dimV(Yf(1568), Yf(1598), sZ(450), "30", 50, true) + L(-20, Yf(0), 1000, Yf(0), "e-floor");
     return svg([-40, -30, 1080, 2570], b, "Side section: air in at the plinth, up behind the fridge, out over box 4");
@@ -959,10 +1005,105 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
     leg: `<rect x="40" y="8" width="40" height="8" rx="2" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><rect x="52" y="16" width="16" height="34" fill="var(--w2)" stroke="var(--ink)" stroke-width="1.5"/><rect x="46" y="50" width="28" height="8" rx="2" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><path d="M84 24h16v14h-16" fill="none" stroke="var(--ink)" stroke-width="2"/>`,
     pin: `<rect x="40" y="28" width="22" height="8" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/><rect x="62" y="22" width="18" height="20" fill="var(--steel)" stroke="var(--ink)" stroke-width="1.5"/>`,
     handle: `<path d="M20 40 V30 H100 V40" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/><path d="M14 30h92" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`,
-    grille: `<rect x="14" y="20" width="92" height="24" rx="3" fill="var(--w2)" stroke="var(--ink)" stroke-width="1.5"/>${Array.from({ length: 11 }, (_, i) => `<path d="M${22 + i * 8} 25v14" stroke="var(--ink)" stroke-width="2"/>`).join("")}`,
     caps: `${[30, 52, 74, 96].map(x => `<circle cx="${x - 4}" cy="32" r="8" fill="var(--w1)" stroke="var(--ink)" stroke-width="1.5"/>`).join("")}`
   };
+  const kitArt = k => TOOLS[k][1];
   const kit = (art, nm, qty, note) => `<div><svg viewBox="0 0 120 64" aria-hidden="true">${art}</svg>${qty ? `<b>${qty}</b>` : ""}<span class="nm">${nm}</span>${note ? `<small>${note}</small>` : ""}</div>`;
+
+  // ================= small drawings, one per action (shots.js) =================
+  const { pic, turn, ok, no, eye, cut, face, scrap, floor, hole, mask, cross: crs, drill, forstner, csink, driver, sdriver, tkey, pencil, nail, hammer, square, tapeM, level, clamp, iron, jigsaw, csaw, sandb, trimmer, vac, torch, man, conf: confir, screw, bracket, leg } = Shots;
+  const tx = Shots.T, ar = Shots.arw, dh = Shots.dimH, dv = Shots.dimV, ln = Shots.L;
+  const K = 2.2;                                             // px per mm in the close-ups: an 18 mm board is 40 high
+  const FLAT = cut(14, 96, 212, 40);                         // a board lying flat, cut through
+  // a side (standing) against the edge of a panel, cut through; the tool comes from the left
+  const joint = (...b) => cut(136, 55, 100, 40) + R(96, 8, 40, 134, "e-chip") + R(96, 8, 3, 134, "e-face") + R(133, 8, 3, 134, "e-face") + b.join("");
+  const jl = tx(116, 24, "side", "ts", "middle", 9) + tx(208, 110, "panel", "ts", "middle", 9);
+  // a box part lying on its front edge, as you build it: x along the box, back edge up
+  const lie = (c, m = "m-board", o = {}) => { const g = G[c]; return Object.assign({ b: [g[2], g[3], 610 - g[5], 610 - g[4], -g[1], -g[0]], m, lbl: c }, o); };
+  const lying = (old, neu, label) => iso([...old.map(c => lie(c)), ...neu.map(c => lie(c, "m-new"))], { v: [0.45, 0.7, 1], fs: 75, label });
+  const shot = (k, t, d, a) => ({ k, t, d, a });
+
+  // ---- the bits: one card per hole ----
+  const bitCards = [
+    ["Ø3", "wood bit", "10 holes", "Start hole in the edge of a board", "8 behind the braces, 2 in V. About 25 deep. Without it a screw splits the edge.",
+      pic("A 3 mm start hole in a board edge", R(14, 72, 212, 70, "e-chip"), hole(116.5, 72, 7, 55), drill(120, 127, { d: 7, len: 64, flag: 55 }), tx(26, 132, "edge of 2L", "t", "start"), dv(72, 127, 160, "25"))],
+    ["Ø4", "wood bit", "22 holes", "Clearance for the 4 × 40", "Through the piece you hold on: 12 in the rails, 8 in the braces, 2 in 3T. The screw slides through it and pulls the boards tight.",
+      pic("A 4 mm hole through the first board only", cut(14, 60, 212, 40), R(14, 100, 212, 46, "e-chip"), hole(115.5, 60, 9, 40), drill(120, 100, { d: 9, len: 49 }), tx(38, 84, "rail", "t", "start"), tx(38, 126, "OSB", "t", "start"), dv(60, 100, 160, "18"))],
+    ["Ø5", "wood bit", "192 holes", "The one you use most", "66 for the confirmats (43 deep), 22 for the hinge plates (12 deep), 96 for the shelf pins (10 deep), 8 for the handles (right through).",
+      pic("A 5 mm hole with a tape flag as depth mark", FLAT, hole(114, 96, 12, 26), drill(120, 122, { d: 11, len: 58, flag: 26 }), dv(96, 122, 160, "12"), tx(174, 84, "tape flag", "tb", "middle"))],
+    ["Ø7", "wood bit", "66 holes", "Widens the side for a confirmat", "Through the <b>side only</b>, 18 deep. Never into the edge: the thread needs that chipboard.",
+      pic("7 mm through the side only", joint(hole(136, 69, 55, 12), hole(96, 67, 40, 16), drill(136, 75, { a: -90, d: 15, len: 52, m: -1, flag: 40 }), jl))],
+    ["", "countersink", "66 holes", "Seat for the confirmat head", "Until the head sits flush. Stop early, try a screw, then take a little more.",
+      pic("Countersink in the side", joint(hole(136, 69, 55, 12), hole(96, 67, 40, 16), csink(108, 75, { a: -90, m: -1, len: 24 }), jl))],
+    ["Ø8", "wood bit", "16 holes", "Box to box", "Straight through both sides, 36 in all, for the M6 bolts and their sleeves.",
+      pic("8 mm through two sides into a scrap block", cut(14, 48, 212, 32), cut(14, 80, 212, 32), scrap(80, 112, 80, 26), hole(113, 48, 14, 70), drill(120, 118, { d: 14, len: 77 }), tx(38, 68, "1R", "t", "start"), tx(38, 100, "2L", "t", "start"))],
+    ["Ø10", "wood bit", "4 holes", "Corners of the slot in P", "The jigsaw blade drops in, and round corners don't crack.",
+      pic("Four 10 mm holes in the corners of the slot", face(14, 48, 212, 62, ""), R(54, 58, 132, 42, "e-hid"), [[61, 65], [179, 65], [61, 93], [179, 93]].map(p => C(p[0], p[1], 7, "e-void")).join(""), tx(120, 83, "500 × 50", "ts"), tx(120, 128, "P, seen from the front", "ts"))],
+    ["Ø35", "Forstner bit", "11 cups", "Hinge cups", "13 deep, with 5 of board left under it. Medium speed, straight down, lift it often.",
+      pic("35 mm Forstner bit, 13 deep", FLAT, hole(81.5, 96, 77, 29), forstner(120, 125, { d: 77, len: 62 }), dv(96, 125, 176, "13"), dv(125, 136, 20, "5"))]
+  ];
+  // ---- how to work with white board ----
+  const howShots = [
+    shot("wood bit", "Use a bit with a centre point", "A wood bit has a sharp point and two spurs that cut the white layer before the middle goes in. A metal or masonry bit skids and tears it.",
+      pic("A wood bit with a centre point and spurs next to a masonry bit",
+        G2(70, 118, `<path d="M-14 -90 V-6 L-14 2 L-9 -5 L0 12 L9 -5 L14 2 V-90 Z" class="e-steel"/>` + [-20, -40, -60, -80].map(y => ln(-14, y, 14, y - 14, "k-thin")).join("")),
+        G2(170, 118, `<path d="M-14 -90 V-4 L0 8 L14 -4 V-90 Z" class="e-steel"/>` + [-20, -40, -60, -80].map(y => ln(-14, y, 14, y - 14, "k-thin")).join("")), ok(108, 30), no(208, 30), tx(70, 144, "wood", "tg"), tx(170, 144, "metal, stone", "tr"))),
+    shot("masking tape · nail · hammer", "Tape, mark, prick", "Stick masking tape on the spot, draw the cross on the tape and tap a small dent in it with a nail. The bit can't wander, and the tape holds the white layer down.",
+      pic("A nail pricks the crossed centre on masking tape", FLAT, mask(84, 93, 72, 4), nail(120, 99), hammer(120, 60, { a: 0 }), ar(184, 20, 184, 46), crs(120, 96, 9))),
+    shot("scrap block · clamp", "Scrap behind the way out", "Coming out, a bit blows the white layer off. Clamp a scrap block tight behind any hole that goes right through.",
+      pic("A scrap block clamped behind the exit of the hole", cut(14, 60, 190, 32), scrap(70, 92, 134, 26), hole(114, 60, 12, 38), drill(120, 98, { d: 12, len: 45 }), clamp(190, 60, 58, { reach: 26, m: -1 }))),
+    shot("masking tape on the bit", "A flag for the depth", "Measure from the shoulder of the bit, not the point, and wrap tape there with a flag. When the flag sweeps the dust away, you're deep enough. Check it on scrap first.",
+      pic("A tape flag on the drill bit as a depth mark", FLAT, hole(114, 96, 12, 24), drill(120, 120, { d: 11, len: 60, flag: 24 }), PA("M136 90 q10 -8 18 -2 M134 94 q14 -2 22 4", "e-blue"), dv(96, 120, 176, "depth"))),
+    shot("drill-driver", "Fast for holes, slow for screws", "Drilling: gear 2, drill symbol, <b>never the hammer</b>. Let the bit reach speed before it touches, then press lightly. Screws: gear 1, clutch low, and a quarter turn by hand to finish.",
+      pic("Settings on the drill-driver", drill(204, 44, { a: -90, d: 8, len: 40, m: -1, s: 1.35 }), tx(60, 108, "holes", "tb"), tx(60, 122, "gear 2 · drill", "t", "middle", 10), tx(172, 108, "screws", "tb"), tx(172, 122, "gear 1 · clutch 5", "t", "middle", 10), no(24, 138), tx(38, 142, "hammer symbol", "tr", "start", 10))),
+    shot("circular saw · clamped guide", "Circular saw: good face down", "Its teeth come up through the board, so chips fly off the top. Put the side you'll see underneath, tape the line, use a fine blade and let it stick out 3 below the board.",
+      pic("A circular saw along a guide, good face down", R(8, 78, 224, 12, "e-wood"), csaw(120, 81), R(14, 90, 212, 18, "e-chip"), R(14, 90, 212, 2.5, "e-face"), R(14, 105, 212, 3, "e-new"), scrap(28, 108, 34, 16, ""), scrap(178, 108, 34, 16, ""), floor(124), tx(120, 142, "good face", "tb"), ar(150, 128, 166, 111))),
+    shot("jigsaw · T 101 BR blade", "Jigsaw: good face up", "On this blade the teeth point down, so the top stays clean. Tape the line, pendulum on 0, medium speed, and don't push.",
+      pic("A jigsaw with a downward cutting blade, good face up", cut(14, 90, 212, 24), mask(60, 87, 150, 3), R(14, 90, 212, 3, "e-new"), hole(14, 90, 92, 24), jigsaw(106, 86), ar(128, 120, 128, 144), tx(140, 138, "teeth cut down", "tb", "start"))),
+    shot("offcut", "Practise on an offcut", "Do every kind of hole once in scrap: one confirmat joint, one hinge cup, one pin hole. Ten minutes that save a door.",
+      pic("A practice piece with one of every hole", face(24, 34, 192, 84, "", "e-wood"), C(66, 76, 25, "e-void"), C(116, 58, 5, "e-void"), C(116, 94, 5, "e-void"), C(150, 58, 7, "e-void"), C(150, 94, 9, "e-void"), C(186, 76, 6, "e-void"), ok(206, 28))),
+    shot("glasses · ear and dust protection", "Look after yourself", "Glasses, ear protection and a dust mask for every saw cut. Clamp the work, keep both hands behind the blade, take the battery out to change a bit or blade, and <b>no gloves near a spinning drill</b>: they get pulled in.",
+      pic("Safety glasses, ear protection and a dust mask", C(120, 72, 44, "k-lt"), PA("M76 66 Q78 22 120 22 Q162 22 164 66", "e-ink"), R(68, 58, 14, 32, "k-mk", 'rx="6"'), R(158, 58, 14, 32, "k-mk", 'rx="6"'), R(88, 54, 28, 18, "k-tape", 'rx="7"'), R(124, 54, 28, 18, "k-tape", 'rx="7"'), ln(116, 62, 124, 62), PA("M98 84 Q120 74 142 84 L138 104 Q120 114 102 104 Z", "e-face"), ln(104, 92, 136, 92, "k-thin"), ln(104, 98, 136, 98, "k-thin")))
+  ];
+  function G2(x, y, b) { return Shots.G(x, y, 0, b); }
+
+  // ---- what to pick up: icons for the tools of a step ----
+  const kitIco = b => `<svg viewBox="0 0 120 64" aria-hidden="true" class="d">${b}</svg>`;
+  const bitI = (d, lbl) => Shots.G(112, 20, -90, R(-d / 2, -84, d, 84, "e-steel") + [10, 20, 30, 40, 50].map(q => ln(-d / 2, -q, d / 2, -q - 6, "k-thin")).join("") + Shots.PG([[-d / 2, 0], [d / 2, 0], [0, 5]], "e-steel") + R(-4, -102, 8, 20, "k-dk")) + tx(60, 56, lbl, "tb", "middle", 17);
+  const tipI = (sym, lbl) => R(6, 14, 60, 12, "k-dk") + R(66, 16, 22, 8, "e-steel") + `<g transform="translate(102 20)">${sym}</g>` + tx(60, 56, lbl, "tb", "middle", 15);
+  const TOOLS = {
+    drill: ["Drill-driver", drill(112, 18, { a: -90, d: 8, len: 34, m: -1, s: .88 })],
+    b3: ["3 mm wood bit", bitI(5, "Ø3")], b4: ["4 mm wood bit", bitI(6, "Ø4")], b5: ["5 mm wood bit", bitI(8, "Ø5")], b7: ["7 mm wood bit", bitI(10, "Ø7")], b8: ["8 mm wood bit", bitI(11, "Ø8")], b10: ["10 mm wood bit", bitI(14, "Ø10")],
+    forst: ["35 mm Forstner bit", R(12, 17, 60, 6, "e-steel") + R(72, 2, 14, 36, "e-steel") + PG([[86, 17], [93, 20], [86, 23]], "e-steel") + tx(60, 56, "Ø35", "tb", "middle", 17)],
+    csink: ["Countersink", R(12, 17, 64, 6, "e-steel") + PG([[72, 6], [80, 6], [100, 20], [80, 34], [72, 34]], "e-steel") + tx(60, 56, "90°", "tb", "middle", 15)],
+    hex: ["4 mm hex bit or T-key", tipI(PG([[0, -9], [8, -4.5], [8, 4.5], [0, 9], [-8, 4.5], [-8, -4.5]], "k-dk"), "hex 4")],
+    torx: ["Torx bit", tipI([0, 60, 120].map(a => `<rect x="-9" y="-2.6" width="18" height="5.2" rx="2.6" class="e-inkf" transform="rotate(${a})"/>`).join(""), "Torx")],
+    pz: ["PZ2 screwdriver", tipI(R(-9, -2.4, 18, 4.8, "e-inkf") + R(-2.4, -9, 4.8, 18, "e-inkf") + `<path d="M-5 -5L5 5M5 -5L-5 5" class="k-thin"/>`, "PZ2")],
+    flat: ["Wide flat screwdriver", tipI(R(-10, -2, 20, 4, "e-inkf"), "flat")],
+    clamp: ["Clamps", Shots.G(40, 14, 0, clamp(0, 0, 26, { reach: 40, s: .62, m: -1 })) + scrap(30, 14, 24, 8, "") + scrap(30, 22, 24, 8, "")],
+    block: ["4 square blocks, 120 × 120", scrap(38, 8, 44, 44, "120")],
+    scrap: ["Scrap block", scrap(20, 20, 80, 24, "scrap")],
+    level: ["Long spirit level", level(6, 38, 108)],
+    square: ["Square + pencil", square(30, 48, { s: .62 }) + pencil(86, 54, { s: .8 })],
+    tape: ["Tape measure", tapeM(6, 26, 78)],
+    mask: ["Masking tape", C(44, 32, 24, "k-tape") + C(44, 32, 13, "e-void") + R(44, 46, 60, 10, "k-tape")],
+    prick: ["Nail + hammer", nail(26, 52, { s: 1.05 }) + hammer(58, 36, { s: .8 })],
+    iron: ["Iron, no steam", iron(20, 50)],
+    trim: ["Edge trimmer", Shots.G(60, 34, 90, trimmer(0, 0, { s: .9 }))],
+    sand: ["Fine sandpaper on a block", sandb(60, 46, { s: 1.5 })],
+    jig: ["Jigsaw, T 101 BR blade", jigsaw(46, 44, { s: .82 })],
+    csaw: ["Circular saw + guide", csaw(58, 42, { s: .78 })],
+    vac: ["Vacuum cleaner", vac(60, 58)],
+    shim: ["Shims", PG([[14, 40], [104, 40], [104, 26]], "e-wood") + PG([[14, 56], [104, 56], [104, 46]], "e-wood")],
+    two: ["2 people", man(36, 60, { s: .8 }) + man(84, 60, { s: .8, m: -1 })],
+    blanket: ["Blankets", tool.blanket],
+    torch: ["Torch", Shots.G(44, 32, -90, torch(0, 0, { s: .9 }))],
+    spacer: ["3 mm spacers (card)", R(20, 18, 80, 6, "k-tape") + R(20, 30, 80, 6, "k-tape") + tx(60, 56, "2 × 3", "tb", "middle", 15)],
+    template: ["Pin template", tool.pinjig],
+    hjig: ["Hinge template", R(20, 6, 80, 40, "k-mk", 'rx="4"') + C(60, 26, 12, "e-void") + C(36, 26, 3, "e-void") + C(84, 26, 3, "e-void")],
+    glasses: ["Glasses, ears, dust mask", R(14, 18, 40, 26, "k-tape", 'rx="10"') + R(66, 18, 40, 26, "k-tape", 'rx="10"') + ln(54, 28, 66, 28)]
+  };
+
 
   document.getElementById("cards").innerHTML = [
     [ico.people, "2 people", "for standing the boxes up (step 10), setting them (12 and 13) and the fridge (18)"],
@@ -972,16 +1113,20 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
   ].map(([i, b, s]) => `<div class="card">${i}<div><b>${b}</b><span>${s}</span></div></div>`).join("");
 
   document.getElementById("tools").innerHTML = [
-    kit(tool.drill, "Drill-driver with a clutch", "", "plus a 4 mm hex bit for the confirmats and the Torx bits for the screws"),
-    kit(tool.step, "Bits 3, 5, 7 and 8 mm + countersink", "", "or a confirmat step drill instead of the 5, 7 and countersink; Hornbach doesn't sell one"),
-    kit(tool.forstner, "Hinge jig + 35 mm Forstner", "", "the jig sets the cup distance and depth"),
-    kit(tool.pinjig, "Shelf-pin template", "", "a strip of offcut with 12 holes, every 32; tape on the bit at 10 deep"),
-    kit(tool.clamp, "4 clamps, ~300 mm", "", "to hold each panel while you drill"),
-    kit(tool.level, "Waterpas, long", "", "and a square, tape measure, pencil"),
-    kit(tool.tape, "Tape measure + square", "", "and masking tape for the codes"),
-    kit(tool.iron, "Iron + edge trimmer", "", "a household iron; fine sanding block"),
-    kit(tool.jigsaw, "Jigsaw (decoupeerzaag)", "", "for the vent opening and scribing V"),
-    kit(tool.jigsaw, "Circular saw + guide", "", "for the narrow strips F1, F2, P and V; a jigsaw works too"),
+    kit(tool.drill, "Drill-driver with a clutch", "", "two are handy: one for holes, one for screws"),
+    kit(kitArt("b5"), "Wood bits 3, 4, 5, 7, 8, 10", "", "with a centre point; <a href=\"#bits\">what each one is for</a>"),
+    kit(kitArt("csink"), "Countersink", "", "for the confirmat heads"),
+    kit(tool.forstner, "35 mm Forstner + hinge template", "", "for the 11 hinge cups"),
+    kit(kitArt("hex"), "Driver bits", "", "4 mm hex, Torx, PZ2 and a wide flat screwdriver"),
+    kit(tool.clamp, "4 clamps of 200", "", "with the four square blocks from step 2"),
+    kit(tool.pinjig, "Shelf-pin template", "", "a strip of offcut, made in step 4"),
+    kit(tool.level, "Long spirit level", "", "and a few shims"),
+    kit(tool.tape, "Tape measure + square", "", "pencil, masking tape, nail and hammer"),
+    kit(tool.iron, "Iron + edge trimmer", "", "a household iron; fine sandpaper on a block"),
+    kit(kitArt("csaw"), "Circular saw + guide", "", "for board S and the offcut; a jigsaw works too, less straight"),
+    kit(kitArt("jig"), "Jigsaw (decoupeerzaag)", "", "with a T 101 BR blade, for the slot in P and for V"),
+    kit(kitArt("vac"), "Vacuum cleaner", "", "dust in a hole keeps a screw from biting"),
+    kit(kitArt("glasses"), "Glasses, ears, dust mask", "", "for every saw cut"),
     kit(tool.blanket, "Blankets or cardboard", "", "to build on without scratching")
   ].join("");
 
@@ -989,122 +1134,374 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
     kit(hw.confirmat, "Confirmat 7 × 40", "66×", "3 at every corner, 2 per rail end, 6 for AC"),
     kit(hw.caps, "Cover caps, white", "15×", "on the heads you can see"),
     kit(hw.bolt, "Connector bolt M6 + sleeve", "16×", "box to box: 4 at every join"),
-    kit(hw.s30, "Screw 4 × 40", "22×", "12 rails to the wall · 8 temporary · 2 in V"),
+    kit(hw.s30, "Screw 4 × 40", "22×", "12 rails to the wall · 8 in the braces · 2 in V"),
     kit(hw.s16, "Screw 4 × 16", "~100×", "legs, brackets, hinge cups, plinth clips"),
-    kit(hw.bracket, "Corner bracket ~30 × 30", "7×", "4 fillers · 3 on 2R"),
-    kit(hw.hinge, "Hinge, 35 mm, full overlay", "11×", "3 on D1 · 4 on D2 · 2 on D3 and D4"),
+    kit(hw.bracket, "Corner bracket 40 × 40", "7×", "4 fillers · 3 on 2R"),
+    kit(hw.hinge, "Hettich Intermat hinge", "11×", "3 on D1 · 4 on D2 · 2 on D3 and D4"),
     kit(hw.leg, "Leg 100 + plinth clip", "10× + 5×", "clips on the 5 front legs"),
     kit(hw.pin, "Shelf pin 5 mm", "8×", "4 each under L1 and L2"),
-    kit(hw.handle, "Handles", "2 + 2", "320 and 160 hole spacing"),
-    kit(hw.grille, "Vent grille", "1×", "plinth, at least 200 cm² open")
+    kit(hw.handle, "Handles, 128 between the holes", "4×", "one on every door, bolts included")
   ].join("");
 
   document.getElementById("fig-overview").innerHTML = figOverview();
   document.getElementById("fig-final").innerHTML = figFinal();
 
+  // ---- more maps ----
+  function figS() {
+    let b = R(0, 0, 1516, 240, "e-hid");
+    b += R(0, 0, 1290, 97, "e-new") + T(645, 62, "P · 1290 × 97", 44, "tb") + R(1293, 0, 223, 97, "e-wood") + T(1404, 58, "scrap", 30, "ts");
+    b += R(0, 100, 644, 87, "e-new") + T(322, 158, "V · 644 long", 44, "tb") + R(647, 100, 784, 50, "e-new") + T(1039, 138, "F2 · 784 × 50", 40, "tb") + R(647, 153, 784, 34, "e-wood") + R(1434, 100, 82, 87, "e-wood");
+    b += R(0, 190, 1516, 50, "e-new") + T(758, 228, "F1 · 1516 × 50", 40, "tb");
+    const cutl = (y, n, x0, x1) => L(x0 - 40, y, x1 + 40, y, "e-redd") + C(x0 - 62, y, 21, "e-redf") + T(x0 - 62, y + 11, n, 30, "tw");
+    b += cutl(98.5, "1", 0, 1516) + cutl(188.5, "2", 0, 1516) + L(647, 151.5, 1431, 151.5, "e-redd") + C(1466, 151.5, 21, "e-redf") + T(1466, 162, "3", 30, "tw");
+    return svg([-100, -20, 1690, 285], b, "Board S with its three long saw cuts");
+  }
+  function figOff() {
+    let b = R(0, 0, 1304, 520, "e-hid");
+    [0, 649].forEach(x => { b += R(x, 0, 646, 100, "e-new") + T(x + 318, 64, "brace · 646 × 100", 40, "tb"); });
+    [0, 1, 2, 3].forEach(i => { b += R(i * 123, 103, 120, 120, "e-new") + T(i * 123 + 60, 175, "block", 32, "tb"); });
+    b += R(495, 103, 300, 120, "e-new") + T(645, 175, "handle template", 30, "tb") + R(798, 103, 506, 120, "e-wood") + T(1051, 175, "pin template, tests", 34, "ts");
+    b += R(0, 226, 1304, 294, "e-wood") + T(652, 370, "keep whole", 44, "t") + T(652, 420, "the hatch in the worktop comes out of this, later", 32, "ts");
+    return svg([-20, -20, 1344, 560], b, "The 1304 by 520 offcut with the braces, the blocks and the templates");
+  }
+
   // ================= the steps =================
   const steps = [
-    { ph: "A", t: "Bring the boards home", sub: "longest 1516, widest 640",
-      figs: [`<figure>${figLoad()}<figcaption><b>Seen from the side</b><span>Six long boards at the bottom, the short ones end to end on top. The stack is 640 wide.</span></figcaption></figure>`],
-      do: ["Fold the rear bench and lay the passenger seat as flat as it goes. Measure from the closed tailgate to the dashboard: you need <b>1530 clear, 650 wide</b>.", "Longest boards at the bottom, flat: 1L, 1R, 2L, 2R, D2, D1. The shorter ones end to end on top. The stack is about 290 high and 155 kg.", "Towels between the boards and anything they touch. Strap the stack so it can't slide forward or into the gear lever."],
-      parts: ["towels", "straps", "tape measure"],
+    { ph: "A", t: "Bring the boards home", sub: "longest 1516, widest 640", use: ["tape", "mask", "two"],
+      figs: [`<figure>${figLoad()}<figcaption><b>Seen from the side</b><span>Seven long boards at the bottom, the short ones end to end on top. The stack is 640 wide, about 310 high and 160 kg.</span></figcaption></figure>`],
+      shots: [
+        shot("tape measure · cut sheet", "Measure at the saw", "Before you leave: one of every size, against the cut sheet. Within 1 is fine. A wrong cut is the store's to redo now, not tomorrow.",
+          pic("Measuring board 1L", face(20, 62, 180, 66, "1L"), tapeM(20, 46, 180, "1516"))),
+        shot("your eyes", "Compare the seven of 558", "1B, 1T, 3B, 3T, W1, W2 and W3 side by side, standing on the floor. Their tops have to be level: this size makes the boxes square.",
+          pic("Seven pieces side by side, one sticks out", ["1B", "1T", "3B", "3T", "W1", "W2", "W3"].map((c, i) => R(22 + i * 28, i === 4 ? 36 : 42, 26, i === 4 ? 98 : 92, i === 4 ? "e-board" : "e-new") + tx(35 + i * 28, 92, c, "t", "middle", 10)).join(""), ln(10, 42, 230, 42, "e-redd"), floor(134), eye(214, 26), no(147, 20))),
+        shot("tape measure", "Take the offcuts too", "Ask for the 1304 × 520 piece of sheet 5 and the four of 192 × 610. The braces, the blocks and your test holes come out of them.",
+          pic("The offcuts to take home", R(20, 40, 130, 52, "e-wood"), tx(85, 70, "1304 × 520", "t"), [0, 1, 2, 3].map(i => R(164 + i * 6, 40 + i * 5, 19, 61, "e-wood")).join(""), tx(184, 134, "4 × 192 × 610", "ts"), ok(150, 40))),
+        shot("tape measure", "Make 1530 clear", "Rear bench folded, passenger seat laid flat. Measure from the closed tailgate to the dashboard, and 650 across.",
+          pic("The boards in the car, 1530 clear", PA("M10 112 V84 Q12 54 40 46 H128 Q148 48 170 78 L214 86 Q230 90 230 112 Z", "k-lt"), PA("M46 54 H122 Q138 56 154 78 H34 Q36 60 46 54 Z", "e-face"), R(24, 82, 150, 16, "e-new"), C(54, 114, 16, "k-dk"), C(190, 114, 16, "k-dk"), C(54, 114, 7, "k-lt"), C(190, 114, 7, "k-lt"), dh(24, 174, 32, "1530"))),
+        shot("towels · straps", "Pad it and strap it", "Towels wherever a board touches the car or another board's face. Two straps: the stack mustn't slide forward or into the gear lever.",
+          pic("The stack with towels and straps", [0, 1, 2, 3, 4].map(i => R(30, 52 + i * 14, 180, 12, "e-board")).join(""), PA("M24 122 Q50 112 80 122 T136 122 T192 122 T216 122 V132 H24 Z", "e-new"), R(66, 48, 8, 78, "k-mk"), R(166, 48, 8, 78, "k-mk"), R(62, 42, 16, 9, "k-dk"), R(162, 42, 16, 9, "k-dk"), ar(120, 30, 120, 48)))
+      ],
+      parts: ["towels", "2 straps", "cut sheet"],
       warn: "Keep the boards clear of the windscreen, the gear lever and your view of the mirrors." },
 
-    { ph: "A", t: "Sort, label and cut the strips", sub: "5 sheets of parts + the narrow panel", wide: true,
-      figs: figPieces(),
-      do: ["Measure every piece against the cut list: within 1 is fine. Write its code on masking tape, with an arrow to the <b>top</b> on the sides.", "Stand 1B, 1T, 3B, 3T and the rails W1, W2 and W3 next to each other: their 558 has to be <b>exactly the same</b>, or the boxes can't be square. Sand or plane a longer one down now.", "Mark the <b>front edge</b> of every box piece. On 2B, 2T, 4B and 4T it's a 610 edge: their missing 50 goes at the back, for air.", "Cut F1, F2, P and V from the two lengths of meubelpaneel, with a guide clamped on. They're too narrow for the store's saw."],
-      parts: ["masking tape", "pencil", "tape measure", "saw + guide"],
-      check: "Nothing missing: 8 sides, 8 bottoms and tops, AC, W1, W2, W3, L1, L2, 4 doors, F1, F2, P, V." },
+    { ph: "A", t: "Sort, label and cut the strips", sub: "5 sheets of parts, and board S to saw up", wide: true, use: ["mask", "tape", "square", "sand", "csaw", "clamp", "glasses"],
+      figs: figPieces().concat(`<figure>${figS()}<figcaption><b>Board S: three long cuts, in this order</b><span>P keeps one of the store's straight edges, F1 the other: turn those towards the room. V stays about 87 high for now, because step 17 scribes it to the ceiling. Then cut P, V and F2 to length.</span></figcaption></figure>`, `<figure>${figOff()}<figcaption><b>The 1304 × 520 offcut</b><span>A strip of 100 gives the two braces for box 2, a strip of 120 the four corner blocks and the handle template.</span></figcaption></figure>`),
+      shots: [
+        shot("masking tape · pencil", "Label every piece", "The code on masking tape, on the face that will be hidden. On the sides also an arrow to the <b>top</b>.",
+          pic("A tape label with the code and an arrow up", face(30, 24, 180, 104, ""), mask(82, 58, 66, 28, "1L ↑"), pencil(152, 80))),
+        shot("sandpaper block", "Make the 558s the same", "Take the shortest of the seven as your size. Sand a longer one down to it, keeping the edge square.",
+          pic("Sanding the longer piece down", cut(66, 58, 30, 82, "v"), cut(136, 52, 30, 88, "v"), ln(40, 58, 200, 58, "e-redd"), sandb(151, 52), ar(184, 40, 206, 40), ar(118, 40, 100, 40), tx(81, 50, "shortest", "ts", "middle", 9))),
+        shot("pencil", "Mark the front edge", "A pencil line along the front edge of every box piece. On 2B, 2T, 4B and 4T that's a <b>610</b> edge: they're only 560 deep, and the missing 50 is the air gap at the back.",
+          pic("2B with its front edge marked", face(60, 8, 118, 106, "2B"), ln(62, 114, 176, 114, "e-tape"), dh(60, 178, 126, "610 = front", false, "tb"), dv(8, 114, 194, "560"))),
+        shot("circular saw · guide · 2 clamps", "Set up for the long cuts", "Board S on two offcuts, good face <b>down</b>, tape over the line. Blade 3 deeper than the board. The guide sits off the line by the distance from the blade to the edge of the saw's foot: measure it.",
+          pic("Top view: guide, saw foot and cutting line", face(10, 30, 220, 90, "S"), mask(10, 62, 220, 8), ln(10, 66, 230, 66, "e-redd"), R(4, 96, 232, 14, "e-wood"), R(84, 48, 74, 48, "k-lt"), R(96, 64, 50, 4, "k-dk"), ar(164, 56, 204, 56), dv(66, 96, 60, "foot", false), R(14, 90, 10, 26, "k-mk"), R(216, 90, 10, 26, "k-mk"))),
+        shot("circular saw", "Saw 1, 2, 3", "First a test cut in scrap to check the distance. Then saw in one go without stopping, with the offcut free to fall away. Keep the wide part under the guide.",
+          pic("Sawing along the guide", R(8, 78, 224, 12, "e-wood"), csaw(108, 81), R(14, 90, 212, 18, "e-chip"), R(14, 90, 212, 2.5, "e-face"), R(14, 105.5, 212, 2.5, "e-face"), scrap(28, 108, 34, 16, ""), scrap(204, 108, 22, 16, ""), floor(124), ar(164, 60, 206, 60), dv(108, 111, 142, "3 below"))),
+        shot("square · pencil · saw", "Cut them to length", "P at 1290, V at 644 and F2 at 784. Draw every line with the square. F1 is already the right length.",
+          pic("A square line across a strip", face(14, 56, 212, 44, "P"), ln(168, 48, 168, 108, "e-redd"), square(168, 56, { a: 180, s: .8 }), pencil(172, 96, { a: 40 }), dh(14, 168, 128, "1290", false))),
+        shot("circular saw · square", "Four square blocks", "120 × 120 out of the offcut. Both diagonals 170, all four alike: these blocks make every corner of the boxes square, so be fussy here.",
+          pic("A corner block checked with a square", scrap(74, 36, 84, 84, ""), ln(74, 36, 158, 120, "e-redd"), ln(158, 36, 74, 120, "e-redd"), tx(116, 74, "170", "tr"), square(68, 126, { s: 1 }), ok(186, 40)))
+      ],
+      parts: ["all boards", "board S", "offcut 1304 × 520"],
+      check: "Nothing missing: 8 sides, 8 bottoms and tops, AC, W1, W2, W3, L1, L2, 4 doors, F1, F2, P, V, 2 braces, 4 blocks." },
 
-    { ph: "A", t: "Iron on the edge tape", sub: "about 35 m of 20 mm white tape",
+    { ph: "A", t: "Iron on the edge tape", sub: "about 35 m of 20 mm white tape", use: ["iron", "sand", "trim", "block"],
       figs: figTape(),
-      do: ["Lightly sand each edge so it's flat and clean.", "Iron slowly (cotton, no steam), then press with a wood block while it cools.", "Trim both faces flush and take the sharp corner off with fine paper.", "Tape the bottom edge of P too: it stands on the floor of a laundry room, and bare chipboard swells when it gets wet."],
-      parts: ["<b>~35 m</b> tape", "iron", "trimmer", "wood block", "fine paper"],
-      warn: "Tape before you drill anything: all the marks are measured from the taped front edge." },
+      shots: [
+        shot("fine sandpaper on a block", "Sand the edge flat", "Two light strokes along the edge to take the saw fluff off, then wipe or vacuum it. Tape doesn't stick to dust.",
+          pic("Sanding the edge of a board", R(20, 74, 200, 62, "e-chip"), sandb(110, 74, { s: 1.2 }), ar(150, 50, 196, 50), tx(120, 110, "edge up", "ts"))),
+        shot("scissors", "Cut the strip 20 longer", "10 over at each end. The tape is 20 wide on a board of 18, so it hangs 1 over each face.",
+          pic("The tape hangs over at both ends", R(40, 78, 160, 58, "e-chip"), R(22, 70, 196, 8, "e-new"), dh(22, 40, 58, "10"), dh(200, 218, 58, "10"), tx(120, 62, "glue side down", "tb"))),
+        shot("iron · cotton, no steam", "Iron it on, slowly", "Start in the middle and work to the ends, about 10 cm every 3 seconds. The glue has to melt all the way through: you'll see the tape settle.",
+          pic("Ironing on the edge tape", R(14, 90, 212, 48, "e-chip"), R(14, 84, 212, 6, "e-new"), iron(76, 80), ar(160, 60, 206, 60), ar(68, 60, 26, 60))),
+        shot("wood block", "Press till it's cool", "Rub it down hard with a block, straight behind the iron, until you can hold your hand on it. A loose spot? Iron it again.",
+          pic("Pressing the tape with a wood block", R(14, 90, 212, 48, "e-chip"), R(14, 84, 212, 6, "e-new"), scrap(80, 52, 80, 32, "press"), ar(100, 22, 100, 48), ar(140, 22, 140, 48))),
+        shot("sandpaper block", "Take off the ends", "Fold the end down over the corner and sand through the fold, always <b>towards</b> the board, never away from it.",
+          pic("Sanding off the end of the tape", R(14, 66, 150, 72, "e-chip"), R(14, 60, 150, 6, "e-new"), PA("M164 60 Q176 62 176 78 L171 78 Q171 66 164 66 Z", "e-new"), Shots.G(186, 66, 60, sandb(0, 0)), ar(224, 96, 196, 100))),
+        shot("edge trimmer", "Trim both long sides", "Set the trimmer flat on the face and push it along in one stroke. It cuts the 1 mm that hangs over, first one face, then the other.",
+          pic("Section: trimming the overhang flush", cut(96, 58, 44, 84, "v"), R(90, 50, 56, 8, "e-new"), trimmer(70, 60, { s: 1 }), ar(196, 44, 150, 53, "red"), tx(200, 40, "1 over", "tr"))),
+        shot("fine sandpaper", "Break the corner", "One light stroke at 45° along each edge. It takes the sharpness off and stops the tape from catching.",
+          pic("Sanding the corner at 45 degrees", cut(60, 74, 60, 70, "v"), R(60, 66, 60, 8, "e-new"), Shots.G(126, 64, 45, sandb(0, 0)), tx(182, 60, "45°", "tb"), tx(172, 110, "one stroke", "ts"))),
+        shot("iron", "Doors: short edges first", "Tape 1 and 2, trim them, then 3 and 4. The long strips then cover the ends of the short ones.",
+          pic("The order of the four door edges", face(84, 18, 72, 114, "door"), ln(86, 18, 154, 18, "e-tape"), ln(86, 132, 154, 132, "e-tape"), ln(84, 22, 84, 128, "e-hinge"), ln(156, 22, 156, 128, "e-hinge"), tx(120, 12, "1", "tb"), tx(120, 147, "2", "tb"), tx(70, 80, "3", "tr"), tx(170, 80, "4", "tr")))
+      ],
+      parts: ["<b>~35 m</b> tape"],
+      warn: "Tape before you drill anything: all the marks are measured from the taped front edge. Tape the bottom edge of P too, bare chipboard swells when it gets wet." },
 
-    { ph: "A", t: "Mark and drill the sides", sub: "the drill map", wide: true,
+    { ph: "A", t: "Mark and drill the sides", sub: "the drill map", wide: true, use: ["square", "tape", "prick", "template", "clamp", "drill", "b5", "mask", "pz"],
       figs: [`<figure><div class="scroll">${figDrill()}</div><div class="legend"><span><i class="lg-ring"></i>confirmat: drill it from the outside face</span><span><i class="lg-plate"></i>hinge plate centre line</span><span><i class="lg-pin"></i>shelf-pin hole</span><span><i class="lg-band"></i>where a panel meets this face</span><span><i class="lg-tape"></i>front edge</span></div><figcaption><b>Every mark on every side</b><span>Inside faces, front edge on the left. The top boxes are drawn above the tall ones, as they'll stand. Heights are up from the bottom edge of that side.</span></figcaption></figure>`, drillTable()],
-      do: ["Mark the confirmat centres on the <b>outside</b> face of every side: 9 from the bottom and the top, and 9 from the back edge for the wall rails. Don't drill them yet.", "Drill the shelf-pin rows on the inside faces of 3L, 3R, 4L and 4R: the first hole 216 up, 12 holes every 32, 10 deep.", "Drill the hinge-plate holes inside <b>1L, 2R, 3L and 4R</b>: two per plate, 5 mm wide and 12 deep, 16 above and 16 below the line, 37 from the front edge. Screw the plates on with the screws that sit in them."],
-      parts: ["<b>11×</b> mounting plate", "pin template", "5 mm bit", "square"],
+      shots: [
+        shot("square · pencil", "Line at 9 from the end", "On the <b>outside</b> face of every side, across the bottom and the top. 9 is the middle of the 18 panel behind it.",
+          pic("A line 9 from the end of the side", face(20, 40, 200, 92, "outside of 1L"), ln(44, 40, 44, 132, "e-redd"), square(44, 40, { a: 90, s: .8 }), pencil(46, 100, { a: 35 }), dh(20, 44, 30, "9"))),
+        shot("nail · hammer", "Cross and prick", "Three crosses on each line: 50, 305 and 560 from the front, or 50, 280 and 510 on boxes 2 and 4. For the rails, 9 from the back edge. Tap a dent with a nail. <b>Don't drill these yet</b>: that happens in step 7, with the panel clamped on.",
+          pic("Pricking the marks with a nail", FLAT, [50, 120, 190].map(x => crs(x, 96, 7)).join(""), nail(120, 99), hammer(120, 60), tx(50, 84, "50", "tr"), tx(104, 84, "305", "tr", "end"), tx(190, 84, "560", "tr"))),
+        shot("5 mm bit · offcut", "Make the pin template", "A straight strip of offcut, 60 wide: 12 holes in the middle, the first 216 from the end, then every 32. Drill them as straight as you can. Write BOTTOM on one end.",
+          pic("The pin template with twelve holes", R(8, 60, 224, 34, "e-wood"), Array.from({ length: 12 }, (_, i) => C(92 + i * 11.6, 77, 2.8, "e-void")).join(""), dh(8, 92, 48, "216"), dh(150, 161.6, 48, "32"), tx(34, 81, "BOTTOM", "t", "middle", 9))),
+        shot("2 clamps", "Clamp it on a top box side", "Inside face up. Bottom end flush with the bottom edge, the holes 100 from the front. Then again at 530, or 470 on 4L and 4R.",
+          pic("The template on the inside of 3L", face(10, 20, 220, 112, ""), ln(12, 132, 228, 132, "e-tape"), R(10, 88, 200, 22, "e-wood"), Array.from({ length: 12 }, (_, i) => C(84 + i * 10, 99, 2.4, "e-void")).join(""), R(22, 80, 9, 40, "k-mk"), R(192, 80, 9, 40, "k-mk"), dv(99, 132, 220, "", true), tx(214, 80, "100", "tr"), tx(60, 50, "3L inside", "ts"), tx(120, 146, "front edge", "tb"))),
+        shot("5 mm bit · flag at 28", "Drill the pin holes", "10 deep in the side. The template is 18 thick, so the tape flag goes at <b>28</b>. Hold the drill upright, 24 holes per side.",
+          pic("Drilling through the template, 10 deep", cut(14, 106, 212, 40), scrap(14, 66, 212, 40, ""), hole(114, 66, 12, 62), drill(120, 128, { d: 11, len: 72, flag: 62 }), dv(106, 128, 170, "10"), tx(34, 90, "template 18", "t", "start", 10))),
+        shot("square · pencil", "Mark the hinge plates", "Inside 1L, 2R, 3L and 4R only. A line across at each height on the map, then two crosses 37 from the front edge, 16 above and 16 below the line.",
+          pic("The two holes of a hinge plate", face(34, 8, 190, 134, ""), ln(34, 10, 34, 140, "e-tape"), ln(34, 75, 190, 75, "e-blued"), crs(110, 40), crs(110, 110), dh(34, 110, 24, "37"), dv(75, 110, 150, "16"), dv(40, 75, 150, "16"), tx(192, 78, "103", "tb", "start"))),
+        shot("5 mm bit · flag at 12", "Drill 12 deep", "Two holes per plate, 22 in all. Vacuum the dust out of them.",
+          pic("A 5 mm hole 12 deep", FLAT, hole(114, 96, 12, 26), drill(120, 122, { d: 11, len: 58, flag: 26 }), dv(96, 122, 160, "12"))),
+        shot("PZ2 screwdriver, by hand", "Screw the plates on", "With the two screws that sit in the plate. By hand, until it's snug: a drill strips chipboard in a second.",
+          pic("Screwing on the hinge plate by hand", FLAT, R(84, 86, 72, 10, "e-steel", 'rx="2"'), hole(90, 96, 9, 26), hole(141, 96, 9, 26), screw(94.5, 121, 12), screw(145.5, 121, 12), sdriver(145, 90), turn(145, 22, 10), ok(40, 40)))
+      ],
+      parts: ["8 sides", "<b>11×</b> mounting plate"],
       warn: "Decide which way the fridge door opens first. If the dryer is in the way, put D2's plates on 2L and D4's on 4L instead." },
 
-    { ph: "A", t: "Drill the hinge cups in the doors", sub: "35 mm Forstner and the hinge jig",
-      figs: [`<figure>${figCups()}<figcaption><b>Cup centres</b><span>D1 gets three and D2 four: it's the widest door, a bit over the 600 in Hettich's table, so it has one more than its weight asks for.</span></figcaption></figure>`, `<figure>${figCupSection()}<figcaption><b>Cup in the back face</b><span>From the Hettich leaflet of these hinges: 21.5 to the centre, 13 deep. Many jigs are preset to 22.5, so check yours on the test piece.</span></figcaption></figure>`],
-      do: ["Test first: drill one cup in an offcut, <b>21.5</b> from its edge and 13 deep, and clip that hinge onto a plate on 1L. The offcut should cover the front edge of the side by <b>15</b>. More than 2 off? Change the cup distance before you touch a door.", "Door face down, jig clamped on: every cup 21.5 in from the hinge edge. Up from the door's bottom: D1 at 100, 755 and 1410. D2 at 95, 535, 975 and 1415. D3 and D4 at 100 and 678.", "Press each hinge in square and screw it down."],
-      parts: ["<b>11×</b> hinge", "<b>22×</b> 4 × 16", "35 mm bit + hinge jig", "offcut"],
-      warn: "Set the depth stop at 13. The board is 18, so 5 is all that's left under the cup." },
+    { ph: "A", t: "Drill the hinge cups in the doors", sub: "35 mm Forstner bit, 13 deep", use: ["blanket", "hjig", "square", "clamp", "drill", "forst", "vac", "prick", "pz"],
+      figs: [`<figure>${figCups()}<figcaption><b>Cup centres</b><span>D1 gets three and D2 four: it's the widest door, a bit over the 600 in Hettich's table, so it has one more than its weight asks for.</span></figcaption></figure>`, `<figure>${figCupSection()}<figcaption><b>Cup in the back face</b><span>21.5 to the centre. Hettich asks for at least 12 deep in a door of 15 to 25; we drill 13, so the hinge always seats.</span></figcaption></figure>`],
+      shots: [
+        shot("Forstner bit · offcut", "Test one first", "One cup in an offcut: centre <b>21.5</b> from the edge, 13 deep. Press a hinge in and screw it down.",
+          pic("The test cup in an offcut", face(30, 10, 180, 106, "", "e-wood"), ln(30, 12, 30, 114, "e-hinge"), C(83, 63, 40, "e-void"), crs(83, 63, 7), dh(30, 83, 128, "21.5", false), tx(166, 80, "offcut", "t"))),
+        shot("your eyes · tape measure", "Check it on 1L", "Clip the test piece onto a plate. It should cover the front edge of the side by <b>15</b>. More than 2 off? Move the cup before you touch a door.",
+          pic("From above: the test piece covers the side by 15", cut(84, 12, 40, 88, "v"), R(91, 102, 134, 36, "e-wood"), tx(166, 124, "offcut", "t"), dh(91, 124, 94, "", true), tx(140, 92, "15", "tr"), tx(104, 50, "1L", "t"), R(124, 60, 10, 30, "e-steel"), PA("M134 76 Q160 74 160 102", "e-ink"))),
+        shot("hinge template · square · nail", "Mark every cup", "Door <b>face down</b> on a blanket, the hinge edge towards you. Heights go up from the door's bottom edge. Prick each centre through the template.",
+          pic("Marking the cups on the back of the door", face(10, 26, 220, 100, "back of D1"), ln(12, 126, 228, 126, "e-hinge"), [34, 124, 206].map(x => C(x, 108, 11, "e-cup") + crs(x, 108, 5)).join(""), tx(34, 92, "100", "tr"), tx(124, 92, "755", "tr"), tx(206, 92, "1410", "tr"), tx(120, 143, "hinge edge", "tr"))),
+        shot("35 mm Forstner · gear 2, half speed", "Drill 13 deep", "Clamp the door down. Point in the dent, drill upright, press gently and lift every few mm to clear the chips. Go slow at the end and measure: only 5 is left under it.",
+          pic("The Forstner bit 13 deep", FLAT, hole(81.5, 96, 77, 29), forstner(120, 125, { d: 77, len: 62 }), dv(96, 125, 176, "13"), dv(125, 136, 20, "5 left"))),
+        shot("vacuum cleaner · hinge", "Clean it, press it in", "Vacuum the cup. Push the hinge in with your thumbs until its rim lies flat on the door.",
+          pic("Vacuuming the cup and pressing the hinge in", FLAT, hole(30, 96, 64, 29), vac(62, 92), hole(142, 96, 64, 29), PA("M146 96 V120 H202 V96 M134 92 H214 V96 H134 Z", "e-steel"), ar(156, 60, 156, 88), ar(192, 60, 192, 88))),
+        shot("square", "Set it square", "The arm points straight away from the edge. Hold the square against the door edge and line the arm up with it.",
+          pic("The hinge arm square to the edge of the door", face(14, 62, 212, 80, "door"), ln(16, 62, 224, 62, "e-hinge"), C(110, 92, 24, "e-steel"), R(72, 84, 76, 16, "e-steel", 'rx="8"'), C(82, 92, 3.5, "e-void"), C(138, 92, 3.5, "e-void"), R(101, 22, 18, 62, "e-steel"), square(120, 62, { s: .7 }), ok(40, 34))),
+        shot("nail · PZ2 or Torx · 2× 4 × 16", "Two screws per hinge", "Prick the two holes, no pilot needed. Gear 1, clutch on its lowest, the last bit by hand.",
+          pic("Two 4 by 16 screws through the hinge", FLAT, hole(81.5, 96, 77, 29), PA("M84 96 V120 H156 V96 M44 91 H196 V96 H44 Z", "e-steel"), screw(56, 126, 16), screw(184, 126, 16), driver(184, 90, { len: 12, m: -1 }), tx(56, 80, "4 × 16", "tr")))
+      ],
+      parts: ["D1–D4", "<b>11×</b> hinge", "<b>22×</b> 4 × 16", "offcut"],
+      warn: "Drill from the back face. The board is 18: at 13 deep there's 5 left, and one slip shows on the front for good." },
 
-    { ph: "A", t: "Drill the handle holes", sub: "5 mm, from the front",
-      figs: [`<figure>${figHandles()}<figcaption><b>Handle holes</b><span>40 in from the edge without hinges. Lower doors: 997 and 1317 up from the door's bottom edge. Upper doors: 39 and 199.</span></figcaption></figure>`],
-      do: ["Make a template from an offcut: two holes at the handle spacing (320 and 160), 40 from one edge.", "Clamp a scrap block behind the door and drill straight through from the front."],
-      parts: ["offcut template", "scrap block", "5 mm bit"],
-      check: "D1's handle sticks out less than 40. With D1 open at 90° there's about 50 to the exterior wall." },
+    { ph: "A", t: "Drill the handle holes", sub: "5 mm, 128 apart, from the front", use: ["square", "drill", "b5", "clamp", "scrap", "mask"],
+      figs: [`<figure>${figHandles()}<figcaption><b>Handle holes</b><span>40 in from the edge without hinges. Lower doors: 1000 and 1128 up from the door's bottom edge. Upper doors: 39 and 167.</span></figcaption></figure>`],
+      shots: [
+        shot("5 mm bit · offcut · square", "Make a template", "Two 5 mm holes in an offcut with a straight edge: 40 from that edge, 128 apart.",
+          pic("The handle template", scrap(24, 26, 192, 84, ""), ln(24, 110, 216, 110, "e-tape"), C(58, 74, 6, "e-void"), C(182, 74, 6, "e-void"), dh(58, 182, 60, "128"), dv(74, 110, 120, "40"), tx(120, 128, "straight edge", "tb"))),
+        shot("a real handle", "Try the handle in it", "Both bolts have to drop through and turn into the handle without forcing. Fix the template, not the door.",
+          pic("The handle bolted onto the template", R(24, 78, 192, 26, "e-wood"), hole(54, 78, 10, 26), hole(176, 78, 10, 26), PA("M52 78 V58 Q120 34 188 58 V78 H176 V66 Q120 48 64 66 V78 Z", "k-dk"), screw(59, 62, 20, { a: 180 }), screw(181, 62, 20, { a: 180 }), tx(120, 126, "bolts from below", "ts"), ok(216, 34))),
+        shot("tape measure · masking tape", "Mark the height", "On the front of the door, at the edge <b>without</b> hinges. The lower hole goes 1000 up on D1 and D2, 39 up on D3 and D4. Stick masking tape there first.",
+          pic("The template on the front of D1", face(70, 6, 100, 138, "D1"), ln(70, 8, 70, 142, "e-hinge"), mask(148, 44, 18, 44), C(157, 50, 3, "e-redf"), C(157, 78, 3, "e-redf"), dv(78, 144, 184, "1000"), dv(50, 78, 184, "128"))),
+        shot("5 mm bit · scrap · clamps", "Drill from the front", "Scrap block clamped tight on the back, template on the front. Drill straight through into the scrap.",
+          pic("Drilling through the template and the door into scrap", Shots.G(8, 8, 0, scrap(50, 40, 140, 26, "") + tx(76, 57, "template", "t", "middle", 10) + cut(14, 66, 212, 40) + scrap(50, 106, 140, 26, "") + tx(76, 123, "scrap", "t", "middle", 10) + hole(114, 40, 12, 74) + drill(120, 114, { d: 11, len: 77 }) + clamp(180, 40, 92, { reach: 54, m: -1 }), .84)))
+      ],
+      parts: ["D1–D4", "a handle"],
+      check: "D1's handle sticks out 29. With D1 open at 90° there's about 50 to the exterior wall." },
 
-    { ph: "B", t: "Build the two tall boxes", sub: "box 1 for storage, box 2 for the fridge",
-      figs: figTall(),
-      do: ["Work on blankets on a flat floor, the box lying on its <b>front</b>: the front edges line up by themselves and you can reach the back. The drawings show it standing, so the parts read the right way up.", "Clamp the bottom between the two sides, flush at the front and the end. Drill 5 mm through the side into the edge, about 43 deep in all. Then widen the hole to 7 mm <b>in the side only</b>, and countersink it. A confirmat step drill does this in one go.", "Drive 3 confirmats. The same at the top, then the other side.", "Box 1: clamp the wall rails between the sides, flush with the back edges: W1 against the top, W2 on the bottom. 2 confirmats into each end. They keep the box square, and they're what you screw to the wall.", "Box 2: keep 2B and 2T flush at the front, so the 50 gap is at the back.", "Do the last turn by hand and sink every head flush: the boxes stand tight against each other."],
-      parts: ["boxes 1 and 2", "W1", "W2", "<b>32×</b> confirmat 7 × 40", "<b>4×</b> clamp", "5 and 7 mm bit"] },
+    { ph: "B", t: "Build the two tall boxes", sub: "box 1 for storage, box 2 for the fridge", use: ["blanket", "block", "clamp", "drill", "b5", "b7", "csink", "hex", "mask"],
+      figs: figTall().concat(`<figure>${figConfirmat()}<figcaption><b>One confirmat joint</b><span>5 mm all the way, 43 deep, then 7 mm through the side only, then countersink. Every corner of all four boxes is made like this.</span></figcaption></figure>`),
+      shots: [
+        shot("blankets", "Lay it on its front", "The box is built lying on its front edges, on blankets on a flat floor. That lines the fronts up by itself, and you can reach the back. Start with 1L, 1B and 1T.",
+          lying(["1B", "1T"], ["1L"], "Box 1 lying on its front: 1L with 1B and 1T")),
+        shot("2 square blocks · 4 clamps", "Clamp the corner square", "A block in the corner, one clamp to the side and one to the panel. End and front flush. Feel it with your finger before you drill.",
+          pic("A square block holds the side and the panel at 90 degrees", R(44, 4, 18, 106, "e-new"), R(62, 92, 150, 18, "e-new"), scrap(62, 32, 60, 60, "block"), clamp(44, 48, 78, { a: -90, reach: 26, m: -1 }), clamp(108, 32, 78, { reach: 28, m: -1 }), tx(40, 128, "side", "tb"), tx(192, 84, "panel", "tb"))),
+        shot("5 mm wood bit · flag at 43", "5 mm, 43 deep", "Through the pricked mark, through the side and on into the edge of the panel. Keep the drill level: 9 of board on each side of the hole is all you have.",
+          pic("5 mm through the side into the edge", joint(hole(96, 69, 95, 12), drill(191, 75, { a: -90, d: 11, len: 108, flag: 95, m: -1 }), dh(96, 191, 44, "") + tx(164, 40, "43", "tr"), jl))),
+        shot("7 mm wood bit · flag at 18", "7 mm, the side only", "Widen the hole in the side, and stop where the panel starts. Go back and do this to all three holes.",
+          pic("7 mm through the side only", joint(hole(136, 69, 55, 12), hole(96, 67, 40, 16), drill(136, 75, { a: -90, d: 15, len: 52, flag: 40, m: -1 }), dh(96, 136, 44, "18"), jl))),
+        shot("countersink", "Countersink", "A cone just wide enough for the head: about 10 across. Hold a confirmat upside down in it to check.",
+          pic("Countersinking the hole", joint(hole(136, 69, 55, 12), hole(96, 67, 40, 16), csink(108, 75, { a: -90, m: -1, len: 24 }), jl))),
+        shot("4 mm hex · gear 1, low clutch", "Drive the confirmat", "Slow and straight. If the clutch slips early, turn it up one click at a time. Do the middle one first, then the outer two.",
+          pic("Driving in a confirmat", joint(hole(96, 69, 95, 12), confir(184, 75, { a: -90 }), driver(98, 75, { a: -90, len: 14, m: -1 }), jl))),
+        shot("4 mm T-key, by hand", "Last turn by hand", "Until the joint closes and the head is flush. Stop there: one turn more and the thread strips the chipboard.",
+          pic("The last turn with the T-key", joint(confir(184, 75, { a: -90 }), tkey(100, 75, { a: -90 }), jl), turn(40, 34, 13), ok(212, 26))),
+        shot("a straight ruler", "Feel for the heads", "Slide a ruler over the outside. A head that catches gets another touch of countersink: the boxes stand tight against each other.",
+          pic("Checking that the screw heads are flush", FLAT, R(62, 90, 116, 6, "e-steel"), confir(48, 184, { k: 2.2 }), R(14, 136, 212, 20, "e-paper"), ok(48, 70), confir(196, 178), no(196, 70), ln(178, 90, 226, 90, "e-redd"))),
+        shot("clamps · 5, 7, countersink, hex", "Box 1: add the rails", "W1 against 1T and W2 on 1B, flush with the back edges, which now face up. 2 confirmats into each end. Then close the box with 1R the same way.",
+          lying(["1L", "1B", "1T"], ["W1", "W2"], "Box 1 lying down with the rails W1 and W2 at the back")),
+        shot("tape measure", "Box 2: leave 50 at the back", "2B and 2T flush with the <b>front</b> edges, so on the floor like the rest. At the back they stop 50 short: that's the fridge's air.",
+          lying(["2L", "2R"], ["2B", "2T"], "Box 2 lying down: the panels stop 50 below the back edge"))
+      ],
+      parts: ["boxes 1 and 2", "W1", "W2", "<b>32×</b> confirmat 7 × 40"],
+      warn: "Never drill 7 mm into the edge of a panel. The thread needs that chipboard, and there's no second try." },
 
-    { ph: "B", t: "Build the two top boxes", sub: "box 3 on the left, box 4 on the right",
+    { ph: "B", t: "Build the two top boxes", sub: "box 3 on the left, box 4 on the right", use: ["blanket", "block", "clamp", "tape", "drill", "b5", "b7", "csink", "hex"],
       figs: figTopBoxes(),
-      do: ["Box 3 goes together like box 1, with one wall rail: W3, against the top.", "Box 4: join 4L to 4B and 4T, clamp AC in on a 50 spacer from the back edge, then close it with 4R. 3 confirmats into each end of AC."],
-      parts: ["boxes 3 and 4", "W3", "AC", "<b>34×</b> confirmat 7 × 40", "<b>4×</b> clamp", "50 spacer"] },
+      shots: [
+        shot("blocks · 5, 7, countersink, hex", "Box 3: like box 1", "3L, 3B and 3T first, then the one rail W3 against 3T, flush with the back edges. Close it with 3R.",
+          lying(["3L", "3B", "3T"], ["W3"], "Box 3 lying down with rail W3")),
+        shot("blocks · 5, 7, countersink, hex", "Box 4: one side first", "4L with 4B and 4T, flush at the front, 50 short at the back.",
+          lying(["4B", "4T"], ["4L"], "Box 4 lying down: 4L with 4B and 4T")),
+        shot("pencil · tape measure", "Draw where AC goes", "On the inside of 4L and 4R, a line 50 below the back edge. AC goes under that line, level with the backs of 4B and 4T.",
+          pic("The line for AC, 50 below the back edge", face(18, 22, 204, 112, "4L inside"), ln(18, 52, 222, 52, "e-redd"), R(18, 52, 204, 11, "e-new"), tx(196, 76, "AC", "tb"), dv(22, 52, 60, "50"), tx(120, 15, "back edge, facing up", "ts"), tx(120, 146, "front edge, on the blanket", "tb"))),
+        shot("clamps · 5, 7, countersink, hex", "Screw AC to 4L", "3 confirmats through the outside of 4L: 118, 392 and 666 up from its bottom, 59 from the back edge. Clamp AC to a block so it can't move.",
+          pic("Three confirmats into the end of AC", face(14, 24, 212, 108, "") + tx(120, 116, "outside of 4L", "ts"), R(14, 50, 212, 11, "e-hid"), [46, 120, 194].map(x => C(x, 55, 5, "e-redf")).join(""), tx(46, 80, "118", "tr"), tx(120, 80, "392", "tr"), tx(194, 80, "666", "tr"), dv(24, 55, 72, "59"))),
+        shot("same again", "Close it with 4R", "Check that AC sits on its line at both ends, then the last nine confirmats.",
+          lying(["4L", "4B", "4T", "AC"], ["4R"], "Box 4 lying down, closed with 4R"))
+      ],
+      parts: ["boxes 3 and 4", "W3", "AC", "<b>34×</b> confirmat 7 × 40"] },
 
-    { ph: "B", t: "Square and brace them", sub: "both diagonals equal",
+    { ph: "B", t: "Square and brace them", sub: "both diagonals equal", use: ["tape", "hex", "clamp", "drill", "b4", "b3", "torx"],
       figs: figSquare(),
-      do: ["Measure both diagonals of every box. If one is longer, push that corner in until they match, and tighten the confirmats again.", "Boxes 1 and 3 stay square on their rails, and box 4 on AC. Box 2 has an open back, so screw two offcuts across its back edges with 4 × 40. Drill 3 mm first."],
-      parts: ["<b>2×</b> offcut 636 × 190", "<b>8×</b> 4 × 40"],
-      check: "Diagonals within 2. Box 2 keeps its offcuts on until it goes into its place." },
+      shots: [
+        shot("tape measure", "Measure corner to corner", "Outside corner to outside corner, both ways, at the back edge. The same within 2 means the box is square.",
+          pic("Measuring both diagonals", R(60, 12, 120, 124, "e-board"), R(68, 20, 104, 108, "e-void"), ln(60, 12, 180, 136, "e-redd"), ln(180, 12, 60, 136, "e-redd"), tx(120, 58, "A = B", "tr"))),
+        shot("your hands", "Push the long corner in", "Loosen nothing. Push on the two corners of the longer diagonal until both match, then turn every confirmat a touch tighter.",
+          pic("Pushing a box square", PG([[74, 14], [190, 14], [166, 134], [50, 134]], "e-board"), PG([[82, 22], [180, 22], [158, 126], [60, 126]], "e-void"), ln(190, 14, 50, 134, "e-redd"), ar(222, 2, 196, 12), ar(18, 148, 44, 138), tx(144, 90, "longer", "tr"))),
+        shot("4 mm bit · clamps", "Drill the braces", "Only box 2 needs them. Two 4 mm holes at each end of both braces, 9 from the end, so the screws meet the middle of the side.",
+          pic("The holes in a brace", R(14, 46, 212, 56, "e-new"), [[24, 60], [24, 88], [216, 60], [216, 88]].map(p => C(p[0], p[1], 4.5, "e-void")).join(""), tx(120, 78, "646 × 100", "tb"), dh(14, 24, 36, "9"), dh(216, 226, 36, "9"))),
+        shot("3 mm bit · flag at 43", "Pilot into the edge", "Hold a brace across the back edges of 2L and 2R at each end of the box, with the box square. Drill 3 mm through the holes, 25 into the edge.",
+          pic("A 3 mm pilot into the edge of the side", R(60, 84, 42, 62, "e-chip"), cut(14, 58, 212, 26), hole(76.5, 58, 9, 26), hole(78, 84, 6, 55), drill(81, 139, { d: 6, len: 90, flag: 81 }), dv(84, 139, 122, "25"), tx(200, 75, "brace", "t", "middle", 10), tx(156, 116, "edge of 2L", "t", "start", 10))),
+        shot("Torx bit · 4 × 40", "Screw them on", "8 screws, low clutch. Measure the diagonals once more. The braces come off again in step 12.",
+          pic("Screwing on the brace", R(60, 88, 42, 58, "e-chip"), cut(14, 62, 212, 26), screw(81, 138, 34), driver(81, 62, { len: 12 }), tx(200, 79, "brace", "t", "middle", 10)))
+      ],
+      parts: ["<b>2×</b> brace 646 × 100", "<b>8×</b> 4 × 40"],
+      check: "Diagonals within 2. Box 2 keeps its braces on until it stands in its place." },
 
-    { ph: "B", t: "Legs under boxes 1 and 2", sub: "4 under box 1, 6 under box 2",
+    { ph: "B", t: "Legs under boxes 1 and 2", sub: "4 under box 1, 6 under box 2", use: ["tape", "prick", "drill", "torx", "two"],
       figs: [`<figure>${figLegs()}<figcaption><b>Bottom view</b><span>Ten legs, 80 from the front and 80 from the back. The plates next to the middle join stay on their own box.</span></figcaption></figure>`],
-      do: ["Screw the leg plates to the underside. Box 2 gets an extra pair in the middle, where the fridge stands.", "Turn every leg all the way in (100) and push it onto its plate.", "Lift each box upright with two people. Don't tip it over its legs or drag it: they're strong downwards, not sideways."],
-      parts: ["2 people", "<b>10×</b> leg + plate", "<b>40×</b> 4 × 16"] },
+      shots: [
+        shot("tape measure · pencil", "Mark the ten legs", "On the underside, which you can reach while the box still lies down. 80 from the front edge and 80 from the back.",
+          pic("The leg positions under box 1", face(50, 14, 140, 122, ""), [[70, 36], [170, 36], [70, 114], [170, 114]].map(p => C(p[0], p[1], 13, "e-new") + crs(p[0], p[1], 5)).join(""), dv(14, 36, 206, "80"), dv(114, 136, 206, "80"), tx(120, 79, "under 1B", "ts"), tx(120, 148, "front", "tb"))),
+        shot("nail · hammer", "Prick the screw holes", "Hold the foot plate on its cross and prick its four holes. A 4 × 16 needs no pilot in the face of the board.",
+          pic("Pricking the holes of the leg plate", FLAT, R(76, 88, 88, 8, "k-dk"), nail(90, 99), hammer(90, 60), ar(180, 40, 180, 66))),
+        shot("Torx bit · 4× 4 × 16", "Screw the plates on", "Four per plate, 40 in all. Nothing longer: 18 of board is all there is, and the fridge stands on the other side.",
+          pic("4 by 16 screws in the leg plate", FLAT, R(66, 88, 108, 8, "k-dk"), screw(82, 123, 16), screw(158, 123, 16), driver(158, 88, { len: 12, m: -1 }), dv(96, 136, 200, "18"))),
+        shot("your hands", "Turn the legs in, push them on", "Every leg all the way in: that's 100. Push it onto its plate until it clicks.",
+          pic("Pushing a leg onto its plate", FLAT, R(84, 88, 72, 8, "k-dk"), Shots.G(120, 82, 180, leg(0, 0, 58)), ar(164, 34, 164, 74), turn(76, 42, 12), dv(24, 82, 186, "100"))),
+        shot("2 people", "Stand it up", "One at each end. Lift the whole box clear of the floor, turn it upright in the air, and put it down on all its legs at once.",
+          pic("Two people lift the box upright", R(84, 14, 72, 96, "e-new"), leg(98, 110, 22), leg(142, 110, 22), man(52, 144, {}), man(188, 144, { m: -1 }), floor(144), ar(120, 90, 120, 50))),
+        shot("", "Don't tip or drag it", "Legs are strong downwards and weak sideways: tipping the box over them, or sliding it on them, snaps them off.",
+          pic("Tipping a box over its legs breaks them", Shots.G(96, 134, -22, R(-4, -100, 72, 86, "e-board") + R(0, -14, 10, 14, "k-lt") + R(54, -14, 10, 14, "k-lt")), floor(134), no(196, 40), PA("M176 74 A80 80 0 0 0 150 26", "e-red")))
+      ],
+      parts: ["<b>10×</b> leg + plate", "<b>40×</b> 4 × 16"] },
 
-    { ph: "C", t: "Fit the filler strips", sub: "F1 on box 1, F2 on box 3",
+    { ph: "C", t: "Fit the filler strips", sub: "F1 on box 1, F2 on box 3", use: ["tape", "square", "prick", "clamp", "drill", "torx"],
       figs: figFiller(),
-      do: ["Screw 2 brackets to the outside of 1L at the front edge, and 2 to 3L.", "Screw F1 and F2 to them from behind, level with the bottom of their box, their backs flush with the front of the box.", "Do this now: once the boxes stand against the wall you can't reach the brackets."],
-      parts: ["F1", "F2", "<b>4×</b> bracket", "<b>16×</b> 4 × 16"] },
+      shots: [
+        shot("tape measure · pencil", "Mark the brackets", "On the outside of 1L at 300 and 1300 up from its bottom, on 3L at 150 and 630. One leg of the bracket exactly flush with the front edge.",
+          pic("The bracket heights on 1L", face(70, 8, 70, 134, "1L"), ln(140, 10, 140, 140, "e-tape"), R(122, 28, 18, 5, "e-steel"), R(122, 108, 18, 5, "e-steel"), dv(110, 142, 160, "300"), dv(30, 142, 196, "1300"), tx(140, 148, "", "tb"))),
+        shot("nail · Torx · 2× 4 × 16", "Screw them to the side", "Prick and screw, two per leg. Keep the front leg flush: a filler that sticks out won't line up with the doors.",
+          pic("The bracket flush with the front edge, from above", cut(130, 10, 40, 92, "v"), R(124, 20, 6, 82, "e-steel"), R(46, 96, 84, 6, "e-steel"), screw(162, 46, 16, { a: -90 }), screw(162, 76, 16, { a: -90 }), driver(126, 46, { a: -90, len: 8, m: -1, s: .8 }), ln(30, 102, 214, 102, "e-redd"), tx(200, 118, "front edge", "tb"), tx(150, 60, "", "t"))),
+        shot("clamp · Torx · 2× 4 × 16", "Screw the filler on from behind", "Hold F1 against the brackets, level with the bottom of the box, and clamp it. Taped edge towards the doors. The screws come from behind, so you never see them.",
+          pic("The filler screwed on from behind, from above", cut(150, 4, 40, 84, "v"), R(144, 20, 6, 68, "e-steel"), R(66, 82, 84, 6, "e-steel"), R(40, 88, 110, 40, "e-new"), tx(56, 112, "F1", "tb"), screw(88, 118, 16, {}), screw(124, 118, 16, {}), driver(88, 82, { len: 6, s: .8, m: -1 })))
+      ],
+      parts: ["F1", "F2", "<b>4×</b> bracket", "<b>16×</b> 4 × 16"],
+      warn: "Do this now: once the boxes stand against the wall you can't reach the brackets." },
 
-    { ph: "C", t: "Set boxes 1 and 2 in place", sub: "level these well: everything stands on them",
+    { ph: "C", t: "Set boxes 1 and 2 in place", sub: "level these well: everything stands on them", use: ["two", "level", "shim", "drill", "b4", "torx", "clamp", "scrap", "b8", "flat"],
       figs: figPlace(),
-      do: ["Find the highest spot of the floor with the level. Leave the legs there all the way in, and turn the others out until the box is level.", "Box 1 first: slide it back to the OSB until F1 touches the exterior wall. Level it both ways and check that the sides are plumb.", "Screw it to the OSB through its rails with 4 × 40: 4 in W1 and 4 in W2. If there's a gap behind a rail, slip a shim in first, or the screw pulls the box crooked.", "Take the offcuts off box 2 and slide it against box 1. Turn its legs until the tops are level and the fronts flush, and measure its diagonals again.", "Clamp 1R and 2L together. From inside box 1, drill four 8 mm holes through both sides: 150 and 1350 up from the bottom of the box, 50 from the front and 100 from the back. Clamp a scrap block on the far side so the white layer doesn't chip.", "Put a sleeve in from one side and an M6 bolt from the other, and tighten the four by hand.", "Fix 2R to the OSB with 3 brackets, at 300, 850 and 1450 from the floor, with 4 × 16."],
-      parts: ["2 people", "waterpas", "clamps", "shims", "<b>8×</b> 4 × 40", "<b>4×</b> bolt M6 + sleeve", "8 mm bit", "<b>3×</b> bracket", "<b>12×</b> 4 × 16"],
+      shots: [
+        shot("long level", "Find the highest spot", "Lay the level on the floor where the legs will stand, along the wall and out from it. The leg on the highest spot stays all the way in.",
+          pic("Finding the high spot of the floor", PA("M4 120 Q80 96 236 122 V146 H4 Z", "e-wall"), level(20, 108, 200, { off: 0 }), ar(78, 68, 78, 88, "red"), tx(78, 60, "highest", "tr"))),
+        shot("your hands · level", "Slide box 1 back, level it", "Lift it a little as you move it. F1 touches the exterior wall. Then turn the legs out until the bubble is in the middle, left to right and front to back.",
+          pic("Turning a leg until the box is level", R(40, 34, 160, 68, "e-new"), tx(120, 72, "box 1", "tb"), level(50, 34, 140), leg(62, 102, 34), leg(178, 102, 34), floor(136), turn(204, 118, 12))),
+        shot("shims", "Shim the gap behind the rail", "Push the box back and look down behind W1. Air between the rail and the OSB? Slide a shim in at each screw, or the screw bends the box to the wall.",
+          pic("A shim between the rail and the OSB", R(30, 6, 36, 138, "e-osb"), tx(48, 80, "OSB", "t", "middle", 10), cut(80, 20, 40, 110, "v"), tx(100, 80, "W1", "t"), PG([[66, 6], [80, 6], [69, 92], [66, 92]], "e-new"), ar(73, -2, 73, 24), dh(66, 80, 140, "", true), tx(170, 60, "gap: shim it", "tb"))),
+        shot("4 mm bit, then Torx · 4 × 40", "Screw the rails to the OSB", "4 mm through the rail only, then the screw. Four in W1 and four in W2. The point ends 4 behind the OSB.",
+          pic("A 4 by 40 screw through the rail into the OSB", R(40, 10, 40, 130, "e-osb"), cut(80, 24, 40, 102, "v"), hole(80, 70.5, 40, 9), screw(32, 75, 40, { a: 90 }), driver(120, 75, { a: 90, len: 14 }), tx(60, 34, "OSB", "t", "middle", 10), tx(100, 44, "W1", "t"))),
+        shot("Torx · 2 people · level", "Bring in box 2", "Take its braces off, slide it against box 1 and turn its legs: tops level across the join, fronts flush, no gap. Measure its diagonals again.",
+          pic("Box 2 level with box 1", R(20, 40, 92, 78, "e-board"), R(114, 40, 98, 78, "e-new"), tx(66, 84, "box 1", "ts"), tx(163, 84, "box 2", "tb"), level(40, 40, 150), leg(36, 118, 20), leg(96, 118, 20), leg(130, 118, 20), leg(196, 118, 20), floor(138), ar(234, 96, 216, 96))),
+        shot("4 clamps · thin scraps", "Clamp the two sides", "Clamp 1R and 2L together at the front, a scrap under each jaw. Run your finger over the join: it has to be flush before you drill.",
+          pic("The two sides clamped together, from above", R(102, 20, 18, 90, "e-board"), R(120, 20, 18, 90, "e-new"), tx(106, 14, "1R", "t"), tx(136, 14, "2L", "tb"), scrap(94, 74, 8, 24, ""), scrap(138, 74, 8, 24, ""), clamp(94, 86, 52, { a: -90, reach: 44, m: 1 }), ln(40, 110, 100, 110, "e-tape"), tx(66, 124, "front", "tb"))),
+        shot("8 mm bit · scrap · clamp", "Drill 8 mm through both", "From inside box 1, at 150 and 1350 up from the bottom of the box, 50 from the front and 100 from the back. Scrap clamped on the far side.",
+          pic("8 mm through both sides into scrap", R(96, 8, 40, 134, "e-chip"), R(96, 8, 3, 134, "e-face"), R(133, 8, 3, 134, "e-face"), R(136, 8, 40, 134, "e-chip"), R(136, 8, 3, 134, "e-face"), R(173, 8, 3, 134, "e-face"), scrap(176, 44, 30, 62, ""), hole(96, 66, 88, 18), drill(184, 75, { a: -90, d: 17, len: 100, m: -1 }), tx(116, 28, "1R", "t"), tx(156, 28, "2L", "t"), tx(214, 124, "scrap", "t", "middle", 10))),
+        shot("flat screwdriver, by hand", "Sleeve in, bolt in", "The sleeve from one side, the M6 bolt from the other. Tighten all four by hand until the join closes.",
+          pic("The sleeve and the bolt pull the sides together", R(80, 8, 40, 134, "e-chip"), R(120, 8, 40, 134, "e-chip"), R(80, 8, 3, 134, "e-face"), R(157, 8, 3, 134, "e-face"), hole(80, 66, 80, 18), R(74, 58, 6, 34, "e-new"), R(80, 67, 44, 16, "e-new"), R(160, 58, 6, 34, "e-steel"), R(92, 70, 68, 10, "e-steel"), sdriver(166, 75, { a: 90 }), turn(214, 40, 11), tx(52, 80, "sleeve", "tb"))),
+        shot("nail · Torx · 4× 4 × 16", "Three brackets on 2R", "Behind the fridge, at 300, 850 and 1450 from the floor: two screws into 2R, two into the OSB.",
+          pic("A bracket between 2R and the OSB, from above", R(10, 10, 220, 40, "e-osb"), tx(40, 34, "OSB", "t"), cut(150, 50, 40, 94, "v"), tx(170, 130, "2R", "t"), R(68, 50, 82, 6, "e-steel"), R(144, 50, 6, 82, "e-steel"), screw(90, 21, 16, { a: 180 }), screw(124, 21, 16, { a: 180 }), screw(179, 84, 16, { a: -90 }), screw(179, 114, 16, { a: -90 }), driver(144, 84, { a: -90, len: 8, m: -1, s: .8 })))
+      ],
+      parts: ["<b>8×</b> 4 × 40", "<b>4×</b> bolt M6 + sleeve", "<b>3×</b> bracket", "<b>12×</b> 4 × 16"],
       check: "Tops level, fronts flush, and box 2's diagonals equal before its brackets go in." },
 
-    { ph: "C", t: "Lift boxes 3 and 4 on top", sub: "two people for each box",
+    { ph: "C", t: "Lift boxes 3 and 4 on top", sub: "two people for each box", use: ["two", "clamp", "tape", "drill", "b8", "scrap", "flat", "b4", "torx"],
       figs: figStack(),
-      do: ["Lift box 3 onto box 1, slide it back and line up the front. Clamp the two together at the front.", "Drill four 8 mm holes down through 3B and 1T: 100 in from the sides, 50 from the front and 100 from the back. Four M6 bolts with their sleeves.", "Screw W3 to the OSB with 4 screws, 4 × 40.", "Lift box 4 onto box 2 and bolt 4B to 2T the same way. Leave these four a turn loose.", "Clamp 3R and 4L flush at the front and bolt them together with 4 more: 130 and 680 up from the bottom of the box, 50 from the front and 100 from the back. Then tighten everything."],
-      parts: ["2 people", "clamps", "<b>12×</b> bolt M6 + sleeve", "8 mm bit", "<b>4×</b> 4 × 40"],
+      shots: [
+        shot("2 people", "Lift box 3 up", "About 20 kg. Rest its back edge on box 1, then slide it back to the OSB. Put a towel on 1T so nothing scratches, and pull it out at the end.",
+          pic("Two people lift box 3 onto box 1", R(82, 78, 76, 66, "e-board"), tx(120, 116, "box 1", "ts"), R(82, 18, 76, 46, "e-new"), tx(120, 46, "box 3", "tb"), man(44, 146, { s: 1.35 }), man(196, 146, { m: -1, s: 1.35 }), ar(120, 64, 120, 77))),
+        shot("clamp · thin scraps", "Fronts flush, clamp it", "Feel along the front of 1T and 3B: no step. Clamp them together at the front, a scrap under each jaw.",
+          pic("3B clamped flush on 1T, from the side", R(30, 52, 150, 20, "e-new"), R(30, 72, 150, 20, "e-board"), tx(70, 66, "3B", "tb"), tx(70, 87, "1T", "t"), scrap(140, 46, 34, 6, ""), scrap(140, 92, 34, 6, ""), clamp(156, 46, 52, { m: -1, reach: 36 }), ln(180, 34, 180, 108, "e-redd"), tx(120, 142, "", "t"))),
+        shot("8 mm bit · scrap", "Drill down through both", "From inside box 3, four holes: 100 in from the sides, 50 from the front and 100 from the back. Your helper holds the scrap up under 1T.",
+          pic("8 mm down through 3B and 1T", cut(14, 52, 212, 36), cut(14, 88, 212, 36), scrap(76, 124, 88, 20), hole(112, 52, 16, 78), drill(120, 130, { d: 16, len: 82 }), tx(36, 74, "3B", "tb"), tx(36, 110, "1T", "t"))),
+        shot("flat screwdriver", "Bolt it down", "Sleeves from below, bolts from above, four of them. Then take the clamp off.",
+          pic("An M6 bolt through 3B and 1T", cut(14, 56, 212, 36), cut(14, 92, 212, 36), hole(111, 56, 18, 72), R(112, 86, 16, 42, "e-new"), R(103, 128, 34, 6, "e-new"), R(115, 56, 10, 60, "e-steel"), R(103, 50, 34, 6, "e-steel"), sdriver(120, 50, { s: .75 }), turn(164, 26, 11), tx(36, 78, "3B", "tb"), tx(36, 114, "1T", "t"))),
+        shot("4 mm bit · Torx · 4 × 40", "W3 to the wall", "Four screws through the rail, like W1. Shim a gap first.",
+          pic("Rail W3 screwed to the OSB", R(40, 10, 40, 130, "e-osb"), cut(80, 24, 40, 102, "v"), hole(80, 70.5, 40, 9), screw(32, 75, 40, { a: 90 }), driver(120, 75, { a: 90, len: 14 }), tx(60, 34, "OSB", "t", "middle", 10), tx(100, 44, "W3", "t"))),
+        shot("the same again", "Box 4, a turn loose", "About 25 kg. Clamp, drill and bolt 4B to 2T the same way, but leave these four bolts a turn loose.",
+          pic("Box 4 beside box 3", R(20, 84, 92, 60, "e-board"), R(114, 84, 98, 60, "e-board"), R(20, 30, 92, 53, "e-board"), R(114, 22, 98, 53, "e-new"), tx(66, 62, "box 3", "ts"), tx(163, 54, "box 4", "tb"), ar(163, 4, 163, 20), [130, 196].map(x => R(x, 76, 6, 14, "e-steel")).join(""))),
+        shot("clamp · 8 mm bit · flat screwdriver", "Bolt 3 and 4 together", "Clamp 3R and 4L flush at the front. Four holes: 130 and 680 up from the bottom of the box, 50 from the front and 100 from the back. Bolt them, then tighten the four loose ones.",
+          pic("Four bolts between boxes 3 and 4", face(50, 8, 140, 114, "3R · 4L"), ln(50, 10, 50, 120, "e-tape"), [[64, 26], [164, 26], [64, 100], [164, 100]].map(p => C(p[0], p[1], 7, "e-new") + ln(p[0] - 4, p[1], p[0] + 4, p[1], "e-ink")).join(""), dv(100, 122, 204, "130"), dh(50, 64, 131, "50", false), dh(164, 190, 131, "100", false)))
+      ],
+      parts: ["<b>12×</b> bolt M6 + sleeve", "<b>4×</b> 4 × 40"],
       warn: "Two people for each box, and hold on to it until its bolts are in. Put nothing in them before that." },
 
-    { ph: "D", t: "Shelves", sub: "L1 and L2 on pins",
+    { ph: "D", t: "Shelves", sub: "L1 and L2 on pins", use: [],
       figs: figShelves(),
-      do: ["Put shelf pins in the 6th hole of each row and lay L1 (left) and L2 (right) on them."],
+      shots: [
+        shot("your fingers", "Pins in the 6th hole", "Count from the bottom, in all four rows of each box. The round end goes in, the flat side faces up.",
+          pic("Counting to the sixth hole", face(60, 6, 120, 138, ""), Array.from({ length: 9 }, (_, i) => C(120, 134 - i * 14, 3.5, i === 5 ? "e-redf" : "e-void") + tx(104, 138 - i * 14, String(i + 1), i === 5 ? "tr" : "ts", "end", 9)).join(""), R(124, 58, 22, 6, "e-new"), ar(190, 61, 150, 61))),
+        shot("your hands", "Lower the shelf in", "Tilt it, put one end on its pins and let the other down. L1 is the narrow one, for the left. L2 stops in front of AC.",
+          pic("Tilting the shelf onto its pins", R(30, 10, 12, 130, "e-board"), R(198, 10, 12, 130, "e-board"), R(42, 96, 12, 5, "e-new"), R(186, 96, 12, 5, "e-new"), Shots.G(46, 94, -19, R(0, -10, 148, 10, "e-new")), ar(172, 56, 172, 90)))
+      ],
       parts: ["L1", "L2", "<b>8×</b> shelf pin"] },
 
-    { ph: "D", t: "Hang the doors", sub: "handles on first, then clip and adjust",
+    { ph: "D", t: "Hang the doors", sub: "handles on first, then clip and adjust", use: ["pz", "blanket", "spacer", "two"],
       figs: figDoors(),
-      do: ["Screw the handles on while the doors are on the bench.", "Clip the hinges onto the plates: hook the front, push the back until it clicks.", "Adjust height, then side, then depth: 3 round the outside, 6 between the doors."],
-      parts: ["D1–D4", "<b>4×</b> handle", "PZ2 screwdriver"],
+      shots: [
+        shot("PZ2 screwdriver", "Handles on, on the bench", "The bolts come through from the back. Hand-tight, then a quarter turn. Too long and the handle wobbles? Put a washer under the head.",
+          pic("The handle bolted on from the back of the door", cut(14, 62, 212, 32), PA("M56 94 V112 Q120 136 184 112 V94 H172 V104 Q120 122 68 104 V94 Z", "k-dk"), hole(57, 62, 10, 32), hole(173, 62, 10, 32), Shots.G(62, 104, 0, R(-3, -46, 6, 46, "e-steel") + R(-8, -46, 16, 5, "e-steel")), Shots.G(178, 104, 0, R(-3, -46, 6, 46, "e-steel") + R(-8, -46, 16, 5, "e-steel")), sdriver(178, 58, { s: .85 }), tx(36, 82, "back", "ts"), tx(120, 146, "front", "tb"))),
+        shot("2 people for D2", "Top hinge first", "Hold the door open at 90°. Hook the front of the arm over the plate, push the back down until it clicks. Then the others, from top to bottom.",
+          pic("Clipping the hinge arm onto its plate", cut(10, 104, 170, 40), tx(40, 128, "side", "ts"), R(60, 94, 62, 10, "e-steel"), Shots.G(66, 88, -14, R(0, -8, 92, 10, "e-steel", 'rx="3"')), ar(66, 54, 66, 76), tx(66, 48, "1 hook", "tb"), ar(140, 34, 140, 60), tx(140, 28, "2 click", "tb"), R(190, 20, 34, 124, "e-new"), tx(207, 84, "door", "tb", "middle", 10))),
+        shot("PZ2 · the screws on the plate", "Height first", "Loosen the plate screws half a turn on every hinge of that door, move the door up or down, tighten them again. 3 at the top and the bottom.",
+          pic("Setting the height of the door", R(60, 10, 120, 130, "e-board"), R(70, 24, 100, 110, "e-new"), tx(120, 84, "door", "tb"), ar(120, 66, 120, 34), ar(120, 96, 120, 124), dv(10, 24, 196, "3"), sdriver(48, 74, { a: -90, s: .6 }))),
+        shot("PZ2 · the front screw", "Then sideways", "Turn the screw nearest the door. In or out moves the door left or right, and turning the top and bottom hinge opposite ways makes a crooked door straight.",
+          pic("Setting the gap between the doors", R(20, 14, 96, 124, "e-new"), R(124, 14, 96, 124, "e-new"), tx(68, 80, "D1", "tb"), tx(172, 80, "D2", "tb"), dh(116, 124, 146, "", true), tx(120, 9, "6", "tr"), ar(96, 110, 76, 110), ar(144, 110, 164, 110), ar(76, 40, 100, 40))),
+        shot("PZ2 · the cam at the back", "Then depth", "Turn the rear cam until the door closes flat against the box, and its face lines up with the one beside it.",
+          pic("Setting the depth of the door, from above", cut(20, 40, 24, 90, "v"), cut(130, 40, 24, 90, "v"), R(10, 20, 100, 16, "e-new"), R(116, 12, 100, 16, "e-new"), ar(166, 50, 166, 32), ln(4, 20, 226, 20, "e-redd"), tx(190, 66, "too far out", "tr"))),
+        shot("two pieces of 3 mm card", "Check with a spacer", "Slide the card into every gap: one between door and filler, two between the doors. Even gaps are what make it look bought.",
+          pic("A spacer in the gap between the doors", R(20, 30, 94, 112, "e-board"), R(126, 30, 94, 112, "e-board"), R(114, 8, 6, 72, "k-tape"), R(120, 8, 6, 72, "k-tape"), tx(146, 20, "2 × 3", "tb", "start"), ok(204, 48)))
+      ],
+      parts: ["D1–D4", "<b>4×</b> handle + bolts"],
       check: "Open each door fully. D1 clears the exterior wall, D2 clears the dryer." },
 
-    { ph: "D", t: "Plinth with its vent", sub: "P clipped to the front legs",
+    { ph: "D", t: "Plinth with its vent", sub: "P clipped to the front legs", use: ["square", "mask", "drill", "b10", "scrap", "clamp", "jig", "sand", "iron", "torx", "glasses"],
       figs: figPlinth(),
-      do: ["Cut the vent opening in P, centred 967 from its left end: 500 × 50, or the size of your grille. The grille needs at least 200 cm² open.", "Screw 5 clips to the back of P and press it onto the front legs, its left end against the exterior wall. P is 97 high, so it slides under the boxes without jamming."],
-      parts: ["P", "<b>5×</b> plinth clip", "<b>10×</b> 4 × 16", "grille", "jigsaw"] },
+      shots: [
+        shot("square · masking tape", "Draw the slot", "On the front of P, on masking tape: 500 × 50, its middle 967 from the left end and 50 up from the bottom.",
+          pic("The slot drawn on P", face(8, 48, 224, 40, ""), mask(118, 52, 104, 32), R(126, 58, 88, 20, "e-hid"), dh(8, 170, 36, "967"), ln(170, 40, 170, 88, "e-redd"), dv(68, 88, 100, "50", false), tx(170, 104, "500 × 50", "tb"))),
+        shot("10 mm wood bit · scrap", "A hole in every corner", "Just inside the lines, scrap clamped behind. Four holes.",
+          pic("10 mm holes in the corners of the slot", mask(20, 26, 200, 92), R(36, 42, 168, 60, "e-hid"), [[47, 53], [193, 53], [47, 91], [193, 91]].map(p => C(p[0], p[1], 11, "e-void")).join(""), tx(120, 76, "slot", "ts"), tx(120, 136, "holes touch the line", "ts"))),
+        shot("jigsaw · T 101 BR", "Saw from hole to hole", "Good face up, P clamped down with the slot over the edge of the bench. Pendulum on 0. Don't force it round: stop in each hole and turn.",
+          pic("Sawing out the slot with the jigsaw", cut(14, 90, 212, 24), mask(70, 87, 140, 3), hole(60, 90, 46, 24), jigsaw(106, 86), ar(164, 66, 206, 66))),
+        shot("sandpaper · iron", "Smooth and tape it", "Sand the sawn edges, then iron leftover tape onto the long ones. It keeps mopping water out of the chipboard.",
+          pic("Taping the edges of the slot", face(14, 34, 212, 84, ""), R(44, 56, 152, 40, "e-void"), ln(50, 56, 190, 56, "e-tape"), ln(50, 96, 190, 96, "e-tape"), sandb(120, 92, { s: .8 }))),
+        shot("Torx · 2× 4 × 16 per clip", "Five clips on the back", "Hold P in front of the legs and mark the middle of each front leg. Prick, then screw a clip on every mark. From behind, left and right are swapped: 1210, 686, 606, 323 and 30 from the left.",
+          pic("Clips on the back of P", face(8, 58, 224, 44, ""), tx(120, 122, "back of P", "ts"), [16, 64, 113, 128, 218].map(x => R(x - 6, 68, 12, 24, "k-dk") + crs(x, 50, 4)).join(""), driver(64, 68, { len: 10, m: -1, s: .8 }))),
+        shot("your hands", "Click it on", "Left end against the exterior wall, then push at every leg until it snaps. P is 97 high under a gap of 100, so it slides in easily and comes off again for cleaning.",
+          pic("Pushing the plinth onto the legs", R(20, 20, 120, 18, "e-board"), leg(66, 38, 92), floor(130), R(74, 78, 34, 9, "k-dk"), R(112, 42, 18, 88, "e-new"), tx(121, 144, "P", "tb"), ar(186, 84, 136, 84)))
+      ],
+      parts: ["P", "<b>5×</b> plinth clip", "<b>10×</b> 4 × 16", "leftover tape"] },
 
-    { ph: "D", t: "Strip at the ceiling", sub: "over the storage side only",
+    { ph: "D", t: "Strip at the ceiling", sub: "over the storage side only", use: ["tape", "square", "jig", "sand", "drill", "b4", "b3", "torx"],
       figs: figStrip(),
-      do: ["Measure the gap to the ceiling at both ends of V and scribe it to fit.", "Stand it on box 3, flush with the front, and screw it up through 3T with 2 screws, 4 × 40. Drill 3 mm first, so the edge of V doesn't split."],
-      parts: ["V", "<b>2×</b> 4 × 40", "3 mm bit", "jigsaw"],
+      shots: [
+        shot("tape measure", "Measure both ends", "From the top of box 3 to the ceiling, left and right. Expect about 50 and 55. Take 2 off each, so it slides in.",
+          pic("Measuring the gap at both ends", ln(8, 24, 232, 14, "e-ceil"), R(20, 96, 200, 48, "e-board"), tx(120, 124, "box 3", "ts"), dv(24, 96, 40, "50"), dv(16, 96, 180, "55"))),
+        shot("pencil · ruler · jigsaw", "Draw it, saw it", "Mark both heights on V, join them with a line on masking tape, and saw just outside it. Then sand to the line.",
+          pic("Sawing V along the slanted line", face(10, 50, 220, 62, "") + tx(210, 100, "V", "ts"), mask(10, 60, 220, 14), ln(10, 72, 230, 62, "e-redd"), pencil(150, 66, { a: 40 }), R(10, 50, 0, 0, "e-hid"), tx(40, 94, "keep this part", "tb", "start"))),
+        shot("4 mm bit, then 3 mm", "Drill from inside box 3", "V stands on 3T, flush with the front. At 150 and 560 from the left, 9 back from the front edge: 4 mm up through 3T, then 3 mm into the edge of V so it doesn't split.",
+          pic("Drilling up through 3T into V", R(98, 6, 40, 44, "e-new"), tx(154, 28, "V", "tb"), cut(14, 50, 212, 36), hole(113.5, 50, 9, 36), hole(115, 22, 6, 28), drill(118, 22, { a: 180, d: 6, len: 72, m: -1 }), tx(40, 72, "3T", "t"))),
+        shot("Torx · 2× 4 × 40", "Screw it up", "Hold V down on the box while you drive them. Leave the gap over box 4 open.",
+          pic("The screws come up through 3T into V", R(98, 6, 40, 44, "e-new"), tx(154, 28, "V", "tb"), cut(14, 50, 212, 36), screw(118, 10, 36, { a: 180 }), driver(118, 86, { a: 180, len: 10, m: -1 }), tx(40, 72, "3T", "t")))
+      ],
+      parts: ["V", "<b>2×</b> 4 × 40"],
       warn: "Leave the gap over box 4 open: that's where the fridge's warm air leaves." },
 
-    { ph: "D", t: "Fridge in, and finish", sub: "30 clear above it",
+    { ph: "D", t: "Fridge in, and finish", sub: "30 clear above it", use: ["two", "tape", "torch"],
       figs: [`<figure>${figFridge()}<figcaption><b>The fridge in its box</b><span>40 off the wall, 10 behind the door, 30 clear above. Cool air in at the plinth, warm air up behind the fridge and AC, out over box 4.</span></figcaption></figure>`],
-      do: ["Check the fridge's plug reaches a socket. Two people lift the fridge level onto 2B and slide it in until it's 40 off the wall. It can't be tipped in: tilted, it's taller than the opening.", "Press white caps onto the confirmat heads you can see.", "Fit the broom clips and hooks in box 1. W1 is a good solid place for them."],
-      parts: ["2 people", "fridge", "<b>15×</b> cover cap", "broom clips + hooks"],
-      check: "Look up behind the fridge with a torch: the 50 gap is open all the way to the ceiling. The fridge's own door opens fully with D2 open." }
+      shots: [
+        shot("your eyes", "Plug first", "Check the cable reaches the socket with the fridge in place, and that the plug can still be pulled out.",
+          pic("The plug reaches the socket", R(20, 20, 60, 60, "e-face", 'rx="6"'), C(50, 50, 20, "k-lt"), C(43, 50, 3, "e-inkf"), C(57, 50, 3, "e-inkf"), R(130, 40, 34, 22, "k-dk", 'rx="4"'), R(118, 44, 12, 3, "e-steel"), R(118, 54, 12, 3, "e-steel"), PA("M164 51 Q210 52 200 90 T224 136", "e-ink"), ar(112, 51, 78, 51))),
+        shot("2 people", "Lift it in level", "Up onto 2B and slide it back. Don't tilt it: tipped, it's taller than the opening. Card under its feet stops scratches.",
+          pic("Two people lift the fridge in", R(118, 14, 10, 116, "e-board"), R(128, 14, 86, 8, "e-board"), R(128, 122, 86, 8, "e-board"), R(214, 14, 6, 124, "e-osb"), R(66, 34, 44, 86, "e-new"), tx(88, 80, "fridge", "tb", "middle", 10), man(36, 146, { s: 1.1 }), ar(112, 64, 148, 64), floor(146))),
+        shot("tape measure", "40 off the wall", "Slide it until its back is 40 from the OSB. Then there's 10 between its front and the door. Turn its feet until it doesn't rock.",
+          pic("The fridge 40 off the wall", R(14, 10, 26, 130, "e-osb"), R(78, 28, 112, 104, "e-new"), tx(134, 84, "fridge", "tb"), R(204, 20, 12, 116, "e-board"), dh(40, 78, 62, "40"), dh(190, 204, 62, "") + tx(197, 18, "10", "tr"))),
+        shot("your thumb", "Caps on", "Press a white cap into every confirmat head you can still see: 15 in all, on 2R and 4R, the side you see from the dryer.",
+          pic("Pressing a cap onto a confirmat head", FLAT, confir(120, 184), R(14, 136, 212, 20, "e-paper"), R(106, 74, 28, 6, "e-face", 'rx="3"'), R(116, 80, 8, 8, "e-face"), ar(120, 34, 120, 68))),
+        shot("torch", "Look up behind it", "The 50 gap has to be open all the way to the ceiling, and the slot in the plinth clear. That's what keeps the fridge healthy and its bill low.",
+          pic("Looking up the air gap with a torch", R(60, 4, 22, 142, "e-osb"), R(118, 12, 80, 124, "e-new"), tx(158, 80, "fridge", "tb"), torch(100, 112, { a: 180, s: 1.2 }), ar(100, 44, 100, 8, "red")))
+      ],
+      parts: ["fridge", "<b>15×</b> cover cap"],
+      check: "The fridge's own door opens fully with D2 open. Then plug it in, after it has stood upright for a few hours if it was laid down." }
   ];
 
   // ================= render =================
@@ -1119,6 +1516,9 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
     C: ["Put them in place", "Box 1 first: level it and fix it to the wall. Everything else is bolted to it."],
     D: ["Fit it out", "Shelves, doors, plinth, ceiling strip, and the fridge."]
   };
+  const shotCard = (q, no) => `<li class="shot">${q.a}<div><b class="sh-no">${no}</b>${q.k ? `<span class="sh-k">${q.k}</span>` : ""}</div><h4>${q.t}</h4><p>${q.d}</p></li>`;
+  document.getElementById("bit-cards").innerHTML = bitCards.map(([d, kind, n, t, x, a]) => `<li class="shot">${a}<div><b class="sh-no">${d || "cone"}</b><span class="sh-k">${kind} · ${n}</span></div><h4>${t}</h4><p>${x}</p></li>`).join("");
+  document.getElementById("how-cards").innerHTML = howShots.map((q, i) => shotCard(q, i + 1)).join("");
   let html = "", cur = "";
   steps.forEach((s, i) => {
     const n = i + 1;
@@ -1129,10 +1529,13 @@ footer.refs { border-top: 2px solid var(--ink); padding-top: 18px; }
     }
     html += `<article class="step" id="step-${n}" data-n="${n}">
       <div class="s-head"><span class="s-no">${n}</span><div><h3>${s.t}</h3><small>${s.sub}</small></div><button class="tick" type="button" aria-pressed="false">Mark done</button></div>
+      <div class="pick"><h4>Pick up</h4>${s.use.length ? `<div class="uses">${s.use.map(u => `<div>${kitIco(TOOLS[u][1])}<span>${TOOLS[u][0]}</span></div>`).join("")}</div>` : ""}
+        <div class="parts">${s.parts.map(p => `<span class="part">${p}</span>`).join("")}</div></div>
       <div class="figs${s.wide ? " wide" : ""}">${s.figs.join("")}</div>
-      <div class="s-body"><ol class="do">${s.do.map(d => `<li>${d}</li>`).join("")}</ol>
-      <div class="side"><div class="parts">${s.parts.map(p => `<span class="part">${p}</span>`).join("")}</div>
-      ${s.warn ? `<div class="warn"><i>!</i><span>${s.warn}</span></div>` : ""}${s.check ? `<div class="check"><i>✓</i><span>${s.check}</span></div>` : ""}</div></div>
+      ${s.warn ? `<div class="warn"><i>!</i><span>${s.warn}</span></div>` : ""}
+      <ol class="shots">${s.shots.map((q, k) => shotCard(q, n + "." + (k + 1))).join("")}</ol>
+      ${s.check ? `<div class="check"><i>✓</i><span>${s.check}</span></div>` : ""}
+      <a class="to3d" href="builder.html?d=fridge-cupboard#${n}">Watch step ${n} move in 3D</a>
     </article>`;
   });
   html += "</div></section>";
