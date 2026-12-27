@@ -206,7 +206,9 @@ $("#c-doc").innerHTML = `
     <li>The layouts allow ${cfg.kerf} mm for each saw cut${cfg.trim ? ` and trim ${cfg.trim} mm off every sheet edge first` : ""}.</li>
     <li>${cfg.rotate ? "Pieces may be turned on the sheet." : "Keep each piece the way round it is drawn."} Hatched areas are offcuts.</li>
     <li>Each cut is measured from the left or top edge of the part being cut, as drawn.</li>
-    ${home.length ? `<li>Not for the saw, cut at home: ${home.map(s => esc(s.name)).join(", ")}.</li>` : ""}
+    ${home.some(s => !s.storeCut) ? `<li>Not for the saw, cut at home: ${home.filter(s => !s.storeCut).map(s => esc(s.name)).join(", ")}.</li>` : ""}
+    ${home.filter(s => s.storeCut).map(s => `<li><b>${esc(s.name)}, ${s.l} × ${s.w}:</b> ${esc(s.storeCut)}.</li>`).join("")}
+    ${D.cut?.note ? `<li>${esc(D.cut.note)}</li>` : ""}
   </ul>
   <div class="who"><b>Name</b><span></span><b>Phone</b><span></span></div>
 </header>

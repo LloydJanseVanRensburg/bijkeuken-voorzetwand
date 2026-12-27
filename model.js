@@ -10,13 +10,13 @@ const stage = box.querySelector(".m-stage");
 const btnDoors = box.querySelector("[data-act=doors]");
 const btnReset = box.querySelector("[data-act=reset]");
 
-// ---- sizes (same numbers as the cupboard plan v2) ----
+// ---- sizes (same numbers as the cupboard plan v3: four boxes) ----
 const W = 2.605, H = 2.465, VZW = 0.147;          // wall width, height, voorzetwand depth from old wall
 const ROOM_D = 2.6;                                  // room depth shown
-const T = 0.018, FILL = 0.05, STORE_IN = 0.576, NICHE_W = 0.61;
-const xL = FILL, xM = xL + T + STORE_IN, xR = xM + T + NICHE_W, CUP_R = xR + T;   // carcass 0.05 → 1.29
-const PLINTH = 0.1, DEPTH = 0.61, AIR = 0.05;       // fridge column panels stop AIR short of the wall
-const yShelf = PLINTH + T + 1.46, yTop = 2.4, SLOT = H - yTop;  // shelf 1.578–1.596, carcass top 2.4
+const T = 0.018, FILL = 0.05, STORE_IN = 0.558, NICHE_W = 0.61;
+const xL = FILL, xLR = xL + T + STORE_IN, xM = xLR + T, xR = xM + T + NICHE_W, CUP_R = xR + T;   // boxes 0.05 → 0.644 → 1.29
+const PLINTH = 0.1, DEPTH = 0.61, AIR = 0.05;       // the fridge side's bottoms and tops stop AIR short of the wall
+const ySplit = 1.616, yTop = 2.4, SLOT = H - yTop;  // tall boxes up to 1.616, top boxes up to 2.4
 const DRYER_X = 1.3, WASH_X = 1.905, APP = { w: 0.6, h: 0.85, d: 0.6 };
 const WT = { y: 0.88, t: 0.038, d: 0.65 };           // height and depth still to be measured
 const BAY = { x: 1.905, h: 1.18 };
@@ -235,24 +235,22 @@ function init() {
   // ---- fridge cupboard ----
   const cup = new THREE.Group();
   room.add(cup);
-  cube(0, 0, 0, FILL, H, DEPTH + T, M.white, cup);                            // scribe strip
-  [xL, xM, xR].forEach(x => cube(x, PLINTH, 0, T, yTop - PLINTH, DEPTH, M.carcass, cup));
-  // storage column: bottom, fixed shelf, top (full depth)
-  [PLINTH, yShelf, yTop - T].forEach(y => cube(xL + T, y, 0, STORE_IN, T, DEPTH, M.carcass, cup));
-  // fridge column: bottom, shelf on brackets, top, all stopping AIR short of the wall for the air path
-  [PLINTH, yShelf, yTop - T].forEach(y => cube(xM + T, y, AIR, NICHE_W, T, DEPTH - AIR, M.carcass, cup));
-  [xM + T, xR - 0.03].forEach(x => cube(x, yShelf - 0.03, 0.1, 0.03, 0.03, 0.03, M.steel, cup, false));
-  cube(xM + T, yShelf + T, AIR, NICHE_W, yTop - T - yShelf - T, T, M.inside, cup);   // AC: keeps the air channel free
+  cube(0, PLINTH, DEPTH, FILL, yTop - PLINTH, T, M.white, cup);                 // fillers F1 and F2
+  [xL, xLR, xM, xR].forEach(x => { cube(x, PLINTH, 0, T, ySplit - PLINTH, DEPTH, M.carcass, cup); cube(x, ySplit, 0, T, yTop - ySplit, DEPTH, M.carcass, cup); });
+  // boxes 1 and 3: bottoms and tops (full depth)
+  [PLINTH, ySplit - T, ySplit, yTop - T].forEach(y => cube(xL + T, y, 0, STORE_IN, T, DEPTH, M.carcass, cup));
+  // boxes 2 and 4: bottoms and tops, all stopping AIR short of the wall for the air path
+  [PLINTH, ySplit - T, ySplit, yTop - T].forEach(y => cube(xM + T, y, AIR, NICHE_W, T, DEPTH - AIR, M.carcass, cup));
+  cube(xM + T, ySplit + T, AIR, NICHE_W, yTop - ySplit - 2 * T, T, M.inside, cup);   // AC: keeps the air channel free
   // loose shelves in the top cupboards
-  const yL = (yShelf + T + yTop - T) / 2;
+  const yL = 1.995;
   cube(xL + T + 0.001, yL, 0.0, STORE_IN - 0.002, T, 0.59, M.carcass, cup);
   cube(xM + T + 0.001, yL, AIR + T + 0.002, NICHE_W - 0.002, T, 0.52, M.carcass, cup);
   // plinth (set back 5 cm) with a grille under the fridge
-  cube(xL, 0, DEPTH - 0.05, CUP_R - xL, PLINTH, T, M.white, cup);
+  cube(0, 0, DEPTH - 0.05, CUP_R, PLINTH, T, M.white, cup);
   for (let i = 0; i < 14; i++) cube(xM + 0.08 + i * 0.03, 0.03, DEPTH - 0.032, 0.012, 0.04, 0.002, M.dark, cup, false);
-  // vent strip at the ceiling
-  cube(xL, yTop, DEPTH - T, CUP_R - xL, SLOT, T, M.white, cup);   // stands on top, flush with the carcass front
-  for (let i = 0; i < 14; i++) cube(xM + 0.08 + i * 0.03, yTop + 0.015, DEPTH + T, 0.012, 0.03, 0.002, M.dark, cup, false);
+  // strip at the ceiling over the storage side; the gap over box 4 stays open for the fridge's warm air
+  cube(0, yTop, DEPTH - T, xM, SLOT, T, M.white, cup);
 
   // contents: a free-standing fridge (550 × 1450 × 560) with its own door, 40 off the wall
   const fridge = new THREE.Group(); cup.add(fridge);
@@ -270,7 +268,7 @@ function init() {
   stick(xM - 0.28, 0.42, 1.0, -0.06, new THREE.MeshStandardMaterial({ color: 0xc23b3b, roughness: 0.5 }));
   // top cupboards: food boxes
   [[0xd9a35b, 0.22], [0xb5543f, 0.18], [0xe8e1d0, 0.25], [0x5c7a5a, 0.2], [0xd9a35b, 0.22]].forEach(([c, h], i) =>
-    cube(xL + 0.08 + i * 0.24, yShelf + T + 0.001, 0.15, 0.17, h, 0.24, new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }), cup));
+    cube(xL + 0.08 + i * 0.24, ySplit + T + 0.001, 0.15, 0.17, h, 0.24, new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }), cup));
 
   // doors on hinges (outer edges), handles near the middle
   const doors = [];
@@ -286,8 +284,7 @@ function init() {
     cup.add(piv);
     doors.push({ piv, dir: hingeLeft ? -1 : 1, max: hingeLeft ? 90 : 105 });  // left doors stop at 90°: the exterior wall
   }
-  const g = 0.002, mid = xM + T / 2;
-  const ySplit = yShelf + T / 2;   // doors meet with a 6 mm gap in front of the shelf
+  const mid = xM;   // doors meet with 6 mm between them, in front of where the boxes meet
   door(xL + 0.003, mid - 0.003, PLINTH + 0.003, ySplit - 0.003, true, [1.1, 1.42]);
   door(mid + 0.003, CUP_R - 0.003, PLINTH + 0.003, ySplit - 0.003, false, [1.1, 1.42]);
   door(xL + 0.003, mid - 0.003, ySplit + 0.003, yTop - 0.003, true, [ySplit + 0.04, ySplit + 0.2]);

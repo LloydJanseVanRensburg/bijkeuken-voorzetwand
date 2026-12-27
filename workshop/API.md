@@ -26,7 +26,7 @@ Every item is an axis-aligned box. Its `pos` is the corner nearest the left wall
           plan: [{ x, z, name, c, hide }, …],       // the floor plan, corners in order: see "The floor plan"
           w, d,                                     // kept by the page: the plan's far corner (max x, max z)
           features: [ … ] },                        // windows, doors, recesses, build-outs: see "The room's walls"
-  stock: [{ id, name, kind: "sheet" | "timber", t, w, l, color, note, price, saw }],   // saw: false = cut at home, left off the saw's list
+  stock: [{ id, name, kind: "sheet" | "timber", t, w, l, color, note, price, saw }],   // saw: false = cut at home, left off the saw's list (storeCut: "…" prints one instruction for it on the cut sheet)
   items: [
     { id, kind: "piece", name, note, stock, dims: [L, W, T], axes: [axis of L, axis of W, axis of T], pos: [x, y, z],
       tape, cutDims: [L, W], up },                                // optional: taped edges, cut bigger to scribe, face up when lying flat
@@ -36,7 +36,7 @@ Every item is an axis-aligned box. Its `pos` is the corner nearest the left wall
   ],
   steps: [{ id, title, text, pieces: [item ids], play }],  // text: one instruction per line; play: see "The 3D walkthrough"
   hardware: [{ id, type, … }],                       // hinges, joints, shelf pins, handles, brackets, legs, …: see below
-  cut: { kerf, trim, rotate },                        // saw cut, edge trim, may pieces turn on the sheet
+  cut: { kerf, trim, rotate },                        // saw cut, edge trim, may pieces turn on the sheet (note: "…" prints a line for the saw desk)
   play                                                // optional extras for the 3D walkthrough: see below
 }
 ```
